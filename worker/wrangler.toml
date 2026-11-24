@@ -1,7 +1,7 @@
 # Cloudflare Worker — TurboluMC API
 # Canlı Worker adı: shrill-salad-a498
 #
-# Sırlar (ADMIN_PASSWORD, AGENTMAIL_*, MAIL_WEBHOOK_*, RESEND_API_KEY,
+# Sırlar (ADMIN_PASSWORD, OPENMAIL_API_KEY, MAIL_WEBHOOK_*, RESEND_API_KEY,
 # OAuth client ID/secret) burada tutulmaz. Wrangler deploy mevcut sırları
 # silmez; panelden veya `wrangler secret put` ile yönetilir.
 
@@ -10,6 +10,10 @@ account_id = "0280e2748c8ba03638896e72227c2ae9"
 main = "src/index.js"
 compatibility_date = "2026-06-22"
 preview_urls = false
+
+[vars]
+# Ajan e-postası inbox'ı (turboluweb@omail.sh). API anahtarı sır olarak tutulur.
+OPENMAIL_INBOX_ID = "67d7273b-9346-4f89-ae3d-4f2c68449e61"
 
 [observability]
 enabled = true

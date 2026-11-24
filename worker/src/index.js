@@ -326,41 +326,29 @@ export default {
 
     // E-POSTA GÖNDERİMİ — üç yol var, sırayla denenir:
     //
-    // 1) AGENTMAIL  : AGENTMAIL_API_KEY + AGENTMAIL_INBOX_ID tanımlıysa.
-    //                 Kendi alan adı GEREKMEZ, ücretsiz (3.000 mail/ay).
-    //                 ÖNEMLİ: AgentMail hesabı doğrulanmış olmalı, yoksa
-    //                 sadece kendi e-postana gönderebilirsin.
+    // 1) OPENMAIL  : OPENMAIL_API_KEY + OPENMAIL_INBOX_ID tanımlıysa.
+    //                Ajan e-postası altyapısı (https://openmail.sh). Kendi alan
+    //                adı GEREKMEZ; gönderen adresi inbox'ın kendisidir
+    //                (örn. turboluweb@omail.sh).
     // 2) GMAIL KÖPRÜSÜ: MAIL_WEBHOOK_URL + MAIL_WEBHOOK_SECRET.
     //                 Google Apps Script ile kendi Gmail'inden gönderir.
     // 3) RESEND     : RESEND_API_KEY. Doğrulanmış alan adı ister.
     async function sendEmail(to, subject, html) {
-      const duzMetin = String(html).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
-
       try {
-        // ---- 1) AgentMail ----
-        if (env.AGENTMAIL_API_KEY && env.AGENTMAIL_INBOX_ID) {
-          const adres = 'https://api.agentmail.to/v0/inboxes/' +
-            encodeURIComponent(env.AGENTMAIL_INBOX_ID) + '/messages/send';
-          const basliklar = {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${env.AGENTMAIL_API_KEY}`
-          };
-
-          let yanit = await fetch(adres, {
+        // ---- 1) OpenMail ----
+        if (env.OPENMAIL_API_KEY && env.OPENMAIL_INBOX_ID) {
+          const adres = 'https://api.openmail.sh/v1/inboxes/' +
+            encodeURIComponent(env.OPENMAIL_INBOX_ID) + '/send';
+          const res = await fetch(adres, {
             method: 'POST',
-            headers: basliklar,
-            body: JSON.stringify({ to: [to], subject, html, text: duzMetin })
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${env.OPENMAIL_API_KEY}`
+            },
+            // HTML otomatik algılanır; OpenMail düz metin sürümünü kendisi üretir.
+            body: JSON.stringify({ to, subject, body: html })
           });
-
-          // AgentMail 'html' alanını kabul etmiyorsa düz metinle tekrar dene
-          if (yanit.status === 400) {
-            yanit = await fetch(adres, {
-              method: 'POST',
-              headers: basliklar,
-              body: JSON.stringify({ to: [to], subject, text: duzMetin })
-            });
-          }
-          return await yanit.json();
+          return await res.json();
         }
 
         // ---- 2) Gmail köprüsü (Apps Script) ----
