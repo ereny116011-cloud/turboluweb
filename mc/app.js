@@ -825,19 +825,45 @@ function openAuthModal(mode) {
   const modal = document.getElementById('modal');
   const body = document.getElementById('modalBody');
   const isRegister = mode === 'register';
+  modal.classList.add('auth-full');
   body.innerHTML = `
-    <h3 style="text-align:center; margin-bottom:1rem;">${isRegister ? 'Kaydol' : 'Giriş Yap'}</h3>
-    <input id="authUsername" placeholder="Kullanıcı adı" autocomplete="username"
-           maxlength="20" minlength="3" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next">
-    ${isRegister ? `<input id="authEmail" type="email" placeholder="E-posta" autocomplete="email"
-           inputmode="email" autocapitalize="none" spellcheck="false" enterkeyhint="next">` : ''}
-    <input id="authPassword" type="password" placeholder="Parola"
-           autocomplete="${isRegister ? 'new-password' : 'current-password'}" enterkeyhint="done">
-    <p id="authError" class="auth-error" role="alert" aria-live="polite"></p>
-    <button class="btn-green" id="authSubmit" type="button" style="width:100%; padding:12px;">${isRegister ? 'Kaydol' : 'Giriş'}</button>
-    <div data-oauth-mount></div>
-    <button id="cancelModal" type="button" style="width:100%; margin-top:8px; padding:10px;">Vazgeç</button>
-    ${!isRegister ? `<p style="margin-top:12px; text-align:center;"><a href="#" style="color:var(--accent);" onclick="openForgotPasswordModal(); return false;">Şifremi unuttum</a></p>` : ''}
+    <div class="auth-page">
+      <section class="auth-panel">
+        <button class="auth-close" id="cancelModal" type="button" aria-label="Kapat">×</button>
+        <a class="auth-brand" href="/">
+          <img src="/mc/crpr.webp" alt="" width="34" height="34">
+          <span>TurboluMC</span>
+        </a>
+        <div class="auth-form-wrap">
+          <header class="auth-head">
+            <p class="auth-kicker">Turbolu Studios</p>
+            <h2 class="auth-title">${isRegister ? 'Kaydol' : 'Giriş Yap'}</h2>
+            <p>${isRegister
+              ? 'Hesabını oluştur; Java ve Bedrock sunucularına tek hesapla bağlan.'
+              : 'Hesabına giriş yap; market, talepler ve profil tek yerde.'}</p>
+          </header>
+          <div class="glass-card auth-card">
+            <input id="authUsername" placeholder="Kullanıcı adı" autocomplete="username"
+                   maxlength="20" minlength="3" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next">
+            ${isRegister ? `<input id="authEmail" type="email" placeholder="E-posta" autocomplete="email"
+                   inputmode="email" autocapitalize="none" spellcheck="false" enterkeyhint="next">` : ''}
+            <input id="authPassword" type="password" placeholder="Parola"
+                   autocomplete="${isRegister ? 'new-password' : 'current-password'}" enterkeyhint="done">
+            <p id="authError" class="auth-error" role="alert" aria-live="polite"></p>
+            <button class="btn-green" id="authSubmit" type="button">${isRegister ? 'Kaydol' : 'Giriş Yap'}</button>
+            <div data-oauth-mount></div>
+            ${!isRegister ? `<p class="auth-links"><a href="#" onclick="openForgotPasswordModal(); return false;">Şifremi unuttum</a></p>` : ''}
+          </div>
+        </div>
+      </section>
+      <aside class="auth-visual" aria-hidden="true">
+        <canvas></canvas>
+        <div class="auth-visual-copy">
+          <p class="auth-visual-kicker">Turbolu Studios</p>
+          <p>Kesintisiz macera, tek hesap.</p>
+        </div>
+      </aside>
+    </div>
   `;
   document.getElementById('authSubmit').addEventListener('click', () => handleAuth(mode));
   document.getElementById('cancelModal').addEventListener('click', closeModal);
@@ -859,11 +885,36 @@ function openAuthModal(mode) {
 function openForgotPasswordModal() {
   const modal = document.getElementById('modal');
   const body = document.getElementById('modalBody');
+  modal.classList.add('auth-full');
   body.innerHTML = `
-    <h3 style="text-align:center; margin-bottom:1rem;">Şifremi Unuttum</h3>
-    <input id="forgotEmail" type="email" placeholder="E-posta adresiniz" autocomplete="email">
-    <button class="btn-green" id="forgotSubmit" style="width:100%; padding:12px;">Gönder</button>
-    <button id="cancelForgot" style="width:100%; margin-top:8px; padding:10px;">Vazgeç</button>
+    <div class="auth-page">
+      <section class="auth-panel">
+        <button class="auth-close" id="cancelForgot" type="button" aria-label="Kapat">×</button>
+        <a class="auth-brand" href="/">
+          <img src="/mc/crpr.webp" alt="" width="34" height="34">
+          <span>TurboluMC</span>
+        </a>
+        <div class="auth-form-wrap">
+          <header class="auth-head">
+            <p class="auth-kicker">Turbolu Studios</p>
+            <h2 class="auth-title">Şifremi Unuttum</h2>
+            <p>Hesabına kayıtlı e-postayı yaz, sana sıfırlama bağlantısı gönderelim.</p>
+          </header>
+          <div class="glass-card auth-card">
+            <input id="forgotEmail" type="email" placeholder="E-posta adresiniz" autocomplete="email">
+            <button class="btn-green" id="forgotSubmit" type="button">Gönder</button>
+            <p class="auth-links"><a href="#" onclick="openAuthModal('login'); return false;">Girişe dön</a></p>
+          </div>
+        </div>
+      </section>
+      <aside class="auth-visual" aria-hidden="true">
+        <canvas></canvas>
+        <div class="auth-visual-copy">
+          <p class="auth-visual-kicker">Turbolu Studios</p>
+          <p>Hesabın güvende, oyuna kaldığın yerden devam et.</p>
+        </div>
+      </aside>
+    </div>
   `;
   document.getElementById('forgotSubmit').addEventListener('click', async () => {
     const emailEl = document.getElementById('forgotEmail');
@@ -1113,7 +1164,13 @@ async function saveProfileSettings() {
   } else alert(data.error || 'Hata');
 }
 
-function closeModal() { document.getElementById('modal').classList.add('hidden'); }
+function closeModal() {
+  const modal = document.getElementById('modal');
+  modal.classList.add('hidden');
+  modal.classList.remove('auth-full');
+  const body = document.getElementById('modalBody');
+  if (body) body.innerHTML = '';
+}
 function logout() {
   localStorage.removeItem('token');
   localStorage.removeItem('notificationsEnabled');

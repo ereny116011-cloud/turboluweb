@@ -7,8 +7,19 @@
   const token = () => localStorage.getItem('token') || '';
   const style = document.createElement('link');
   style.rel = 'stylesheet';
-  style.href = '/site-account.css?v=7';
+  style.href = '/site-account.css?v=8';
   document.head.appendChild(style);
+
+  const authStyle = document.createElement('link');
+  authStyle.rel = 'stylesheet';
+  authStyle.href = '/auth.css?v=2';
+  document.head.appendChild(authStyle);
+
+  if (!window.TurboluAuthVisual) {
+    const visual = document.createElement('script');
+    visual.src = '/auth-visual.js?v=2';
+    document.head.appendChild(visual);
+  }
 
   const widget = document.createElement('aside');
   widget.className = 'site-account';
@@ -21,27 +32,49 @@
   }
 
   const dialog = document.createElement('dialog');
-  dialog.className = 'site-account-dialog';
+  dialog.className = 'site-account-dialog auth-modal';
   dialog.setAttribute('aria-labelledby', 'site-account-title');
   dialog.innerHTML = `
     <form method="dialog" class="site-account-close-form"><button class="site-account-close" aria-label="Kapat">×</button></form>
-    <h2 id="site-account-title">Turbolu hesabına giriş yap</h2>
-    <p class="site-account-hint">MC, Bedrock ve Turbolu Studios hesabınla devam et.</p>
-    <form id="site-account-form">
-      <label for="site-account-username">Kullanıcı adı</label>
-      <input id="site-account-username" name="username" autocomplete="username"
-             maxlength="20" minlength="3" autocapitalize="none" autocorrect="off" spellcheck="false" required>
-      <label for="site-account-email" class="site-account-email-label" hidden>E-posta</label>
-      <input id="site-account-email" name="email" type="email" autocomplete="email"
-             inputmode="email" autocapitalize="none" spellcheck="false" hidden>
-      <label for="site-account-password">Parola</label>
-      <input id="site-account-password" name="password" type="password" autocomplete="current-password" required>
-      <p class="site-account-error" role="status" aria-live="polite"></p>
-      <button class="site-account-submit" type="submit">Giriş yap</button>
-    </form>
-    <button type="button" class="site-account-switch">Hesabın yok mu? Kaydol</button>
-    <div data-oauth-mount></div>
-    <a class="site-account-forgot" href="/sifremi-unuttum.html">Parolamı unuttum</a>`;
+    <div class="auth-page">
+      <section class="auth-panel">
+        <a class="auth-brand" href="/">
+          <img src="/mc/crpr.webp" alt="" width="34" height="34">
+          <span>Turbolu Studios</span>
+        </a>
+        <div class="auth-form-wrap">
+          <header class="auth-head">
+            <p class="auth-kicker">Turbolu Hesabı</p>
+            <h2 id="site-account-title">Turbolu hesabına giriş yap</h2>
+            <p class="site-account-hint">MC, Bedrock ve Turbolu Studios hesabınla devam et.</p>
+          </header>
+          <div class="glass-card auth-card">
+            <form id="site-account-form">
+              <label for="site-account-username">Kullanıcı adı</label>
+              <input id="site-account-username" name="username" autocomplete="username"
+                     maxlength="20" minlength="3" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+              <label for="site-account-email" class="site-account-email-label" hidden>E-posta</label>
+              <input id="site-account-email" name="email" type="email" autocomplete="email"
+                     inputmode="email" autocapitalize="none" spellcheck="false" hidden>
+              <label for="site-account-password">Parola</label>
+              <input id="site-account-password" name="password" type="password" autocomplete="current-password" required>
+              <p class="site-account-error" role="status" aria-live="polite"></p>
+              <button class="site-account-submit" type="submit">Giriş yap</button>
+            </form>
+            <div data-oauth-mount></div>
+            <p class="auth-links"><button type="button" class="site-account-switch">Hesabın yok mu? Kaydol</button></p>
+            <p class="auth-links"><a class="site-account-forgot" href="/sifremi-unuttum.html">Parolamı unuttum</a></p>
+          </div>
+        </div>
+      </section>
+      <aside class="auth-visual" aria-hidden="true">
+        <canvas></canvas>
+        <div class="auth-visual-copy">
+          <p class="auth-visual-kicker">Turbolu Studios</p>
+          <p>Java ve Bedrock sunucuları, tek hesap.</p>
+        </div>
+      </aside>
+    </div>`;
   document.body.appendChild(dialog);
 
   function loadOAuth() {

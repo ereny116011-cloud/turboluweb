@@ -1,14 +1,11 @@
-/* Giriş sayfalarının sağ panelindeki akışkan ışık perdesi.
-   Düşük çözünürlüklü bir tampon hesaplanır, büyütülerek yumuşak bir aura elde edilir.
-   Yalnızca transform benzeri çizim işi yapar; DOM'u değiştirmez. */
+/* Giriş ekranlarının sağ panelindeki akışkan ışık perdesi.
+   Düşük çözünürlüklü tek bir tampon hesaplanır, her tuvale büyütülerek çizilir.
+   Hem sayfa açılışında var olan hem de sonradan eklenen (modal) tuvalleri bulur.
+   DOM'u değiştirmez; yalnızca çizim yapar. */
 (function () {
   'use strict';
 
-  var canvas = document.querySelector('.auth-visual canvas');
-  if (!canvas || !canvas.getContext) return;
-
-  var ctx = canvas.getContext('2d', { alpha: true });
-  if (!ctx) return;
+  if (window.TurboluAuthVisual) return;
 
   var BUF_W = 200;
   var BUF_H = 120;
@@ -24,28 +21,36 @@
     acik: { dusuk: [22, 140, 76], orta: [13, 148, 136], yuksek: [224, 250, 237], guc: 0.68 }
   };
 
+  var hareket = window.matchMedia('(prefers-reduced-motion: reduce)');
   var zaman = 0;
   var sonCizim = 0;
   var raf = 0;
-  var hareket = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var tuvalListesi = [];
 
   function acikMi() {
     return document.documentElement.classList.contains('light');
   }
 
-  function boyutla() {
+  function palet() {
+    return acikMi() ? paletler.acik : paletler.koyu;
+  }
+
+  function boyutla(t) {
     var dpr = Math.min(window.devicePixelRatio || 1, 1.75);
-    var rect = canvas.getBoundingClientRect();
+    var rect = t.canvas.getBoundingClientRect();
+    if (rect.width < 2 || rect.height < 2) return false;
     var g = Math.max(1, Math.round(rect.width * dpr));
     var y = Math.max(1, Math.round(rect.height * dpr));
-    if (canvas.width !== g || canvas.height !== y) {
-      canvas.width = g;
-      canvas.height = y;
+    if (t.canvas.width !== g || t.canvas.height !== y) {
+      t.canvas.width = g;
+      t.canvas.height = y;
     }
+    return true;
   }
 
   function kareCiz() {
-    var p = acikMi() ? paletler.acik : paletler.koyu;
+    if (!tuvalListesi.length) return;
+    var p = palet();
     var t = zaman;
 
     for (var y = 0; y < BUF_H; y++) {
@@ -108,8 +113,17 @@
     }
 
     bctx.putImageData(img, 0, 0);
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(buf, 0, 0, canvas.width, canvas.height);
+
+    for (var j = tuvalListesi.length - 1; j >= 0; j--) {
+      var item = tuvalListesi[j];
+      if (!item.canvas.isConnected) {
+        tuvalListesi.splice(j, 1);
+        continue;
+      }
+      if (!boyutla(item)) continue;
+      item.ctx.clearRect(0, 0, item.canvas.width, item.canvas.height);
+      item.ctx.drawImage(buf, 0, 0, item.canvas.width, item.canvas.height);
+    }
   }
 
   function dongu(simdi) {
@@ -118,26 +132,62 @@
     if (simdi - sonCizim < 33) return;
     sonCizim = simdi;
     zaman = (simdi / 1000) % 400;
-    boyutla();
+    kareCiz();
+  }
+
+  function tekKare() {
     kareCiz();
   }
 
   function baslat() {
     if (raf) window.cancelAnimationFrame(raf);
     raf = 0;
-    boyutla();
+    if (!tuvalListesi.length) return;
     if (hareket.matches) {
-      kareCiz();
+      tekKare();
       return;
     }
     raf = window.requestAnimationFrame(dongu);
   }
 
-  window.addEventListener('resize', function () {
-    if (hareket.matches) {
-      boyutla();
-      kareCiz();
+  function tara(kok) {
+    var kok_ = kok || document;
+    if (!kok_.querySelectorAll) return;
+    var bulunanlar = kok_.querySelectorAll('.auth-visual canvas');
+    var eklendi = false;
+    for (var i = 0; i < bulunanlar.length; i++) {
+      var canvas = bulunanlar[i];
+      if (canvas.dataset.turboluVisual) continue;
+      if (!canvas.getContext) continue;
+      var ctx = canvas.getContext('2d', { alpha: true });
+      if (!ctx) continue;
+      canvas.dataset.turboluVisual = '1';
+      tuvalListesi.push({ canvas: canvas, ctx: ctx });
+      eklendi = true;
     }
+    if (eklendi) baslat();
+  }
+
+  function izle() {
+    if (!window.MutationObserver) return;
+    new MutationObserver(function (kayitlar) {
+      for (var i = 0; i < kayitlar.length; i++) {
+        var eklenenler = kayitlar[i].addedNodes;
+        for (var j = 0; j < eklenenler.length; j++) {
+          var dugum = eklenenler[j];
+          if (dugum.nodeType !== 1) continue;
+          if (dugum.matches && dugum.matches('.auth-visual canvas')) {
+            tara(dugum.parentNode);
+          } else if (dugum.querySelectorAll) {
+            tara(dugum);
+          }
+        }
+      }
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+
+  window.addEventListener('resize', function () {
+    if (hareket.matches) tekKare();
   });
 
   if (hareket.addEventListener) {
@@ -149,12 +199,20 @@
   /* Tema değişirse paleti yeniden uygula. */
   if (window.MutationObserver) {
     new MutationObserver(function () {
-      if (hareket.matches) {
-        boyutla();
-        kareCiz();
-      }
+      if (hareket.matches) tekKare();
     }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
   }
 
-  baslat();
+  window.TurboluAuthVisual = { baslat: tara };
+
+  function hazir() {
+    tara(document);
+    izle();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', hazir);
+  } else {
+    hazir();
+  }
 })();
