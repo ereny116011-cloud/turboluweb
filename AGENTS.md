@@ -263,9 +263,10 @@ Yalnızca platforma özgü kısımlar (sunucu adresi, `PLATFORM`, `DEFAULT_AVATA
 
 ## 6. Tasarım kuralları
 
-### Tek sabit arka plan
+### Yeni arka plan (site-polish.css)
 
-- Arka plan artık indirilen bir duvar kâğıdı görseli değil; `site-polish.css` içinde radyal degradelerle çizilmiş, tek ve sabit bir katmandır. `body::after` üzerindeki renkli bulut katmanı yaklaşık 10 saniyede yalnızca `transform` ile yavaşça sallar; `filter` sabit kalır (sürekli yeniden boyama yok).
+- Arka plan indirilen bir duvar kâğıdı görseli değil; `site-polish.css` içinde radyal degradelerle çizilir. `body` üzerindeki ince şebeke deseni ve kenar karartması (vignette) sabittir.
+- `body::before` üzerindeki üç renkli gradient topak yaklaşık 10 saniyede, `body::after` üzerindeki merkez parlaması yaklaşık 9 saniyede yalnızca `transform` ve `opacity` ile yavaşça hareket eder; sürekli yeniden boyama yok.
 - Arka plan seçici / tercih yoktur: `localStorage.background`, `data-bg` ve `.bg-selector` kaldırıldı; sayfalar aynı arka planı gösterir.
 - `site-polish.css` sayfa CSS'lerinden sonra yüklendiği için ortak arka planı o belirler. Sayfaya özel bir arka plan eklerken bu sırayı ve özgüllüğü hesaba kat.
 - `prefers-reduced-motion: reduce` desteğini koru.
