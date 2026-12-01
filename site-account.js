@@ -318,67 +318,6 @@
     } catch (_) { /* Sürüm notu servisi kullanılamıyorsa sayfa normal çalışır. */ }
   }
 
-  /* ============================================================
-     Arka plan seçici: Big Sur, Nebula, Okyanus, Orman, Degrade.
-     Tercih localStorage.background'te saklanır ve
-     body[data-bg] ile uygulanır (site-polish.css).
-     ============================================================ */
-  const BG_MODLAR = ['bigsur', 'nebula', 'ocean', 'forest', 'gradient'];
-  const BG_ETIKET = {
-    bigsur: 'Big Sur', nebula: 'Nebula', ocean: 'Okyanus',
-    forest: 'Orman', gradient: 'Degrade'
-  };
-  const BG_IKON = {
-    bigsur: 'fa-mountain-sun', nebula: 'fa-moon', ocean: 'fa-water',
-    forest: 'fa-tree', gradient: 'fa-palette'
-  };
-
-  function bgAktif() {
-    return localStorage.getItem('background') || 'bigsur';
-  }
-
-  function bgUygula(bg) {
-    if (!BG_MODLAR.includes(bg)) bg = 'bigsur';
-    localStorage.setItem('background', bg);
-    document.body.setAttribute('data-bg', bg);
-    bgSecimGuncelle();
-  }
-
-  function bgSecimGuncelle() {
-    const aktif = bgAktif();
-    document.querySelectorAll('.bg-selector-btn').forEach(function (btn) {
-      btn.classList.toggle('active', btn.dataset.bg === aktif);
-    });
-  }
-
-  function bgSeciciOlustur() {
-    if (location.pathname.startsWith('/panel/')) return;
-    if (document.getElementById('turbolu-bg-secici')) return;
-    var secici = document.createElement('div');
-    secici.id = 'turbolu-bg-secici';
-    secici.className = 'bg-selector';
-    secici.setAttribute('aria-label', 'Arka plan seçimi');
-    var html = '';
-    BG_MODLAR.forEach(function (bg) {
-      html += '<button type="button" class="bg-selector-btn' +
-        (bgAktif() === bg ? ' active' : '') +
-        '" data-bg="' + bg + '" title="' + BG_ETIKET[bg] +
-        '" aria-label="' + BG_ETIKET[bg] + ' arka planı">' +
-        '<i class="fa-solid ' + BG_IKON[bg] + '" aria-hidden="true"></i></button>';
-    });
-    secici.innerHTML = html;
-    secici.addEventListener('click', function (e) {
-      var btn = e.target.closest('.bg-selector-btn');
-      if (!btn) return;
-      bgUygula(btn.dataset.bg);
-    });
-    document.body.appendChild(secici);
-  }
-
-  /* Kayıtlı tercihi senkron olarak uygula (sayfa boyamadan önce). */
-  bgUygula(bgAktif());
-  bgSeciciOlustur();
-
   /* Dış sayfalar (MC, Bedrock) da kurulum ekranını tetikleyebilsin. */
   window.TurboluSetup = { open: setupAc, check: setupGerekliMi };
 

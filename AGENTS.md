@@ -263,13 +263,11 @@ Yalnızca platforma özgü kısımlar (sunucu adresi, `PLATFORM`, `DEFAULT_AVATA
 
 ## 6. Tasarım kuralları
 
-### Big Sur arka planı
+### Tek sabit arka plan
 
-- Gerçek arka plan `/img/bigsur-wallpaper.webp` dosyasıdır ve `site-polish.css` içinde tanımlıdır.
-- Duvar kağıdı tek parça, sabit ve dikişsiz kalmalıdır.
-- `.bigsur::before` yaklaşık 12 saniyede, `body::after` yaklaşık 9 saniyede hareket eder. Yalnızca `transform` ve `opacity` animasyonu kullan; `background-position` veya `filter` ile sürekli yeniden boyama yapma.
+- Arka plan artık indirilen bir duvar kâğıdı görseli değil; `site-polish.css` içinde radyal degradelerle çizilmiş, tek ve sabit bir katmandır. `body::after` üzerindeki renkli bulut katmanı yaklaşık 10 saniyede yalnızca `transform` ile yavaşça sallar; `filter` sabit kalır (sürekli yeniden boyama yok).
+- Arka plan seçici / tercih yoktur: `localStorage.background`, `data-bg` ve `.bg-selector` kaldırıldı; sayfalar aynı arka planı gösterir.
 - `site-polish.css` sayfa CSS'lerinden sonra yüklendiği için ortak arka planı o belirler. Sayfaya özel bir arka plan eklerken bu sırayı ve özgüllüğü hesaba kat.
-- Kök `index.html` içindeki `.bigsur-art` SVG'si tarihseldir ve `display: none` ile gizlenir. Gerçek duvar kağıdını devre dışı bırakıp SVG'yi geri açma; ikinci bir arka plan katmanı da ekleme.
 - `prefers-reduced-motion: reduce` desteğini koru.
 
 ### Sayfa karakteri
