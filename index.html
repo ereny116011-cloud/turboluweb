@@ -27,7 +27,7 @@
     <link rel="preload" as="font" type="font/woff2" href="fa/webfonts/fa-solid-900.woff2" crossorigin>
     <link rel="stylesheet" href="fa/css/fontawesome.min.css">
     <link rel="stylesheet" href="fa/css/solid.min.css">
-    <link rel="stylesheet" href="style.css?v=11">
+    <link rel="stylesheet" href="style.css?v=12">
 
     <script type="application/ld+json">
     {
@@ -57,73 +57,8 @@
 </head>
 <body>
 
-    <!-- Big Sur manzarası: tek bir görsel dosyası yok, tamamı kodla (SVG + CSS) çiziliyor. -->
+    <!-- Big Sur arka plan katmani: duvar kagidi site-polish.css'te (tek kaynaktir). -->
     <div class="bigsur" aria-hidden="true">
-        <svg class="bigsur-art" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" focusable="false">
-            <defs>
-                <linearGradient id="bs-sky" x1="0" y1="0" x2="0.62" y2="1">
-                    <stop offset="0" style="stop-color:var(--bs-sky-1)"></stop>
-                    <stop offset="0.48" style="stop-color:var(--bs-sky-2)"></stop>
-                    <stop offset="1" style="stop-color:var(--bs-sky-3)"></stop>
-                </linearGradient>
-                <radialGradient id="bs-sun" cx="0.5" cy="0.5" r="0.5">
-                    <stop offset="0" style="stop-color:var(--bs-sun);stop-opacity:0.95"></stop>
-                    <stop offset="0.45" style="stop-color:var(--bs-sun);stop-opacity:0.42"></stop>
-                    <stop offset="1" style="stop-color:var(--bs-sun);stop-opacity:0"></stop>
-                </radialGradient>
-                <radialGradient id="bs-moon-glow" cx="0.5" cy="0.5" r="0.5">
-                    <stop offset="0" style="stop-color:var(--bs-moon);stop-opacity:0.52"></stop>
-                    <stop offset="0.42" style="stop-color:var(--bs-moon);stop-opacity:0.18"></stop>
-                    <stop offset="1" style="stop-color:var(--bs-moon);stop-opacity:0"></stop>
-                </radialGradient>
-                <radialGradient id="bs-moon-body" cx="0.35" cy="0.3" r="0.85">
-                    <stop offset="0" style="stop-color:var(--bs-moon-core)"></stop>
-                    <stop offset="1" style="stop-color:var(--bs-moon-edge)"></stop>
-                </radialGradient>
-                <linearGradient id="bs-wave-1" x1="0" y1="0" x2="1" y2="0.55">
-                    <stop offset="0" style="stop-color:var(--bs-wave-1a)"></stop>
-                    <stop offset="1" style="stop-color:var(--bs-wave-1b)"></stop>
-                </linearGradient>
-                <linearGradient id="bs-wave-2" x1="0" y1="0" x2="1" y2="0.4">
-                    <stop offset="0" style="stop-color:var(--bs-wave-2a)"></stop>
-                    <stop offset="1" style="stop-color:var(--bs-wave-2b)"></stop>
-                </linearGradient>
-                <linearGradient id="bs-wave-3" x1="0" y1="0" x2="1" y2="0.3">
-                    <stop offset="0" style="stop-color:var(--bs-wave-3a)"></stop>
-                    <stop offset="1" style="stop-color:var(--bs-wave-3b)"></stop>
-                </linearGradient>
-                <linearGradient id="bs-wave-4" x1="0" y1="0" x2="1" y2="0.2">
-                    <stop offset="0" style="stop-color:var(--bs-wave-4a)"></stop>
-                    <stop offset="1" style="stop-color:var(--bs-wave-4b)"></stop>
-                </linearGradient>
-            </defs>
-
-            <rect width="1600" height="1000" fill="url(#bs-sky)"></rect>
-
-            <!-- Aydınlık tema: güneş -->
-            <g class="bs-sun-art">
-                <circle class="bs-sun-glow" cx="1210" cy="245" r="520" fill="url(#bs-sun)"></circle>
-                <circle class="bs-sun-core" cx="1210" cy="245" r="82" style="fill:var(--bs-sun-core)"></circle>
-            </g>
-
-            <!-- Karanlık tema: ay -->
-            <g class="bs-moon-art">
-                <circle cx="1210" cy="245" r="430" fill="url(#bs-moon-glow)"></circle>
-                <circle cx="1210" cy="245" r="74" fill="url(#bs-moon-body)"></circle>
-                <g style="fill:var(--bs-moon-detail);opacity:0.5">
-                    <circle cx="1183" cy="218" r="15"></circle>
-                    <circle cx="1234" cy="248" r="20"></circle>
-                    <circle cx="1202" cy="280" r="10"></circle>
-                    <circle cx="1246" cy="212" r="8"></circle>
-                    <circle cx="1174" cy="262" r="7"></circle>
-                </g>
-            </g>
-
-            <path d="M0 648 C 260 540, 440 668, 720 588 C 1010 505, 1230 640, 1600 548 L1600 1000 L0 1000 Z" fill="url(#bs-wave-1)"></path>
-            <path d="M0 760 C 300 636, 520 792, 850 690 C 1160 594, 1370 742, 1600 664 L1600 1000 L0 1000 Z" fill="url(#bs-wave-2)"></path>
-            <path d="M0 878 C 280 764, 570 918, 900 812 C 1200 715, 1410 860, 1600 796 L1600 1000 L0 1000 Z" fill="url(#bs-wave-3)"></path>
-            <path d="M0 958 C 330 882, 640 990, 980 920 C 1270 860, 1440 930, 1600 902 L1600 1000 L0 1000 Z" fill="url(#bs-wave-4)"></path>
-        </svg>
         <div class="bigsur-vignette"></div>
     </div>
 

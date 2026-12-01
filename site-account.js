@@ -95,6 +95,7 @@
   function setupAc(profil) {
     if (!token()) return;
     if (setupDialog.open) return;
+    lastSetupProfile = profil || null;
     const form = setupDialog.querySelector('#site-setup-form');
     form.reset();
     setupDialog.querySelector('#site-setup-java').value = (profil && profil.minecraftJava) || '';
@@ -121,8 +122,9 @@
 
   setupDialog.querySelector('#site-setup-skip').addEventListener('click', () => {
     try {
-      if (currentUser && currentUser.username) {
-        localStorage.setItem('turboluSetupSkipped', currentUser.username);
+      const prof = lastSetupProfile || currentUser;
+      if (prof && prof.username) {
+        localStorage.setItem('turboluSetupSkipped', prof.username);
       }
     } catch (_) { /* yoksay */ }
     setupDialog.close();
@@ -187,6 +189,11 @@
   const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, c => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[c]);
+
+  /* setupAc ile açılan kurulum dialogunda "şimdilik geç" tıklandığında
+     kullanıcı adını bilmek için son açılan profili sakla. currentUser
+     henüz çözülmemiş olabilir (MC/Bedrock dış çağrısı gibi). */
+  let lastSetupProfile = null;
 
   async function getProfile() {
     if (!token()) return null;

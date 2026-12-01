@@ -29,25 +29,6 @@
 
   --header-h: 64px;
   --wrap: 1140px;
-
-  /* Big Sur manzara renkleri (SVG içinde kullanılır) */
-  --bs-sky-1: #0a0d22;
-  --bs-sky-2: #23163f;
-  --bs-sky-3: #54274f;
-  --bs-sun: #ff9a62;
-  --bs-sun-core: #ffd39b;
-  --bs-moon: #bfd0ff;
-  --bs-moon-core: #f4f7ff;
-  --bs-moon-edge: #c3cee6;
-  --bs-moon-detail: #93a6cc;
-  --bs-wave-1a: #2a2358;
-  --bs-wave-1b: #5b3578;
-  --bs-wave-2a: #3b2464;
-  --bs-wave-2b: #9a4476;
-  --bs-wave-3a: #241d4d;
-  --bs-wave-3b: #6a356f;
-  --bs-wave-4a: #151433;
-  --bs-wave-4b: #3b2454;
 }
 
 .light {
@@ -68,19 +49,6 @@
   --accent-border: rgba(22, 163, 74, 0.30);
   --header-bg: rgba(226, 233, 243, 0.94);
 
-  --bs-sky-1: #a9cde4;
-  --bs-sky-2: #d9b6c4;
-  --bs-sky-3: #d99f79;
-  --bs-sun: #efb978;
-  --bs-sun-core: #ffe2a3;
-  --bs-wave-1a: #91b1d2;
-  --bs-wave-1b: #ad85ab;
-  --bs-wave-2a: #7898c3;
-  --bs-wave-2b: #c27f9a;
-  --bs-wave-3a: #6685ad;
-  --bs-wave-3b: #a17194;
-  --bs-wave-4a: #536f94;
-  --bs-wave-4b: #835f7e;
 }
 
 /* ---------- Temel ---------- */
@@ -161,19 +129,6 @@ h1, h2, h3 { line-height: 1.22; letter-spacing: -0.025em; font-weight: 600; }
   pointer-events: none;
 }
 
-.bigsur-art {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-/* Karanlık temada ay, aydınlık temada güneş görünür. */
-.bs-sun-art { display: none; }
-.bs-moon-art { display: block; }
-.light .bs-sun-art { display: block; }
-.light .bs-moon-art { display: none; }
-
 .bigsur-vignette {
   position: absolute;
   inset: 0;
@@ -186,15 +141,6 @@ h1, h2, h3 { line-height: 1.22; letter-spacing: -0.025em; font-weight: 600; }
 .light .bigsur-vignette {
   display: none;
   background: none;
-}
-
-/* Aydınlık temada güneş çok sade kalsın: geniş ışık patlaması neredeyse yok. */
-.light .bs-sun-glow { opacity: 0.16; }
-.light .bs-sun-core {
-  opacity: 0.9;
-  transform-box: fill-box;
-  transform-origin: center;
-  transform: scale(0.82);
 }
 
 /* ---------- Üst çubuk ---------- */

@@ -30,6 +30,51 @@ function safeImageSrc(value) {
 const VAPID_PUBLIC_KEY = 'BD3kAyCW2OpZmM7SzNSEeANMtFNDXUiFP3ZDpgOfeRv78S3Igz4qOxZZubXBo1kXaj_9Q53lwKghx0PIIsRsaXk';
 const DEFAULT_AVATAR = 'crpr.png';
 
+// ========== AGU API YARDIMCILARI ==========
+// Tüm Worker çağrıları burada yapılır; ağ hatası veya bozuk yanıt
+// durumunda sayfa bozulmaz, çağırana null/hata nesnesi döner.
+async function apiGet(url, headers) {
+  try {
+    const res = await fetch(url, { headers: headers || {}, cache: 'no-store' });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch (e) {
+    return null;
+  }
+}
+
+async function apiPost(url, body, headers, method) {
+  try {
+    const res = await fetch(url, {
+      method: method || 'POST',
+      headers: { 'Content-Type': 'application/json', ...(headers || {}) },
+      body: JSON.stringify(body)
+    });
+    return await res.json().catch(() => ({}));
+  } catch (e) {
+    return { error: 'Sunucuya ulaşılamadı. İnternet bağlantını kontrol et.' };
+  }
+}
+
+// ========== TOAST BİLDİRİMİ ==========
+let toastTimer = null;
+function showToast(message) {
+  let toast = document.getElementById('site-toast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'site-toast';
+    toast.className = 'site-toast';
+    toast.setAttribute('role', 'status');
+    toast.setAttribute('aria-live', 'polite');
+    document.body.appendChild(toast);
+  }
+  toast.innerHTML = '<i class="fa-solid fa-circle-check" aria-hidden="true"></i><span></span>';
+  toast.querySelector('span').textContent = message;
+  toast.classList.add('is-visible');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 2400);
+}
+
 const translations = {
   tr: { shop: 'Market', campaigns: 'Kampanyalar', announcements: 'Duyurular',
     news: 'Haberler', inventory: 'Taleplerim', profile: 'Profil',
@@ -413,8 +458,6 @@ async function requestNotificationPermission() {
 // ========== BAŞLAT ==========
 document.addEventListener('DOMContentLoaded', async () => {
   initTheme();
-  initSteam();
-  initBgSteam();
 
   if ('serviceWorker' in navigator) {
     try { await navigator.serviceWorker.register('/mc/sw.js'); } catch (e) {}
@@ -639,119 +682,117 @@ async function renderStatus() {
 
 // Çocuk hesaplarına özel hediyeler.
 async function cocukHediyeleriYukle() {
-  const host = document.getElementById('cocukHediyeListesi');
-  if (!host) return;
-  try {
-    const res = await fetch(`${API}/api/child-gifts?platform=java`);
-    const gifts = await res.json();
-    const hedef = document.getElementById('cocukHediyeListesi');
-    if (!hedef) return;
-    if (!Array.isArray(gifts) || gifts.length === 0) {
-      hedef.innerHTML = '<p class="empty-note">Şimdilik yeni bir hediye yok. Seni bekleyen sürprizler olabilir!</p>';
-      return;
-    }
-    hedef.innerHTML = gifts.map(g => `
-      <div class="cocuk-hediye">
-        <i class="fa-solid fa-gift" aria-hidden="true"></i>
-        <div>
-          <b>${esc(g.title)}</b>
-          <p>${esc(g.description)}</p>
-          ${g.reward ? `<span class="hediye-odul"><i class="fa-solid fa-star" aria-hidden="true"></i> ${esc(g.reward)}</span>` : ''}
-        </div>
-      </div>`).join('');
-  } catch (e) {
-    const hedef = document.getElementById('cocukHediyeListesi');
-    if (hedef) hedef.innerHTML = '<p class="empty-note">Hediyeler şu an görüntülenemiyor.</p>';
+  const hedef = document.getElementById('cocukHediyeListesi');
+  if (!hedef) return;
+  const gifts = await apiGet(`${API}/api/child-gifts?platform=java`) || [];
+  if (!Array.isArray(gifts) || gifts.length === 0) {
+    hedef.innerHTML = '<p class="empty-note">Şimdilik yeni bir hediye yok. Seni bekleyen sürprizler olabilir!</p>';
+    return;
   }
+  hedef.innerHTML = gifts.map(g => `
+    <div class="cocuk-hediye">
+      <i class="fa-solid fa-gift" aria-hidden="true"></i>
+      <div>
+        <b>${esc(g.title)}</b>
+        <p>${esc(g.description)}</p>
+        ${g.reward ? `<span class="hediye-odul"><i class="fa-solid fa-star" aria-hidden="true"></i> ${esc(g.reward)}</span>` : ''}
+      </div>
+    </div>`).join('');
 }
 
 async function renderShop() {
   const content = document.getElementById('content');
-  const items = await fetch(`${API}/api/items`).then(r => r.json());
-  content.innerHTML = `<div class="glass-card"><h2><i class="fa-solid fa-cart-shopping"></i> Market</h2>${currentUser ? `<p>Bakiye: <strong>${esc(currentUser.balance)}</strong> puan</p>` : ''}${items.length ? items.map(i => `<div style="display:flex; justify-content:space-between; align-items:center; padding:12px; background:var(--surface-soft); border-radius:10px; margin:8px 0; border:1px solid var(--glass-border);"><div><b>${esc(i.name)}</b><p style="font-size:0.85rem; opacity:0.7;">${esc(i.price)} puan</p></div><button onclick="buy('${safeId(i.id)}')">Satın Al</button></div>`).join('') : '<p class="empty-note">Market şu an biraz sakin. Yeni ürünler eklendiğinde burada görebilirsin.</p>'}</div>`;
+  const fetched = await apiGet(`${API}/api/items`);
+  const list = Array.isArray(fetched) ? fetched : [];
+  content.innerHTML = `<div class="glass-card shop-card"><div class="shop-head"><h2><i class="fa-solid fa-cart-shopping"></i> Market</h2>${currentUser ? `<span class="shop-balance">Bakiye: <strong>${esc(currentUser.balance)}</strong> puan</span>` : ''}</div>${list.length ? list.map(i => `<div class="shop-item"><div class="shop-item-info"><b>${esc(i.name)}</b><p>${esc(i.price)} puan</p></div><button type="button" onclick="buy('${safeId(i.id)}')">Satın al</button></div>`).join('') : '<p class="empty-note">Market şu an biraz sakin. Yeni ürünler eklendiğinde burada görebilirsin.</p>'}</div>`;
 }
 async function buy(itemId) {
-  if (!token) return alert('Lütfen giriş yapın.');
-  const res = await fetch(`${API}/api/buy`, { method: 'POST', headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ itemId }) });
-  const data = await res.json();
-  if (data.error) alert(data.error);
-  else { alert('Talep alındı!'); currentUser.balance = data.new_balance; renderShop(); }
+  if (!token) { showToast('Lütfen giriş yapın.'); return; }
+  const data = await apiPost(`${API}/api/buy`, { itemId }, { 'Authorization': `Bearer ${token}` });
+  if (data.error) { showToast(data.error); return; }
+  showToast('Talep alındı!');
+  currentUser.balance = data.new_balance;
+  renderShop();
 }
 
 async function renderInventory() {
   const content = document.getElementById('content');
   if (!currentUser) return;
-  const requests = await fetch(`${API}/api/inventory`, { headers: { 'Authorization': `Bearer ${token}` } }).then(r => r.json());
-  content.innerHTML = `<div class="glass-card"><h2><i class="fa-solid fa-box"></i> Taleplerim</h2>${requests.length === 0 ? '<p class="empty-note">Henüz bir isteğin yok. Marketten beğendiğin bir şeyi seçince burada takip edebilirsin.</p>' : requests.map(r => `<div style="padding:12px; background:var(--surface-soft); border-radius:10px; margin:6px 0; display:flex; justify-content:space-between; border:1px solid var(--glass-border);"><div><b>${esc(r.item)}</b> (${esc(r.price)} puan)<br><small>${esc(new Date(r.date).toLocaleString())}</small></div><span style="padding:4px 12px; border-radius:20px; font-size:0.85rem; background:${r.status==='completed'?'#22c55e':r.status==='rejected'?'#ef4444':'#eab308'}; color:white;">${esc(r.status)}</span></div>`).join('')}</div>`;
+  const list = await apiGet(`${API}/api/inventory`, { 'Authorization': `Bearer ${token}` }) || [];
+  content.innerHTML = `<div class="glass-card"><h2><i class="fa-solid fa-box"></i> Taleplerim</h2>${list.length === 0 ? '<p class="empty-note">Henüz bir isteğin yok. Marketten beğendiğin bir şeyi seçince burada takip edebilirsin.</p>' : list.map(r => `<div class="inventory-item"><div class="inventory-item-info"><b>${esc(r.item)}</b> (${esc(r.price)} puan)<br><small>${esc(new Date(r.date).toLocaleString())}</small></div><span class="status-badge ${r.status}">${esc(r.status)}</span></div>`).join('')}</div>`;
 }
 
 async function renderRequests() {
   if (!currentUser?.isAdmin) return;
-  const requests = await fetch(`${API}/api/admin/requests`, { headers: { 'Authorization': `Bearer ${token}` } }).then(r => r.json());
   const content = document.getElementById('content');
-  content.innerHTML = `<div class="glass-card"><h2><i class="fa-solid fa-clipboard-list"></i> Talepler</h2>${requests.length===0?'<p class="empty-note">Şimdilik bekleyen bir talep yok. Yeni istekler gelince burada görünecek.</p>':requests.map(r=>`<div style="padding:12px; background:var(--surface-soft); border-radius:10px; margin:6px 0; border:1px solid var(--glass-border);"><div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;"><div><b>${esc(r.user)}</b> <i class="fa-solid fa-arrow-right"></i> ${esc(r.item)} (${esc(r.price)} puan)<br><small>${esc(new Date(r.date).toLocaleString())}</small></div><div style="display:flex; gap:6px;">${r.status==='pending'?`<button onclick="completeRequest('${safeId(r.id)}')"><i class="fa-solid fa-circle-check"></i></button><button class="logout-btn" onclick="rejectRequest('${safeId(r.id)}')"><i class="fa-solid fa-xmark"></i></button>`:`<span>${esc(r.status)}</span>`}</div></div></div>`).join('')}</div>`;
+  const list = await apiGet(`${API}/api/admin/requests`, { 'Authorization': `Bearer ${token}` }) || [];
+  content.innerHTML = `<div class="glass-card"><h2><i class="fa-solid fa-clipboard-list"></i> Talepler</h2>${list.length === 0 ? '<p class="empty-note">Şimdilik bekleyen bir talep yok. Yeni istekler gelince burada görünecek.</p>' : list.map(r=>`<div class="request-item"><div class="request-item-info"><b>${esc(r.user)}</b> <i class="fa-solid fa-arrow-right"></i> ${esc(r.item)} (${esc(r.price)} puan)<br><small>${esc(new Date(r.date).toLocaleString())}</small></div><div class="request-item-actions">${r.status === 'pending' ? `<button type="button" onclick="completeRequest('${safeId(r.id)}')"><i class="fa-solid fa-circle-check"></i> Onayla</button><button type="button" class="btn-danger" onclick="rejectRequest('${safeId(r.id)}')"><i class="fa-solid fa-xmark"></i> Reddet</button>` : `<span class="status-badge ${esc(r.status)}">${esc(r.status)}</span>`}</div></div>`).join('')}</div>`;
 }
 async function completeRequest(id) {
-  await fetch(`${API}/api/admin/complete-request`, { method: 'POST', headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ requestId: id }) });
+  const data = await apiPost(`${API}/api/admin/complete-request`, { requestId: id }, { 'Authorization': `Bearer ${token}` });
+  if (data.error) { showToast(data.error); return; }
+  showToast('Talep onaylandı.');
   renderRequests();
 }
 async function rejectRequest(id) {
   if (!confirm('Reddedilirse bakiye iade edilir.')) return;
-  await fetch(`${API}/api/admin/reject-request`, { method: 'POST', headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ requestId: id }) });
+  const data = await apiPost(`${API}/api/admin/reject-request`, { requestId: id }, { 'Authorization': `Bearer ${token}` });
+  if (data.error) { showToast(data.error); return; }
+  showToast('Talep reddedildi.');
   renderRequests();
 }
 
 async function renderAnnouncements() {
   const content = document.getElementById('content');
-  const announcements = await fetch(`${API}/api/announcements`).then(r => r.json());
-  content.innerHTML = `<div class="glass-card"><h2><i class="fa-solid fa-bullhorn"></i> Duyurular</h2>${announcements.length === 0 ? '<p class="empty-note">Yeni bir haberimiz olduğunda burada paylaşacağız. Şimdilik keyfine bak!</p>' : announcements.map(a => `<div class="announcement-item"><h3>${esc(a.title)}</h3><p>${esc(a.content)}</p><small>${new Date(a.date).toLocaleString()}</small></div>`).join('')}</div>`;
+  const announcements = await apiGet(`${API}/api/announcements`) || [];
+  content.innerHTML = `<div class="glass-card"><h2><i class="fa-solid fa-bullhorn"></i> Duyurular</h2>${announcements.length === 0 ? '<p class="empty-note">Yeni bir duyurumuz olduğunda burada paylaşacağız. Şimdilik keyfine bak!</p>' : announcements.map(a => `<article class="notice-item"><h3>${esc(a.title)}</h3><p>${esc(a.content)}</p><small>${a.date ? new Date(a.date).toLocaleString('tr-TR') : ''}</small></article>`).join('')}</div>`;
 }
 
 async function renderNews() {
   const content = document.getElementById('content');
-  const news = await fetch(`${API}/api/news`).then(r => r.json());
-  content.innerHTML = `<div class="glass-card"><h2><i class="fa-solid fa-newspaper"></i> Haberler</h2>${news.length === 0 ? '<p class="empty-note">Şu an paylaşacak yeni bir gelişme yok. Yeni haberler burada olacak.</p>' : news.map(n => `<div class="news-item"><h3>${esc(n.title)}</h3><p>${esc(n.content)}</p><small>${new Date(n.date).toLocaleString()}</small></div>`).join('')}</div>`;
+  const news = await apiGet(`${API}/api/news`) || [];
+  content.innerHTML = `<div class="glass-card"><h2><i class="fa-solid fa-newspaper"></i> Haberler</h2>${news.length === 0 ? '<p class="empty-note">Şu an paylaşacak yeni bir gelişme yok. Yeni haberler burada olacak.</p>' : news.map(n => `<article class="notice-item"><h3>${esc(n.title)}</h3><p>${esc(n.content)}</p><small>${n.date ? new Date(n.date).toLocaleString('tr-TR') : ''}</small></article>`).join('')}</div>`;
 }
 
 async function renderManageAnnouncements() {
   if (!currentUser?.isAdmin) return;
   const content = document.getElementById('content');
-  const announcements = await fetch(`${API}/api/announcements`).then(r => r.json());
-  content.innerHTML = `<div class="glass-card"><h2><i class="fa-solid fa-clipboard-list"></i> Duyuru Yönet</h2>${announcements.length === 0 ? '<p class="empty-note">Henüz yayınlanmış bir duyuru yok. Yeni bir şey paylaşmak istersen üst menüden duyuru ekleyebilirsin.</p>' : announcements.map(a => `<div style="padding:12px; background:var(--surface-soft); border-radius:10px; margin:6px 0; display:flex; justify-content:space-between; align-items:center; border:1px solid var(--glass-border);"><div><b>${esc(a.title)}</b><br><small>${esc(new Date(a.date).toLocaleString())}</small></div><button class="logout-btn" onclick="deleteAnnouncement('${safeId(a.id)}')"><i class="fa-solid fa-trash"></i> Sil</button></div>`).join('')}</div>`;
+  const announcements = await apiGet(`${API}/api/announcements`) || [];
+  content.innerHTML = `<div class="glass-card"><h2><i class="fa-solid fa-clipboard-list"></i> Duyuru Yönet</h2>${announcements.length === 0 ? '<p class="empty-note">Henüz yayınlanmış bir duyuru yok. Yeni bir şey paylaşmak istersen üst menüden duyuru ekleyebilirsin.</p>' : announcements.map(a => `<div class="manage-item"><div class="manage-item-info"><b>${esc(a.title)}</b><br><small>${a.date ? new Date(a.date).toLocaleString('tr-TR') : ''}</small></div><button type="button" class="btn-danger" onclick="deleteAnnouncement('${safeId(a.id)}')"><i class="fa-solid fa-trash"></i> Sil</button></div>`).join('')}</div>`;
 }
 async function deleteAnnouncement(id) {
   if (!confirm('Bu duyuruyu silmek istediğinize emin misiniz?')) return;
-  await fetch(`${API}/api/admin/announcement`, { method: 'DELETE', headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) });
+  await apiPost(`${API}/api/admin/announcement`, { id }, { 'Authorization': `Bearer ${token}` }, 'DELETE');
   renderManageAnnouncements();
 }
 
 async function renderManageNews() {
   if (!currentUser?.isAdmin) return;
   const content = document.getElementById('content');
-  const news = await fetch(`${API}/api/news`).then(r => r.json());
-  content.innerHTML = `<div class="glass-card"><h2><i class="fa-solid fa-clipboard-list"></i> Haber Yönet</h2>${news.length === 0 ? '<p class="empty-note">Şu an listede haber yok. Paylaşacağın ilk gelişme için üst menüden haber ekleyebilirsin.</p>' : news.map(n => `<div style="padding:12px; background:var(--surface-soft); border-radius:10px; margin:6px 0; display:flex; justify-content:space-between; align-items:center; border:1px solid var(--glass-border);"><div><b>${esc(n.title)}</b><br><small>${esc(new Date(n.date).toLocaleString())}</small></div><button class="logout-btn" onclick="deleteNews('${safeId(n.id)}')"><i class="fa-solid fa-trash"></i> Sil</button></div>`).join('')}</div>`;
+  const news = await apiGet(`${API}/api/news`) || [];
+  content.innerHTML = `<div class="glass-card"><h2><i class="fa-solid fa-clipboard-list"></i> Haber Yönet</h2>${news.length === 0 ? '<p class="empty-note">Şu an listede haber yok. Paylaşacağın ilk gelişme için üst menüden haber ekleyebilirsin.</p>' : news.map(n => `<div class="manage-item"><div class="manage-item-info"><b>${esc(n.title)}</b><br><small>${n.date ? new Date(n.date).toLocaleString('tr-TR') : ''}</small></div><button type="button" class="btn-danger" onclick="deleteNews('${safeId(n.id)}')"><i class="fa-solid fa-trash"></i> Sil</button></div>`).join('')}</div>`;
 }
 async function deleteNews(id) {
   if (!confirm('Bu haberi silmek istediğinize emin misiniz?')) return;
-  await fetch(`${API}/api/admin/news`, { method: 'DELETE', headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) });
+  await apiPost(`${API}/api/admin/news`, { id }, { 'Authorization': `Bearer ${token}` }, 'DELETE');
   renderManageNews();
 }
 
 async function renderCampaigns() {
-  const campaigns = await fetch(`${API}/api/campaigns`).then(r => r.json());
+  const campaigns = await apiGet(`${API}/api/campaigns`) || [];
   const now = Date.now();
-  document.getElementById('content').innerHTML = `<div class="glass-card"><h2><i class="fa-solid fa-tags"></i> Kampanyalar</h2>${campaigns.length ? campaigns.map(c=>{const expired=c.endDate&&new Date(c.endDate).getTime()<now;return`<div class="${expired?'campaign-expired':'campaign-active'}" style="padding:12px; background:var(--surface-soft); border-radius:10px; margin:6px 0; border:1px solid var(--glass-border);"><b>${esc(c.title)}</b><p>${esc(c.description)}</p><p><i class="fa-solid fa-gift"></i> ${esc(c.reward)}</p><small>${c.endDate?new Date(c.endDate).toLocaleString():'Süresiz'} ${expired?'<i class="fa-solid fa-triangle-exclamation"></i> Süresi Doldu':''}</small></div>`}).join('') : '<p class="empty-note">Şu an aktif bir kampanya yok. Yeni fırsatlar olursa burada duyuracağız.</p>'}</div>`;
+  document.getElementById('content').innerHTML = `<div class="glass-card"><h2><i class="fa-solid fa-tags"></i> Kampanyalar</h2>${campaigns.length ? campaigns.map(c=>{const expired = c.endDate && new Date(c.endDate).getTime() < now; return `<article class="campaign-item ${expired ? 'campaign-expired' : ''}"><b>${esc(c.title)}</b><p>${esc(c.description)}</p><p><i class="fa-solid fa-gift"></i> ${esc(c.reward)}</p><small>${c.endDate ? new Date(c.endDate).toLocaleString('tr-TR') : 'Süresiz'} ${expired ? '<i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Süresi doldu' : ''}</small></article>`}).join('') : '<p class="empty-note">Şu an aktif bir kampanya yok. Yeni fırsatlar olursa burada duyuracağız.</p>'}</div>`;
 }
 
 async function renderManageCampaigns() {
   if (!currentUser?.isAdmin) return;
-  const campaigns = await fetch(`${API}/api/campaigns`).then(r => r.json());
+  const campaigns = await apiGet(`${API}/api/campaigns`) || [];
   const now = Date.now();
-  document.getElementById('content').innerHTML = `<div class="glass-card"><h2><i class="fa-solid fa-chart-simple"></i> Kampanya Yönet</h2>${campaigns.map(c=>{const expired=c.endDate&&new Date(c.endDate).getTime()<now;return`<div class="${expired?'campaign-expired':'campaign-active'}" style="padding:12px; background:var(--surface-soft); border-radius:10px; margin:6px 0; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; border:1px solid var(--glass-border);"><div><b>${esc(c.title)}</b><br><small>${esc(c.description)} | <i class="fa-solid fa-gift"></i> ${esc(c.reward)}</small><br><small><i class="fa-solid fa-calendar"></i> ${esc(c.endDate?new Date(c.endDate).toLocaleString():'Süresiz')} ${expired?'<i class="fa-solid fa-triangle-exclamation"></i> Süresi Doldu':''}</small></div><button class="logout-btn" onclick="deleteCampaign('${safeId(c.id)}')"><i class="fa-solid fa-trash"></i> Sil</button></div>`}).join('')}</div>`;
+  document.getElementById('content').innerHTML = `<div class="glass-card"><h2><i class="fa-solid fa-chart-simple"></i> Kampanya Yönet</h2>${campaigns.length ? campaigns.map(c=>{const expired = c.endDate && new Date(c.endDate).getTime() < now; return `<div class="manage-item"><div class="manage-item-info"><b>${esc(c.title)}</b><br><small>${esc(c.description)} | <i class="fa-solid fa-gift"></i> ${esc(c.reward)}</small><br><small><i class="fa-solid fa-calendar"></i> ${esc(c.endDate ? new Date(c.endDate).toLocaleString('tr-TR') : 'Süresiz')} ${expired ? '<i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Süresi doldu' : ''}</small></div><button type="button" class="btn-danger" onclick="deleteCampaign('${safeId(c.id)}')"><i class="fa-solid fa-trash"></i> Sil</button></div>`}).join('') : '<p class="empty-note">Henüz kampanya yok.</p>'}</div>`;
 }
 async function deleteCampaign(id) {
   if (!confirm('Emin misiniz?')) return;
-  await fetch(`${API}/api/admin/campaign`, { method: 'DELETE', headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) });
+  await apiPost(`${API}/api/admin/campaign`, { id }, { 'Authorization': `Bearer ${token}` }, 'DELETE');
   renderManageCampaigns();
 }
 
@@ -769,10 +810,15 @@ async function submitAdmin(type) {
   if (type === 'announcement') { endpoint = 'announcement'; body = { title: document.getElementById('title').value, content: document.getElementById('content').value }; }
   else if (type === 'news') { endpoint = 'news'; body = { title: document.getElementById('title').value, content: document.getElementById('content').value }; }
   else if (type === 'campaign') { endpoint = 'campaign'; body = { title: document.getElementById('title').value, description: document.getElementById('description').value, reward: document.getElementById('reward').value, endDate: document.getElementById('endDate')?.value || null }; }
-  else if (type === 'item') { endpoint = 'item'; body = { name: document.getElementById('itemName').value, price: Number(document.getElementById('itemPrice').value), command: document.getElementById('itemCommand').value }; }
-  const res = await fetch(`${API}/api/admin/${endpoint}`, { method: 'POST', headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-  const data = await res.json();
-  alert(data.success ? 'Başarıyla eklendi' : (data.error || 'Hata'));
+  else if (type === 'item') {
+    endpoint = 'item';
+    const price = Number(document.getElementById('itemPrice').value);
+    if (!Number.isFinite(price) || price < 0) { showToast('Geçerli bir puan fiyatı gir.'); return; }
+    body = { name: document.getElementById('itemName').value, price, command: document.getElementById('itemCommand').value };
+  }
+  const data = await apiPost(`${API}/api/admin/${endpoint}`, body, { 'Authorization': `Bearer ${token}` });
+  if (data.error) { showToast(data.error); return; }
+  showToast('Başarıyla eklendi.');
 }
 
 function openAuthModal(mode) {
@@ -1001,7 +1047,14 @@ async function uploadAvatar(event) {
     await fetch(`${API}/api/profile`, {
       method: 'PUT',
       headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ icon: base64 })
+      body: JSON.stringify({
+        language: currentUser.language,
+        status: currentUser.status,
+        minecraftJava: currentUser.minecraftJava,
+        minecraftBedrock: currentUser.minecraftBedrock,
+        birthDate: currentUser.birthDate,
+        icon: base64
+      })
     });
     const pa = document.getElementById('profileAvatar');
     if (pa) pa.src = base64;
