@@ -1,17 +1,61 @@
+/* Hesap düğmeleri ve pencereleri — sade, düz yüzeyler, tek vurgu rengi. */
 .site-account { position: static; z-index: 1000; display: flex; align-items: center; gap: 8px; margin-left: auto; font: 500 13px/1.3 Inter, system-ui, sans-serif; }
 .site-account[hidden] { display: none !important; }
 [hidden] { display: none !important; }
-.site-account button, .site-account a { border: 1px solid rgba(255,255,255,.2); border-radius: 999px; padding: 9px 14px; color: #f4f7ff; background: rgba(12,16,30,.82); text-decoration: none; cursor: pointer; backdrop-filter: blur(12px); }
-.site-account button:hover, .site-account a:hover { border-color: #4ade80; }
-.site-account-name { color: #f4f7ff; text-shadow: 0 1px 5px #000; }
-.site-account-dialog, .site-release-dialog { width: min(92vw, 440px); max-height: min(85vh, 760px); overflow: auto; margin: auto; padding: 30px; border: 1px solid var(--accent-border, rgba(74,222,128,.3)); border-radius: 20px; color: var(--text, #eef2ff); background: var(--surface-solid, #141a2d); box-shadow: 0 24px 90px rgba(0,0,0,.45); font-family: Inter, system-ui, sans-serif; }
-.site-account-dialog::backdrop, .site-release-dialog::backdrop { background: rgba(3,6,14,.68); backdrop-filter: blur(6px); }
-.site-account-dialog h2, .site-release-dialog h2 { margin: 0 30px 8px 0; font-size: 1.35rem; }
-.site-account-dialog label { display: block; margin: 15px 0 6px; color: var(--text-muted, #aab5d0); font-size: .85rem; }
-.site-account-dialog input { display: block; width: 100%; padding: 11px 13px; border: 1px solid var(--border, #444); border-radius: 10px; color: var(--text, #fff); background: var(--bg, #101522); font: inherit; }
-.site-account-hint, .site-release-kicker, .site-release-version { color: var(--text-muted, #aab5d0); }
-.site-account-submit, .site-release-confirm { width: 100%; margin-top: 17px; padding: 12px; border: 0; border-radius: 10px; background: var(--accent, #4ade80); color: #07130b; font: 700 14px Inter, sans-serif; cursor: pointer; }
-.site-account-switch, .site-account-forgot { display: block; margin: 15px auto 0; border: 0; color: var(--text-muted, #aab5d0); background: none; text-align: center; font: inherit; cursor: pointer; }
+.site-account button, .site-account a {
+  border: 1px solid var(--border, #23282f);
+  border-radius: 8px;
+  padding: 8px 13px;
+  color: var(--text, #eef1f5);
+  background: transparent;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color .15s, border-color .15s;
+}
+.site-account button:hover, .site-account a:hover {
+  border-color: var(--border-strong, #333a44);
+  background: var(--surface-2, #171b22);
+}
+.site-account-name { color: var(--text, #eef1f5); }
+
+.site-account-dialog, .site-release-dialog {
+  width: min(92vw, 440px);
+  max-height: min(85vh, 760px);
+  overflow: auto;
+  margin: auto;
+  padding: 30px;
+  border: 1px solid var(--border, #23282f);
+  border-radius: 16px;
+  color: var(--text, #eef1f5);
+  background: var(--surface-solid, #12151b);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .45);
+  font-family: Inter, system-ui, sans-serif;
+}
+.site-account-dialog::backdrop, .site-release-dialog::backdrop { background: rgba(3, 6, 14, .66); }
+.site-account-dialog h2, .site-release-dialog h2 { margin: 0 30px 8px 0; font-size: 1.3rem; letter-spacing: -0.02em; }
+.site-account-dialog label { display: block; margin: 15px 0 6px; color: var(--text-muted, #a3acb9); font-size: .85rem; }
+.site-account-dialog input {
+  display: block; width: 100%; padding: 11px 13px;
+  border: 1px solid var(--border, #23282f); border-radius: 10px;
+  color: var(--text, #fff); background: var(--bg, #0a0c10); font: inherit;
+}
+.site-account-dialog input:focus { outline: none; border-color: var(--accent, #4ade80); }
+.site-account-hint, .site-release-kicker, .site-release-version { color: var(--text-muted, #a3acb9); }
+.site-account-submit, .site-release-confirm {
+  width: 100%; margin-top: 17px; padding: 12px;
+  border: 0; border-radius: 10px;
+  background: var(--accent, #4ade80);
+  color: #07130b;
+  font: 600 14px Inter, sans-serif;
+  cursor: pointer;
+}
+.site-account-submit:hover, .site-release-confirm:hover { filter: brightness(.95); }
+.site-account-switch, .site-account-forgot {
+  display: block; margin: 15px auto 0; border: 0;
+  color: var(--text-muted, #a3acb9); background: none;
+  text-align: center; font: inherit; cursor: pointer;
+}
+.site-account-switch:hover, .site-account-forgot:hover { color: var(--text, #eef1f5); }
 .site-account-forgot { font-size: .85rem; }
 .site-account-error { min-height: 1.4em; margin: 8px 0 0; color: #ff8585; font-size: .85rem; }
 
@@ -23,17 +67,16 @@
 :root.light .site-setup-dialog input[type="date"] { color-scheme: light; }
 .site-setup-dialog .site-account-switch { margin-top: 12px; }
 .site-account-close-form { position: absolute; top: 12px; right: 12px; z-index: 2; }
-.site-account-close, .site-release-close { border: 0; color: var(--text-muted, #aab5d0); background: transparent; font-size: 28px; line-height: 1; cursor: pointer; }
+.site-account-close, .site-release-close { border: 0; color: var(--text-muted, #a3acb9); background: transparent; font-size: 28px; line-height: 1; cursor: pointer; }
 .site-account-close { display: grid; place-items: center; min-width: 44px; min-height: 44px; }
 .site-account-dialog { overscroll-behavior: contain; }
 .site-release-dialog { width: min(92vw, 560px); padding: 36px; }
 .site-release-close { position: absolute; top: 14px; right: 18px; }
-.site-release-kicker { margin: 0 35px 10px 0; font-size: .75rem; font-weight: 700; letter-spacing: .12em; }
+.site-release-kicker { margin: 0 35px 10px 0; font-size: .75rem; font-weight: 600; letter-spacing: .1em; }
 .site-release-version { margin: 0 0 8px; font-size: .9rem; }
 .site-release-notes { margin-top: 18px; white-space: pre-wrap; line-height: 1.7; }
 
-/* Tablet layout: the pill navigation needs its own row so the account
-   buttons are never pushed outside the viewport. */
+/* Tablet: gezinme kendi satırına geçer, hesap düğmeleri taşmaz. */
 @media (max-width: 900px) {
   .site-header { height: auto; }
   .site-header .header-inner {
@@ -57,40 +100,31 @@
   .site-header .site-nav a { flex: 0 0 auto; min-height: 40px; display: inline-flex; align-items: center; }
 }
 
-/* Phone layout: keep navigation and account actions reachable without overlap. */
+/* Telefon: gezinme ve hesap işlemleri çakışmadan erişilebilir kalsın. */
 @media (max-width: 640px) {
   html, body { max-width: 100%; overflow-x: clip; }
   img, video, iframe { max-width: 100%; }
   :where(button, a, input, select, textarea) { scroll-margin-block: 5rem; }
   input, select, textarea { font-size: 16px !important; }
 
-  .site-account {
-    gap: 7px;
-    font-size: 13px;
-  }
-  .site-account button, .site-account a {
-    min-height: 44px;
-    padding: 10px 14px;
-    box-shadow: 0 5px 20px rgba(0,0,0,.25);
-  }
+  .site-account { gap: 7px; font-size: 13px; }
+  .site-account button, .site-account a { min-height: 44px; padding: 10px 14px; }
   .site-account-name { display: none; }
   .site-account-dialog, .site-release-dialog {
     width: calc(100vw - 28px);
     max-height: calc(100dvh - 24px);
     padding: 26px 22px;
-    border-radius: 18px;
+    border-radius: 14px;
     overscroll-behavior: contain;
   }
   .site-account-close-form { top: 6px; right: 6px; }
   .site-account-dialog input { min-height: 46px; }
   .site-account-submit, .site-release-confirm { min-height: 46px; }
 
-  /* Keep controls in the header; never float them over the page content. */
   .site-header .site-account { order: 2; margin-left: auto; }
   .navbar > .site-account { order: 3; flex: 1 0 100%; justify-content: flex-end; margin: 0; }
   .app-header .site-account { margin-left: auto; }
 
-  /* Keep MC/Bedrock navigation horizontally usable on narrow screens. */
   .navbar { max-width: 100%; }
   .nav-links { min-width: 0; -webkit-overflow-scrolling: touch; }
   .nav-links button { min-height: 40px; }

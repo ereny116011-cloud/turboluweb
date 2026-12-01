@@ -7,7 +7,7 @@
   const token = () => localStorage.getItem('token') || '';
   const style = document.createElement('link');
   style.rel = 'stylesheet';
-  style.href = '/site-account.css?v=5';
+  style.href = '/site-account.css?v=6';
   document.head.appendChild(style);
 
   const widget = document.createElement('aside');

@@ -1,4 +1,5 @@
-/* Shared interaction and accessibility polish across Turbolu Studios. */
+/* Shared interaction and accessibility polish across Turbolu Studios.
+   Sade arka plan: tek renk vurgu, düşük yoğunluk, yavaş ve tek katman. */
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 5rem;
@@ -9,85 +10,57 @@ body {
   isolation: isolate;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  background-color: #020409;
-  /* Merkez parlaklığı, kenarlara doğru karartma (vignette) + ince şebeke deseni.
-     Hiçbir görsel dosyası indirilmez; sadece CSS degradelerle çizilir. */
+  background-color: var(--bg, #0a0c10);
+  /* Merkezde çok hafif aydınlanma, kenarlara doğru karartma + ince şebeke.
+     Görsel dosyası indirilmez; yalnızca CSS degradeleri kullanılır. */
   background-image:
-    radial-gradient(circle at 50% 50%, rgba(2, 4, 9, 0) 35%, rgba(2, 4, 9, 0.80) 100%),
-    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-  background-size: 100% 100%, 40px 40px, 40px 40px;
+    radial-gradient(circle at 50% 40%, rgba(255, 255, 255, 0.028), transparent 62%),
+    radial-gradient(circle at 50% 50%, transparent 40%, rgba(0, 0, 0, 0.55) 100%),
+    linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
   background-position: center;
-  background-repeat: no-repeat, repeat, repeat;
+  background-repeat: no-repeat, no-repeat, repeat, repeat;
   min-height: 100vh;
 }
 
-/* Yeni arka plan: üç farklı rengli yavaş çizgin topak. Sadece transform ve
-   opacity animasyonlu, sürekli yeniden boyama yok; arka plan seçici yok. */
+/* Tek, yumuşak vurgu ışığı. Yalnızca transform ve opacity hareket eder. */
 body::before {
   content: "";
   position: fixed;
-  inset: -15%;
+  inset: -20%;
   z-index: -2;
   pointer-events: none;
-  border-radius: 48% 52% 44% 56% / 50% 45% 55% 45%;
-  background:
-    radial-gradient(circle at 20% 25%, rgba(74, 222, 128, 0.30), transparent 45%),
-    radial-gradient(circle at 75% 60%, rgba(99, 102, 241, 0.25), transparent 45%),
-    radial-gradient(circle at 55% 85%, rgba(236, 72, 153, 0.20), transparent 50%);
-  filter: blur(100px);
-  opacity: 0.45;
-  animation: arkaPlanSallan 10s ease-in-out infinite alternate;
-  will-change: transform;
+  background: radial-gradient(circle at 30% 25%, rgba(74, 222, 128, 0.14), transparent 55%);
+  filter: blur(120px);
+  opacity: 0.30;
+  animation: arkaPlanNefes 24s ease-in-out infinite alternate;
+  will-change: transform, opacity;
 }
 
-body::after {
-  content: "";
-  position: fixed;
-  inset: -10%;
-  z-index: -2;
-  pointer-events: none;
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 50%, rgba(74, 222, 128, 0.14), transparent 55%);
-  filter: blur(80px);
-  opacity: 0.50;
-  animation: merkeziParlak 9s ease-in-out infinite alternate;
-  will-change: transform;
-}
+/* İkinci katman kaldırıldı: arka plan tek ışıkla sade kalır. */
+body::after { content: none; }
 
 .light body {
-  background-color: #f4f7fa;
+  background-color: var(--bg, #f5f7f9);
   background-image:
-    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0) 35%, rgba(0, 0, 0, 0.05) 100%),
-    linear-gradient(rgba(0, 0, 0, 0.02) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 0, 0, 0.02) 1px, transparent 1px);
-  background-size: 100% 100%, 40px 40px, 40px 40px;
+    radial-gradient(circle at 50% 40%, rgba(255, 255, 255, 0.55), transparent 60%),
+    radial-gradient(circle at 50% 50%, transparent 45%, rgba(16, 24, 40, 0.05) 100%),
+    linear-gradient(rgba(16, 24, 40, 0.014) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(16, 24, 40, 0.014) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
   background-position: center;
-  background-repeat: no-repeat, repeat, repeat;
+  background-repeat: no-repeat, no-repeat, repeat, repeat;
 }
 
 .light body::before {
-  opacity: 0.12;
-  background:
-    radial-gradient(circle at 20% 25%, rgba(74, 222, 128, 0.10), transparent 45%),
-    radial-gradient(circle at 75% 60%, rgba(99, 102, 241, 0.08), transparent 45%),
-    radial-gradient(circle at 55% 85%, rgba(236, 72, 153, 0.06), transparent 50%);
-  filter: blur(110px);
+  opacity: 0.16;
+  background: radial-gradient(circle at 30% 25%, rgba(22, 163, 74, 0.10), transparent 55%);
 }
 
-.light body::after {
-  opacity: 0.10;
-  filter: blur(90px);
-}
-
-@keyframes arkaPlanSallan {
-  0%   { transform: translate3d(-6%, -4%, 0) scale(1); }
-  100% { transform: translate3d(7%, 5%, 0) scale(1.10); }
-}
-
-@keyframes merkeziParlak {
-  0%   { transform: scale(1); opacity: 0.45; }
-  100% { transform: scale(1.18); opacity: 0.62; }
+@keyframes arkaPlanNefes {
+  0%   { transform: translate3d(-3%, -2%, 0) scale(1); opacity: 0.26; }
+  100% { transform: translate3d(4%, 3%, 0) scale(1.08); opacity: 0.38; }
 }
 
 :where(a, button, input, textarea, select) {
@@ -95,22 +68,17 @@ body::after {
 }
 
 :where(a, button, input, textarea, select):focus-visible {
-  outline: 3px solid var(--accent, #22c55e);
+  outline: 2px solid var(--accent, #4ade80);
   outline-offset: 3px;
 }
 
 :where(button, .btn, .btn-primary, .btn-ghost, .download-btn, .quick-card, .feature-item,
   .faq-item, .mac-window, .card, .glass-card, .announcement-item, .news-item) {
-  transition-duration: 180ms;
+  transition-duration: 160ms;
 }
 
-:where(button, .btn, .download-btn):not(:disabled):active {
-  transform: translateY(1px) scale(0.985);
-}
-
-/* Soft, clear hover feedback; content remains calm when the pointer is idle. */
 :where(.quick-card, .feature-item, .faq-item, .announcement-item, .news-item):hover {
-  border-color: var(--accent-border, rgba(34, 197, 94, 0.32));
+  border-color: var(--border-strong, rgba(255, 255, 255, 0.2));
 }
 
 :where(.glass-card, .tikla-section, .card, .faq-item, .quick-card, .feature-item) {
@@ -119,18 +87,12 @@ body::after {
 }
 
 :where(input, textarea, select) {
-  accent-color: var(--accent, #22c55e);
+  accent-color: var(--accent, #4ade80);
 }
 
 ::selection {
-  color: var(--text, #f8fafc);
-  background: var(--accent-soft, rgba(34, 197, 94, 0.24));
-}
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  :where(.quick-card, .feature-item, .faq-item, .card):hover {
-    transform: translateY(-2px);
-  }
+  color: var(--text, #eef1f5);
+  background: var(--accent-soft, rgba(74, 222, 128, 0.22));
 }
 
 @media (prefers-reduced-motion: reduce) {
