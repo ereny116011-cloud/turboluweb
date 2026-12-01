@@ -1,5 +1,6 @@
 /* Shared interaction and accessibility polish across Turbolu Studios.
-   Sade arka plan: tek renk vurgu, düşük yoğunluk, yavaş ve tek katman. */
+   Arka plan: koyu taban üzerinde çok yavaş kayan yeşil/teal ışık huzmeleri,
+   ince şebeke ve film grenli doku. Görsel dosyası indirilmez. */
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 5rem;
@@ -11,56 +12,76 @@ body {
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   background-color: var(--bg, #0a0c10);
-  /* Merkezde çok hafif aydınlanma, kenarlara doğru karartma + ince şebeke.
-     Görsel dosyası indirilmez; yalnızca CSS degradeleri kullanılır. */
   background-image:
-    radial-gradient(circle at 50% 40%, rgba(255, 255, 255, 0.028), transparent 62%),
-    radial-gradient(circle at 50% 50%, transparent 40%, rgba(0, 0, 0, 0.55) 100%),
+    radial-gradient(1100px 620px at 68% -12%, rgba(74, 222, 128, 0.14), transparent 62%),
+    radial-gradient(880px 640px at 6% 4%, rgba(45, 212, 191, 0.10), transparent 65%),
+    radial-gradient(900px 720px at 52% 116%, rgba(74, 222, 128, 0.08), transparent 62%),
+    radial-gradient(circle at 50% 42%, transparent 46%, rgba(0, 0, 0, 0.58) 100%),
     linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+  background-size: auto, auto, auto, auto, 56px 56px, 56px 56px;
   background-position: center;
-  background-repeat: no-repeat, no-repeat, repeat, repeat;
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat, repeat;
   min-height: 100vh;
 }
 
-/* Tek, yumuşak vurgu ışığı. Yalnızca transform ve opacity hareket eder. */
+/* Yavaşça sürüklenen ışık huzmeleri. Yalnızca transform ve opacity hareket eder. */
 body::before {
   content: "";
   position: fixed;
-  inset: -20%;
+  inset: -18%;
   z-index: -2;
   pointer-events: none;
-  background: radial-gradient(circle at 30% 25%, rgba(74, 222, 128, 0.14), transparent 55%);
-  filter: blur(120px);
-  opacity: 0.30;
-  animation: arkaPlanNefes 24s ease-in-out infinite alternate;
+  background:
+    radial-gradient(38% 34% at 30% 32%, rgba(74, 222, 128, 0.20), transparent 70%),
+    radial-gradient(32% 38% at 70% 22%, rgba(45, 212, 191, 0.16), transparent 72%),
+    radial-gradient(30% 30% at 54% 78%, rgba(74, 222, 128, 0.10), transparent 70%);
+  filter: blur(90px) saturate(1.15);
+  opacity: 0.55;
+  animation: arkaPlanAkis 32s ease-in-out infinite alternate;
   will-change: transform, opacity;
 }
 
-/* İkinci katman kaldırıldı: arka plan tek ışıkla sade kalır. */
-body::after { content: none; }
+/* Film greni: düz renklerin bantlanmasını kırar, yüzeyi canlandırır. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  opacity: 0.035;
+}
 
 .light body {
   background-color: var(--bg, #f5f7f9);
   background-image:
-    radial-gradient(circle at 50% 40%, rgba(255, 255, 255, 0.55), transparent 60%),
-    radial-gradient(circle at 50% 50%, transparent 45%, rgba(16, 24, 40, 0.05) 100%),
-    linear-gradient(rgba(16, 24, 40, 0.014) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(16, 24, 40, 0.014) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+    radial-gradient(1050px 600px at 70% -10%, rgba(22, 163, 74, 0.12), transparent 62%),
+    radial-gradient(860px 620px at 4% 6%, rgba(13, 148, 136, 0.08), transparent 66%),
+    radial-gradient(900px 720px at 52% 118%, rgba(22, 163, 74, 0.07), transparent 62%),
+    radial-gradient(circle at 50% 42%, transparent 50%, rgba(15, 23, 42, 0.06) 100%),
+    linear-gradient(rgba(16, 24, 40, 0.016) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(16, 24, 40, 0.016) 1px, transparent 1px);
+  background-size: auto, auto, auto, auto, 56px 56px, 56px 56px;
   background-position: center;
-  background-repeat: no-repeat, no-repeat, repeat, repeat;
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat, repeat;
 }
 
 .light body::before {
-  opacity: 0.16;
-  background: radial-gradient(circle at 30% 25%, rgba(22, 163, 74, 0.10), transparent 55%);
+  background:
+    radial-gradient(38% 34% at 30% 32%, rgba(22, 163, 74, 0.18), transparent 70%),
+    radial-gradient(32% 38% at 70% 22%, rgba(13, 148, 136, 0.13), transparent 72%),
+    radial-gradient(30% 30% at 54% 78%, rgba(22, 163, 74, 0.09), transparent 70%);
+  opacity: 0.30;
 }
 
-@keyframes arkaPlanNefes {
-  0%   { transform: translate3d(-3%, -2%, 0) scale(1); opacity: 0.26; }
-  100% { transform: translate3d(4%, 3%, 0) scale(1.08); opacity: 0.38; }
+.light body::after { opacity: 0.028; }
+
+@keyframes arkaPlanAkis {
+  0%   { transform: translate3d(-2%, -1.5%, 0) scale(1) rotate(0.001deg); opacity: 0.48; }
+  50%  { transform: translate3d(1.5%, 1%, 0) scale(1.05) rotate(0.001deg); opacity: 0.62; }
+  100% { transform: translate3d(3.5%, 2.5%, 0) scale(1.09) rotate(0.001deg); opacity: 0.52; }
 }
 
 :where(a, button, input, textarea, select) {
@@ -74,7 +95,7 @@ body::after { content: none; }
 
 :where(button, .btn, .btn-primary, .btn-ghost, .download-btn, .quick-card, .feature-item,
   .faq-item, .mac-window, .card, .glass-card, .announcement-item, .news-item) {
-  transition-duration: 160ms;
+  transition-duration: 180ms;
 }
 
 :where(.quick-card, .feature-item, .faq-item, .announcement-item, .news-item):hover {

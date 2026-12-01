@@ -12,8 +12,8 @@
   --surface: #111820;
   --surface-soft: #161e27;
   --input-bg: #0d1319;
-  --glass-border: #222c36;
-  --glass-border-hi: #333f4b;
+  --glass-border: #2e3a45;
+  --glass-border-hi: #485460;
   --text: #e9edf2;
   --text-muted: #98a4b2;
   --text-dim: #7c8796;
@@ -43,8 +43,8 @@
   --surface: #ffffff;
   --surface-soft: #f2f4f7;
   --input-bg: #ffffff;
-  --glass-border: #e2e6ea;
-  --glass-border-hi: #cdd3da;
+  --glass-border: #d5dbe2;
+  --glass-border-hi: #b6c0cb;
   --text: #111418;
   --text-muted: #525b66;
   --text-dim: #6f7883;
@@ -177,8 +177,8 @@ ul, ol { list-style: none; }
 }
 .user-area button:hover { background: var(--surface-soft); border-color: var(--glass-border-hi); }
 
-.btn-green { background: var(--accent) !important; color: var(--on-accent) !important; border-color: transparent !important; font-weight: 600 !important; }
-.btn-green:hover { background: var(--accent-hover) !important; }
+.btn-green { background: var(--accent) !important; color: var(--on-accent) !important; border-color: transparent !important; font-weight: 600 !important; transition: background-color 0.15s, box-shadow 0.15s !important; }
+.btn-green:hover { background: var(--accent-hover) !important; box-shadow: 0 8px 22px rgba(34, 197, 94, 0.20); }
 
 .profile-icon {
   width: 32px; height: 32px; border-radius: 50%; cursor: pointer;
@@ -209,6 +209,7 @@ ul, ol { list-style: none; }
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-lg);
   background: var(--surface);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045);
 }
 
 /* ========== HERO ========== */
@@ -405,9 +406,14 @@ ul, ol { list-style: none; }
   background: var(--surface-soft);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius);
-  transition: border-color 0.15s;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
 }
-.step-card:hover { border-color: var(--glass-border-hi); }
+.step-card:hover {
+  border-color: var(--accent-border);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  transform: translateY(-2px);
+}
 .step-num {
   position: absolute; top: 16px; right: 18px;
   font-family: var(--font-mono); font-size: 0.78rem;
@@ -443,9 +449,14 @@ ul, ol { list-style: none; }
   background: var(--surface-soft);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius);
-  transition: border-color 0.15s;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
 }
-.feature-item:hover { border-color: var(--glass-border-hi); }
+.feature-item:hover {
+  border-color: var(--accent-border);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  transform: translateY(-2px);
+}
 .feature-item i { font-size: 1.2rem; color: var(--accent); }
 .feature-item h3 { margin: 12px 0 6px; font-size: 0.95rem; }
 .feature-item p { color: var(--text-muted); font-size: 0.86rem; }
@@ -812,3 +823,12 @@ ul, ol { list-style: none; }
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Açık tema gölgeleri */
+.light #content > .glass-card { box-shadow: inset 0 1px 0 #fff; }
+.light .step-card,
+.light .feature-item { box-shadow: inset 0 1px 0 #fff; }
+.light .step-card:hover,
+.light .feature-item:hover { box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08), inset 0 1px 0 #fff; }
+.light .btn-green:hover { box-shadow: 0 8px 22px rgba(22, 163, 74, 0.16); }
+.light .modal-content { box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18), inset 0 1px 0 #fff; }

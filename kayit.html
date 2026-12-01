@@ -9,26 +9,58 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="mc/style.css?v=9">
-    <link rel="stylesheet" href="site-polish.css?v=16">
+    <link rel="stylesheet" href="mc/style.css?v=10">
+    <link rel="stylesheet" href="site-polish.css?v=17">
+    <link rel="stylesheet" href="auth.css?v=1">
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('theme');
+                var prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+                var mod = saved === 'light' || saved === 'dark' ? saved : (prefersLight ? 'light' : 'dark');
+                if (mod === 'light') document.documentElement.classList.add('light');
+                document.documentElement.style.colorScheme = mod;
+            } catch (e) { /* gizli mod: varsayılan koyu tema */ }
+        })();
+    </script>
 </head>
 <body>
-    <div class="bg-image"></div>
     <div id="userArea" hidden></div>
-    <main class="glass-card" style="width:min(92vw,400px); margin:clamp(24px,8vh,100px) auto; padding:clamp(20px,5vw,2rem);">
-        <h2 style="text-align:center;">Kaydol</h2>
-        <form id="registerForm" novalidate>
-            <input id="username" name="username" placeholder="Kullanıcı adı" autocomplete="username"
-                   maxlength="20" minlength="3" autocapitalize="none" autocorrect="off" spellcheck="false" required>
-            <input id="email" name="email" type="email" placeholder="E-posta" autocomplete="email"
-                   inputmode="email" autocapitalize="none" spellcheck="false" required>
-            <input id="password" name="password" type="password" placeholder="Parola" autocomplete="new-password" required>
-            <p id="formError" class="auth-error" role="alert" aria-live="polite"></p>
-            <button class="btn-green" id="registerBtn" type="submit" style="width:100%;">Kaydol</button>
-        </form>
-        <div data-oauth-mount></div>
-        <p style="text-align:center; margin-top:10px;"><a href="mc/giris.html">Giriş Yap</a></p>
-    </main>
+    <div class="auth-page">
+        <section class="auth-panel">
+            <a class="auth-brand" href="/">
+                <img src="/mc/crpr.webp" alt="" width="34" height="34">
+                <span>Turbolu Studios</span>
+            </a>
+            <div class="auth-form-wrap">
+                <header class="auth-head">
+                    <p class="auth-kicker">TurboluMC</p>
+                    <h1>Kaydol</h1>
+                    <p>Hesabını oluştur, Java ve Bedrock sunucularına tek hesapla bağlan.</p>
+                </header>
+                <div class="glass-card auth-card">
+                    <form id="registerForm" novalidate>
+                        <input id="username" name="username" placeholder="Kullanıcı adı" autocomplete="username"
+                               maxlength="20" minlength="3" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+                        <input id="email" name="email" type="email" placeholder="E-posta" autocomplete="email"
+                               inputmode="email" autocapitalize="none" spellcheck="false" required>
+                        <input id="password" name="password" type="password" placeholder="Parola" autocomplete="new-password" required>
+                        <p id="formError" class="auth-error" role="alert" aria-live="polite"></p>
+                        <button class="btn-green" id="registerBtn" type="submit" style="width:100%;">Kaydol</button>
+                    </form>
+                    <div data-oauth-mount></div>
+                    <p class="auth-links"><a href="mc/giris.html">Zaten hesabın var mı? Giriş yap</a></p>
+                </div>
+            </div>
+        </section>
+        <aside class="auth-visual" aria-hidden="true">
+            <canvas></canvas>
+            <div class="auth-visual-copy">
+                <p class="auth-visual-kicker">Turbolu Studios</p>
+                <p>Java ve Bedrock sunucuları, tek hesap.</p>
+            </div>
+        </aside>
+    </div>
     <script>
         (function () {
             const API = 'https://shrill-salad-a498.ereny116011.workers.dev';
@@ -76,6 +108,7 @@
             });
         })();
     </script>
-    <script src="/site-account.js?v=12"></script>
+    <script src="/auth-visual.js?v=1"></script>
+    <script src="/site-account.js?v=13"></script>
 </body>
 </html>

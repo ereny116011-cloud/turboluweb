@@ -1,0 +1,205 @@
+/* ==========================================================================
+   TAM EKRAN GİRİŞ / KAYIT DÜZENİ
+   Solda form, sağda akan ışık perdesi. Yalnızca giriş sayfalarında yüklenir.
+   ========================================================================== */
+
+.auth-page {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg, #0a0c10);
+}
+
+.auth-panel {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: clamp(20px, 3.4vw, 40px) clamp(20px, 4.5vw, 56px);
+  background: var(--bg, #0a0c10);
+}
+
+.auth-brand {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 10px;
+  color: var(--text);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+.auth-brand:hover { text-decoration: none; }
+.auth-brand img {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  border: 1px solid var(--border-strong);
+}
+
+.auth-form-wrap {
+  width: min(100%, 400px);
+  margin: auto;
+  padding: clamp(24px, 5vh, 48px) 0;
+}
+
+.auth-kicker {
+  margin: 0 0 10px;
+  color: var(--accent);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.auth-head h1 {
+  margin: 0;
+  font-size: clamp(1.75rem, 1.1rem + 2vw, 2.3rem);
+  line-height: 1.12;
+}
+.auth-head p {
+  margin: 10px 0 0;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  line-height: 1.65;
+}
+
+/* Form kartı: sayfa içinde çerçevesiz, alanlar belirgin kenarlıklı. */
+.auth-form-wrap .auth-card {
+  margin: 26px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.auth-card input:not([type="submit"]):not([type="button"]):not([type="checkbox"]):not([type="radio"]),
+.auth-card textarea,
+.auth-card select {
+  border-color: var(--glass-border-hi);
+  background: var(--surface);
+}
+.auth-card .btn-green {
+  margin-top: 16px;
+  min-height: 46px;
+}
+
+.auth-links {
+  margin: 18px 0 0;
+  text-align: center;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+.auth-links a { color: var(--accent); }
+
+.auth-foot {
+  margin: 26px 0 0;
+  color: var(--text-dim);
+  font-size: 0.78rem;
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* Sağ panel: yavaşça akan ışık perdesi. */
+.auth-visual {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-left: 1px solid var(--border-strong);
+  background:
+    radial-gradient(120% 90% at 72% -10%, rgba(74, 222, 128, 0.18), transparent 60%),
+    radial-gradient(90% 90% at 18% 108%, rgba(45, 212, 191, 0.14), transparent 66%),
+    #05080b;
+}
+.auth-visual canvas {
+  position: absolute;
+  inset: -8%;
+  display: block;
+  width: 116%;
+  height: 116%;
+  filter: blur(24px) saturate(1.2);
+}
+.auth-visual::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(120% 100% at 50% 46%, transparent 42%, rgba(0, 0, 0, 0.55) 100%);
+}
+
+.auth-visual-copy {
+  position: absolute;
+  left: clamp(24px, 4vw, 56px);
+  right: clamp(24px, 4vw, 56px);
+  bottom: clamp(24px, 5vh, 56px);
+  z-index: 2;
+  color: #eaf2ea;
+}
+.auth-visual-kicker {
+  margin: 0 0 6px;
+  color: rgba(74, 222, 128, 0.9);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.auth-visual-copy p:last-child {
+  margin: 0;
+  max-width: 24ch;
+  font-size: 1.15rem;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+}
+
+/* Açık tema */
+.light .auth-visual {
+  border-left-color: var(--border-strong);
+  background:
+    radial-gradient(120% 90% at 72% -10%, rgba(22, 163, 74, 0.16), transparent 60%),
+    radial-gradient(90% 90% at 18% 108%, rgba(13, 148, 136, 0.12), transparent 66%),
+    #f2f7f3;
+}
+.light .auth-visual::after {
+  background: radial-gradient(120% 100% at 50% 46%, transparent 48%, rgba(15, 23, 42, 0.10) 100%);
+}
+.light .auth-visual-copy { color: #10231a; }
+.light .auth-panel { background: var(--bg); }
+
+/* Tablet ve telefon: tek sütun, form kart olarak ışık perdesinin üstünde. */
+@media (max-width: 980px) {
+  .auth-page { grid-template-columns: 1fr; }
+  .auth-visual {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    border-left: 0;
+    opacity: 0.6;
+  }
+  .auth-visual::after {
+    background: radial-gradient(120% 100% at 50% 38%, transparent 26%, var(--bg) 94%);
+  }
+  .auth-visual-copy { display: none; }
+  .auth-panel { background: transparent; }
+  .auth-form-wrap {
+    padding: clamp(22px, 5vw, 34px);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  }
+  .auth-form-wrap .auth-card { margin-top: 20px; }
+  .light .auth-form-wrap { box-shadow: 0 24px 50px rgba(15, 23, 42, 0.10); }
+}
+
+@media (max-width: 520px) {
+  .auth-panel { padding: 18px 16px max(18px, env(safe-area-inset-bottom)); }
+  .auth-form-wrap { width: 100%; }
+  .auth-head h1 { font-size: 1.6rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-visual canvas { filter: blur(24px) saturate(1.1); }
+}

@@ -3,7 +3,7 @@
 .site-account[hidden] { display: none !important; }
 [hidden] { display: none !important; }
 .site-account button, .site-account a {
-  border: 1px solid var(--border, #23282f);
+  border: 1px solid var(--border, #2f3742);
   border-radius: 8px;
   padding: 8px 13px;
   color: var(--text, #eef1f5);
@@ -13,7 +13,7 @@
   transition: background-color .15s, border-color .15s;
 }
 .site-account button:hover, .site-account a:hover {
-  border-color: var(--border-strong, #333a44);
+  border-color: var(--border-strong, #4a5563);
   background: var(--surface-2, #171b22);
 }
 .site-account-name { color: var(--text, #eef1f5); }
@@ -24,7 +24,7 @@
   overflow: auto;
   margin: auto;
   padding: 30px;
-  border: 1px solid var(--border, #23282f);
+  border: 1px solid var(--border, #2f3742);
   border-radius: 16px;
   color: var(--text, #eef1f5);
   background: var(--surface-solid, #12151b);
@@ -36,7 +36,7 @@
 .site-account-dialog label { display: block; margin: 15px 0 6px; color: var(--text-muted, #a3acb9); font-size: .85rem; }
 .site-account-dialog input {
   display: block; width: 100%; padding: 11px 13px;
-  border: 1px solid var(--border, #23282f); border-radius: 10px;
+  border: 1px solid var(--border, #2f3742); border-radius: 10px;
   color: var(--text, #fff); background: var(--bg, #0a0c10); font: inherit;
 }
 .site-account-dialog input:focus { outline: none; border-color: var(--accent, #4ade80); }

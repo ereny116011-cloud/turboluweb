@@ -12,8 +12,8 @@
   --surface: #121820;
   --surface-soft: #161d26;
   --input-bg: #0d1319;
-  --glass-border: #222b35;
-  --glass-border-hi: #333d49;
+  --glass-border: #2e3945;
+  --glass-border-hi: #48545f;
   --text: #e9edf2;
   --text-muted: #98a3b1;
   --text-dim: #7c8796;
@@ -42,8 +42,8 @@
   --surface: #ffffff;
   --surface-soft: #f2f4f7;
   --input-bg: #ffffff;
-  --glass-border: #e2e6ea;
-  --glass-border-hi: #cdd3da;
+  --glass-border: #d5dbe2;
+  --glass-border-hi: #b6c0cb;
   --text: #111418;
   --text-muted: #525b66;
   --text-dim: #6f7883;
@@ -221,8 +221,8 @@ h1, h2, h3 { line-height: 1.22; letter-spacing: -0.02em; font-weight: 600; }
 }
 .user-area button:hover { background: var(--surface-soft); border-color: var(--glass-border-hi); }
 
-.btn-green { background: var(--accent) !important; color: var(--on-accent) !important; border-color: transparent !important; font-weight: 600 !important; }
-.btn-green:hover { background: var(--accent-hover) !important; }
+.btn-green { background: var(--accent) !important; color: var(--on-accent) !important; border-color: transparent !important; font-weight: 600 !important; transition: background-color 0.15s, box-shadow 0.15s !important; }
+.btn-green:hover { background: var(--accent-hover) !important; box-shadow: 0 8px 22px rgba(34, 197, 94, 0.20); }
 
 .profile-icon {
   width: 32px; height: 32px; border-radius: 50%; cursor: pointer;
@@ -254,6 +254,7 @@ h1, h2, h3 { line-height: 1.22; letter-spacing: -0.02em; font-weight: 600; }
   border-radius: var(--radius-lg);
   padding: 28px;
   margin-bottom: 16px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045);
 }
 .glass-card h1, .glass-card h2, .glass-card h3 {
   color: var(--text);
@@ -340,9 +341,14 @@ h1, h2, h3 { line-height: 1.22; letter-spacing: -0.02em; font-weight: 600; }
 .feature-item {
   background: var(--surface-soft); border: 1px solid var(--glass-border);
   border-radius: var(--radius); padding: 20px;
-  transition: border-color 0.15s, background-color 0.15s;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s, transform 0.15s;
 }
-.feature-item:hover { border-color: var(--glass-border-hi); }
+.feature-item:hover {
+  border-color: var(--accent-border);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  transform: translateY(-2px);
+}
 .feature-item i { font-size: 1.35rem; color: var(--accent); margin-bottom: 12px; }
 .feature-item h3 { font-size: 1rem; margin-bottom: 6px; color: var(--text); }
 .feature-item p { font-size: 0.9rem; color: var(--text-muted); }
@@ -368,6 +374,7 @@ h1, h2, h3 { line-height: 1.22; letter-spacing: -0.02em; font-weight: 600; }
   background: var(--bg-soft); border: 1px solid var(--glass-border);
   border-radius: var(--radius-lg); padding: 28px; max-width: 420px; width: 100%;
   animation: modalGiris 0.18s ease;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 .modal-content h3 { font-size: 1.1rem; }
 .modal-content input, .modal-content textarea, .modal-content select {
@@ -522,3 +529,10 @@ h1, h2, h3 { line-height: 1.22; letter-spacing: -0.02em; font-weight: 600; }
     scroll-behavior: auto !important;
   }
 }
+
+/* Açık tema gölgeleri */
+.light .glass-card { box-shadow: inset 0 1px 0 #fff; }
+.light .feature-item { box-shadow: inset 0 1px 0 #fff; }
+.light .feature-item:hover { box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08), inset 0 1px 0 #fff; }
+.light .btn-green:hover { box-shadow: 0 8px 22px rgba(22, 163, 74, 0.16); }
+.light .modal-content { box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18), inset 0 1px 0 #fff; }

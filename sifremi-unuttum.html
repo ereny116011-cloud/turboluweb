@@ -9,26 +9,54 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="mc/style.css?v=9">
-    <link rel="stylesheet" href="site-polish.css?v=16">
+    <link rel="stylesheet" href="mc/style.css?v=10">
+    <link rel="stylesheet" href="site-polish.css?v=17">
+    <link rel="stylesheet" href="auth.css?v=1">
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('theme');
+                var prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+                var mod = saved === 'light' || saved === 'dark' ? saved : (prefersLight ? 'light' : 'dark');
+                if (mod === 'light') document.documentElement.classList.add('light');
+                document.documentElement.style.colorScheme = mod;
+            } catch (e) { /* gizli mod: varsayılan koyu tema */ }
+        })();
+    </script>
 </head>
 <body>
-    <div class="bg-image"></div>
-    <div class="glass-card" style="max-width:400px; margin:100px auto; padding:2rem;">
-        <h2 style="text-align:center;">Şifremi Unuttum</h2>
-        <p style="text-align:center; font-size:0.85rem; color:var(--text-muted); margin-bottom:1.2rem; line-height:1.6;">
-            Hesabına kayıtlı e-postayı yaz, sana sıfırlama bağlantısı gönderelim.
-        </p>
+    <div class="auth-page">
+        <section class="auth-panel">
+            <a class="auth-brand" href="/">
+                <img src="/mc/crpr.webp" alt="" width="34" height="34">
+                <span>Turbolu Studios</span>
+            </a>
+            <div class="auth-form-wrap">
+                <header class="auth-head">
+                    <p class="auth-kicker">Hesap</p>
+                    <h1>Şifremi Unuttum</h1>
+                    <p>Hesabına kayıtlı e-postayı yaz, sana sıfırlama bağlantısı gönderelim.</p>
+                </header>
+                <div class="glass-card auth-card">
+                    <div id="durum" style="display:none; padding:12px 14px; border-radius:10px; font-size:0.84rem; line-height:1.55; margin-bottom:14px; color:var(--text);"></div>
 
-        <div id="durum" style="display:none; padding:12px 14px; border-radius:10px; font-size:0.84rem; line-height:1.55; margin-bottom:14px; color:var(--text);"></div>
+                    <input id="email" type="email" placeholder="E-posta adresiniz" autocomplete="email">
+                    <button class="btn-green" id="gonderBtn" style="width:100%;" onclick="sendReset()">Gönder</button>
 
-        <input id="email" type="email" placeholder="E-posta adresiniz" autocomplete="email"><br>
-        <button class="btn-green" id="gonderBtn" style="width:100%;" onclick="sendReset()">Gönder</button>
-
-        <p style="font-size:0.78rem; color:var(--text-muted); text-align:center; margin-top:16px; line-height:1.6;">
-            Mail birkaç dakika içinde gelmezse <strong>Gereksiz / Spam</strong> klasörünü de kontrol et.
-        </p>
-        <p style="text-align:center; margin-top:10px;"><a href="mc/giris.html">Giriş Yap</a></p>
+                    <p style="font-size:0.78rem; color:var(--text-muted); text-align:center; margin-top:16px; line-height:1.6;">
+                        Mail birkaç dakika içinde gelmezse <strong>Gereksiz / Spam</strong> klasörünü de kontrol et.
+                    </p>
+                    <p class="auth-links"><a href="mc/giris.html">Girişe dön</a></p>
+                </div>
+            </div>
+        </section>
+        <aside class="auth-visual" aria-hidden="true">
+            <canvas></canvas>
+            <div class="auth-visual-copy">
+                <p class="auth-visual-kicker">Turbolu Studios</p>
+                <p>Hesabın güvende, oyuna kaldığın yerden devam et.</p>
+            </div>
+        </aside>
     </div>
     <script>
         function durumGoster(mesaj, hataMi) {
@@ -64,6 +92,7 @@
             btn.textContent = 'Gönder';
         }
     </script>
-    <script src="/site-account.js?v=12"></script>
+    <script src="/auth-visual.js?v=1"></script>
+    <script src="/site-account.js?v=13"></script>
 </body>
 </html>
