@@ -63,6 +63,7 @@ let token = localStorage.getItem('token') || null;
 let statusInterval = null;
 let aktifBolum = 'status';
 let notificationPreferences;
+let adminSunucuSürümü = null;
 try {
   const kayitliTercihler = JSON.parse(localStorage.getItem('notifyPrefs') || 'null');
   notificationPreferences = Object.assign(
@@ -508,6 +509,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     else logout();
   }
 
+  await yukleSunucuSürümü();
+
   const country = await apiGet(`${API}/api/country`);
   if (country && !localStorage.getItem('lang')) setLang(country.tr ? 'tr' : 'en'); else setLang(currentLang);
 
@@ -545,6 +548,19 @@ function hesapKurulumAc(profil, zorla) {
   if (window.TurboluSetup && typeof window.TurboluSetup.open === 'function') {
     window.TurboluSetup.open(profil);
   }
+}
+
+// Admin panelinden ayarlanmış Bedrock sunucu sürümünü yükler.
+// /api/releases/latest'den title === 'Bedrock Sunucu Sürümü' olanı arar.
+async function yukleSunucuSürümü() {
+  try {
+    const res = await fetch(`${API}/api/releases/latest`, { cache: 'no-store' });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data && data.title === 'Bedrock Sunucu Sürümü' && data.version) {
+      adminSunucuSürümü = data.version;
+    }
+  } catch (_) { /* sürüm bilgisi alınamazsa yedek (mcsrvstat) kullanılır */ }
 }
 
 // Profil bilgilerini sunucudan yeniler (yaş, Minecraft adları, kurulum durumu).
@@ -657,8 +673,8 @@ function applyServerStatus(data) {
   const players = data && data.players ? data.players : {};
   const onlineCount = Number.isFinite(players.online) ? players.online : 0;
   const maxCount = Number.isFinite(players.max) ? players.max : 0;
-  const version = data && (data.version || data.protocol_name)
-    ? (data.version || data.protocol_name)
+  const version = adminSunucuSürümü || (data && (data.version || data.protocol_name))
+    ? (adminSunucuSürümü || data.version || data.protocol_name)
     : '—';
   const rawMode = data && data.gamemode ? String(data.gamemode) : '';
   const gamemode = rawMode ? rawMode.charAt(0).toUpperCase() + rawMode.slice(1) : '—';

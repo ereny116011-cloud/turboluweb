@@ -259,7 +259,7 @@
             #giris { margin: 40px auto; }
         }
     </style>
-    <link rel="stylesheet" href="../site-polish.css?v=12">
+    <link rel="stylesheet" href="../site-polish.css?v=13">
 </head>
 <body>
 
@@ -389,7 +389,8 @@
             { id: 'hediyeler',   ad: 'Çocuk Hediyeleri', ikon: 'fa-gift' },
             { id: 'talepler',    ad: 'Talepler',    ikon: 'fa-clipboard-list' },
             { id: 'uyeler',      ad: 'Üyeler',      ikon: 'fa-users' },
-            { id: 'tikla',       ad: 'Tıkla Sürümü', ikon: 'fa-mobile-screen-button' }
+            { id: 'tikla',       ad: 'Tıkla Sürümü', ikon: 'fa-mobile-screen-button' },
+            { id: 'sunucu-sürümü', ad: 'Sunucu Sürümü', ikon: 'fa-cube' }
         ];
         let aktifSekme = 'duyurular';
 
@@ -407,7 +408,7 @@
             $('#icerik').innerHTML = '<div class="bos">Yükleniyor...</div>';
             ({ duyurular: duyurularCiz, haberler: haberlerCiz, kampanyalar: kampanyalarCiz,
                market: marketCiz, hediyeler: hediyelerCiz, talepler: taleplerCiz,
-               uyeler: uyelerCiz, tikla: tiklaCiz })[id]();
+               uyeler: uyelerCiz, tikla: tiklaCiz, 'sunucu-sürümü': sunucuSürümüCiz })[id]();
         }
 
         async function tiklaCiz() {
@@ -458,6 +459,68 @@
                     status.textContent = result.error || (result.success ? 'Sürüm notu yayınlandı.' : 'Yayınlama başarısız oldu.');
                 } catch (_) {
                     status.textContent = 'Sunucuya ulaşılamadı; sürüm notu yayınlanamadı.';
+                }
+            });
+        }
+
+        /* ---------- Sunucu Sürümü ---------- */
+        async function sunucuSürümüCiz() {
+            let mevcut = null;
+            try {
+                const yanit = await fetch(API + '/api/releases/latest');
+                if (yanit.ok) {
+                    const veri = await yanit.json();
+                    if (veri && veri.title === 'Bedrock Sunucu Sürümü') mevcut = veri;
+                }
+            } catch (_) { /* Sürüm bilgisi alınamazsa form yine kullanılabilir. */ }
+
+            $('#icerik').innerHTML = `
+                <div class="bolum">
+                    <section class="card">
+                        <h2 class="bolum-baslik">Bedrock Sunucu Sürümü</h2>
+                        <p class="yardim" style="margin-bottom:16px;">
+                            Bu sürüm <strong>turbolubedrock.mcsh.io</strong> sunucusunun
+                            bedrock sürümüdür. Panelden buradan güncellenir ve
+                            Bedrock sitesi sürüm alanında gösterilir.
+                        </p>
+                        <form id="surumSForm">
+                            <label for="ssSürum">Sürüm</label>
+                            <input id="ssSürum" type="text" maxlength="40" required
+                                   placeholder="Örn. 1.21.50"
+                                   value="${mevcut ? esc(mevcut.version) : ''}">
+                            <label for="ssNot">Not / Açıklama</label>
+                            <input id="ssNot" type="text" maxlength="200"
+                                   placeholder="Örn. Yeni özellikler ve düzeltmeler"
+                                   value="${mevcut ? esc(mevcut.notes || '') : ''}">
+                            <button class="btn btn-primary" type="submit"><i class="fa-solid fa-save" aria-hidden="true"></i> Sürümü kaydet</button>
+                        </form>
+                        <p id="ssDurum" class="yardim" role="status" aria-live="polite"></p>
+                        <div class="yardim">
+                            ${mevcut ? `Şu anki sürüm: <strong>${esc(mevcut.version)}</strong>` : 'Henüz sürüm tanımlanmamış.'}
+                        </div>
+                    </section>
+                </div>`;
+
+            $('#surumSForm').addEventListener('submit', async (event) => {
+                event.preventDefault();
+                const durum = $('#ssDurum');
+                durum.textContent = 'Kaydediliyor…';
+                try {
+                    const result = await api('/api/admin/releases', {
+                        method: 'POST',
+                        body: JSON.stringify({
+                            version: $('#ssSürum').value.trim(),
+                            title: 'Bedrock Sunucu Sürümü',
+                            notes: $('#ssNot').value.trim()
+                        })
+                    });
+                    durum.textContent = result.error || (result.success ? 'Sürüm kaydedildi.' : 'Kaydetme başarısız oldu.');
+                    if (result.success) {
+                        $('#ssSürum').value = $('#ssSürum').value.trim();
+                        $('#ssNot').value = $('#ssNot').value.trim();
+                    }
+                } catch (_) {
+                    durum.textContent = 'Sunucuya ulaşılamadı; sürüm kaydedilemedi.';
                 }
             });
         }
@@ -987,6 +1050,6 @@
             }
         })();
     </script>
-    <script src="/site-account.js?v=9"></script>
+    <script src="/site-account.js?v=10"></script>
 </body>
 </html>
