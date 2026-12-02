@@ -1784,7 +1784,7 @@ const ADMIN_CONTENT = {
     label: 'Market ürünleri',
     endpoint: '/api/items',
     create: '/api/admin/item',
-    remove: ''
+    remove: '/api/admin/item'
   },
   childgifts: {
     label: 'Çocuk hediyeleri',

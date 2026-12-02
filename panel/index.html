@@ -696,6 +696,10 @@
                                         <span class="rozet">${PLATFORM_AD[i.platform] || 'İkisi de'}</span>
                                     </div>
                                 </div>
+                                <button class="btn btn-danger btn-sm" data-sil="item" data-id="${esc(i.id)}"
+                                        aria-label="${esc(i.name)} ürününü sil">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
                             </div>`).join('') : '<div class="bos">Henüz ürün yok.</div>'}</div>
                     </div>
                 </div>`;

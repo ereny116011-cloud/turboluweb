@@ -1339,6 +1339,15 @@ export default {
         return json({ success: true });
       }
 
+      // Ürün sil
+      if (path === '/api/admin/item' && method === 'DELETE') {
+        if (!(await requireAdmin(request))) return json({ error: 'Yetkisiz' }, 403);
+        const { id } = await request.json().catch(() => ({}));
+        if (!validId(id)) return json({ error: 'ID gerekli' }, 400);
+        await deleteKey(`item:${id}`);
+        return json({ success: true });
+      }
+
       // === ÇOCUK HEDİYELERİ (yönetici) ===
       if (path === '/api/admin/child-gifts' && method === 'GET') {
         if (!(await requireAdmin(request))) return json({ error: 'Yetkisiz' }, 403);

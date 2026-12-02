@@ -43,7 +43,7 @@ fn api_routes() -> RouteTable {
     routes.insert("/api/admin/announcement", &["POST", "DELETE"][..]);
     routes.insert("/api/admin/news", &["POST", "DELETE"][..]);
     routes.insert("/api/admin/campaign", &["POST", "DELETE"][..]);
-    routes.insert("/api/admin/item", &["POST"][..]);
+    routes.insert("/api/admin/item", &["POST", "DELETE"][..]);
     routes.insert("/api/admin/child-gifts", &["GET"][..]);
     routes.insert("/api/admin/child-gift", &["POST", "DELETE"][..]);
     routes.insert("/api/admin/child-gift/publish", &["POST"][..]);

@@ -81,13 +81,15 @@ const translations = {
     logout: 'Çıkış', register: 'Kaydol', login: 'Giriş Yap',
     requests: 'Talepler', addAnnouncement: 'Duyuru Ekle', manageAnnouncements: 'Duyuru Yönet',
     addCampaign: 'Kampanya Ekle', manageCampaigns: 'Kampanya Yönet',
-    addNews: 'Haber Ekle', manageNews: 'Haber Yönet', addItem: 'Ürün Ekle' },
+    addNews: 'Haber Ekle', manageNews: 'Haber Yönet', addItem: 'Ürün Ekle',
+    manageItems: 'Ürün Yönet' },
   en: { shop: 'Shop', campaigns: 'Campaigns', announcements: 'Announcements',
     news: 'News', inventory: 'My Requests', profile: 'Profile',
     logout: 'Logout', register: 'Register', login: 'Login',
     requests: 'Requests', addAnnouncement: 'Add Announcement', manageAnnouncements: 'Manage Announcements',
     addCampaign: 'Add Campaign', manageCampaigns: 'Manage Campaigns',
-    addNews: 'Add News', manageNews: 'Manage News', addItem: 'Add Item' }
+    addNews: 'Add News', manageNews: 'Manage News', addItem: 'Add Item',
+    manageItems: 'Manage Items' }
 };
 
 let currentLang = localStorage.getItem('lang') || 'tr';
@@ -117,6 +119,7 @@ window.rejectRequest = rejectRequest;
 window.deleteAnnouncement = deleteAnnouncement;
 window.deleteNews = deleteNews;
 window.deleteCampaign = deleteCampaign;
+window.deleteItem = deleteItem;
 window.openAuthModal = openAuthModal;
 window.openForgotPasswordModal = openForgotPasswordModal;
 window.logout = logout;
@@ -546,6 +549,7 @@ function renderUI() {
         <button onclick="showContent('addNews')"><i class="fa-solid fa-newspaper"></i> Haber</button>
         <button onclick="showContent('manageNews')"><i class="fa-solid fa-clipboard-list"></i> Haber Yönet</button>
         <button onclick="showContent('addItem')"><i class="fa-solid fa-cart-shopping"></i> Ürün Ekle</button>
+        <button onclick="showContent('manageItems')"><i class="fa-solid fa-clipboard-list"></i> Ürün Yönet</button>
       `;
     } else {
       buttons = `
@@ -592,6 +596,7 @@ function showContent(section) {
     case 'manageCampaigns': renderManageCampaigns(); break;
     case 'manageAnnouncements': renderManageAnnouncements(); break;
     case 'manageNews': renderManageNews(); break;
+    case 'manageItems': renderManageItems(); break;
     case 'addAnnouncement': renderAdminForm('announcement'); break;
     case 'addCampaign': renderAdminForm('campaign'); break;
     case 'addNews': renderAdminForm('news'); break;
@@ -776,6 +781,18 @@ async function deleteNews(id) {
   if (!confirm('Bu haberi silmek istediğinize emin misiniz?')) return;
   await apiPost(`${API}/api/admin/news`, { id }, { 'Authorization': `Bearer ${token}` }, 'DELETE');
   renderManageNews();
+}
+
+async function renderManageItems() {
+  if (!currentUser?.isAdmin) return;
+  const content = document.getElementById('content');
+  const items = await apiGet(`${API}/api/items`) || [];
+  content.innerHTML = `<div class="glass-card"><h2><i class="fa-solid fa-cart-shopping"></i> Ürün Yönet</h2>${items.length === 0 ? '<p class="empty-note">Market ürünü yok. Üst menüden yeni ürün ekleyebilirsin.</p>' : items.map(i => `<div class="manage-item"><div class="manage-item-info"><b>${esc(i.name)}</b><br><small>${esc(i.price)} puan${i.command ? ' · ' + esc(i.command) : ''}</small></div><button type="button" class="btn-danger" onclick="deleteItem('${safeId(i.id)}')"><i class="fa-solid fa-trash"></i> Sil</button></div>`).join('')}</div>`;
+}
+async function deleteItem(id) {
+  if (!confirm('Bu ürünü silmek istediğinize emin misiniz?')) return;
+  await apiPost(`${API}/api/admin/item`, { id }, { 'Authorization': `Bearer ${token}` }, 'DELETE');
+  renderManageItems();
 }
 
 async function renderCampaigns() {
