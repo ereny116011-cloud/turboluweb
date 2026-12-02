@@ -179,6 +179,7 @@ eklenmeli; repoya yazılmamalıdır. `wrangler secret put` de kullanılabilir.
 | `XBOX_CLIENT_ID`, `XBOX_CLIENT_SECRET` | Xbox için ayrı Microsoft Entra uygulaması (isteğe bağlı) |
 | `OAUTH_ALLOWED_ORIGINS` | Virgülle ayrılmış ek izinli origin listesi (isteğe bağlı) |
 | `OAUTH_DEFAULT_REDIRECT` | Hata durumunda dönülecek yedek adres (isteğe bağlı) |
+| `ADMIN_GOOGLE_EMAIL` | Yönetici yetkisi verilecek Google hesabı. Yalnızca Google'ın doğruladığı e-posta ile giriş yapıldığında `isAdmin` açılır; istemci girdisi kullanılmaz |
 
 `XBOX_CLIENT_ID` verilmezse Xbox sağlayıcısı Microsoft uygulamasını Xbox
 kapsamlarıyla kullanır. İki ayrı uygulama kullanılıyorsa callback yolları da

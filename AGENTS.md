@@ -88,6 +88,10 @@ sürüm notları, duyurular, haberler, kampanyalar, ürünler ve kullanıcılar.
 - Korumalı isteklerde `Authorization: Bearer <token>` başlığı gönderilir.
 - Profil bilgisi `GET /api/profile` ile alınır; yönetici işlemleri aynı token ile yetkilendirilir.
 - Yönetici kontrolü profil yanıtındaki `isAdmin` alanıyla yapılır.
+- Yönetici yetkisi yalnızca `ADMIN_GOOGLE_EMAIL` (Worker değişkeni) ile
+  belirtilen e-postayla **Google** girişi yapıldığında verilir. Google'ın
+  doğruladığı e-posta şartı aranır; istemciden gelen ad, e-posta veya
+  profil alanlarıyla yönetici yetkisi alınamaz. Yetki yalnızca yükseltilir.
 - Çıkışta `token` ve kullanıcı bilgileri temizlenir.
 - Worker, token'ı `token:{token}` anahtarında kullanıcı adına eşler. KV `list()`
   çağrısı önbellekli olduğu için yeni kaydedilen hesap listede hemen görünmez;

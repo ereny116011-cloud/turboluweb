@@ -14,6 +14,9 @@ preview_urls = false
 [vars]
 # Ajan e-postası inbox'ı (turboluweb@omail.sh). API anahtarı sır olarak tutulur.
 OPENMAIL_INBOX_ID = "67d7273b-9346-4f89-ae3d-4f2c68449e61"
+# Yönetici yetkisi yalnızca bu e-postayla Google girişi yapıldığında verilir.
+# Google tarafından doğrulanmış e-posta şartı aranır; istemci girdisi kullanılmaz.
+ADMIN_GOOGLE_EMAIL = "turboluweb@gmail.com"
 
 [observability]
 enabled = true

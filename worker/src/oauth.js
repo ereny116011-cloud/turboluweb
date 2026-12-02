@@ -487,6 +487,16 @@ export async function oauthIsle(request, env, url, yardimcilar) {
         const profile = await readProfile(provider, tokenResult.data.access_token, tokenResult.data.id_token);
         if (!profile.id) throw new Error('Sağlayıcı kimliği alınamadı.');
 
+        /* Yönetici hesabı yalnızca Google'ın doğruladığı e-posta ile açılır.
+           E-posta adresi istemciden değil, sağlayıcı profilinden okunur;
+           profilde kullanıcı girdisi olamaz. Başka sağlayıcılar veya
+           doğrulanmamış e-postalar yönetici yetkisi kazanamaz. */
+        const adminEmail = String(env.ADMIN_GOOGLE_EMAIL || '').trim().toLowerCase();
+        const adminMi = Boolean(adminEmail) &&
+          provider === 'google' &&
+          profile.verified === true &&
+          String(profile.email || '').trim().toLowerCase() === adminEmail;
+
         const linkKey = `oauth:${provider}:${profile.id}`;
         const linkedUsername = await getJSON(linkKey);
         let user = linkedUsername ? await getJSON(`user:${linkedUsername}`) : null;
@@ -520,7 +530,7 @@ export async function oauthIsle(request, env, url, yardimcilar) {
             status: 'Online',
             theme: 'dark',
             language: 'tr',
-            isAdmin: false,
+            isAdmin: adminMi,
             email: profile.email || '',
             emailVerified: Boolean(profile.verified),
             platform: 'all',
@@ -556,6 +566,13 @@ export async function oauthIsle(request, env, url, yardimcilar) {
 
           if (!user.token) {
             user.token = crypto.randomUUID();
+            changed = true;
+          }
+          /* Google yönetici hesabıyla giriş yapıldıysa yetki tazelenir.
+             Yetki yalnızca yükseltilir; başka bir sağlayıcıyla giriş
+             yönetici yetkisini düşürmez. */
+          if (adminMi && user.isAdmin !== true) {
+            user.isAdmin = true;
             changed = true;
           }
           if (!user.email && profile.email) {
