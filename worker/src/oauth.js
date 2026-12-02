@@ -192,7 +192,138 @@ export async function oauthIsle(request, env, url, yardimcilar) {
     return { ok: response.ok, status: response.status, data };
   };
 
-  const readProfile = async (provider, accessToken) => {
+  /* Kimlik belirtecinin (id_token) gövdesini çözer. İmza doğrulaması yapılmaz;
+     belirteç doğrudan sağlayıcının token ucundan geldiği için güvenilirdir. */
+  const jwtPayload = (token) => {
+    try {
+      const parca = String(token || '').split('.')[1];
+      if (!parca) return {};
+      const normal = parca.replace(/-/g, '+').replace(/_/g, '/');
+      const metin = decodeURIComponent(
+        atob(normal).split('').map(k => `%${k.charCodeAt(0).toString(16).padStart(2, '0')}`).join('')
+      );
+      return JSON.parse(metin);
+    } catch (_) {
+      return {};
+    }
+  };
+
+  /* Xbox Live profilinden oyuncu etiketi (gamertag) ve avatari okur.
+     Microsoft token'ı önce Xbox Live kullanıcı belirtecine, ardından XSTS
+     belirtecine çevrilir; imza doğrulaması yapılmaz. Herhangi bir adım
+     başarısız olursa null döner ve Microsoft hesap adı kullanılır. */
+  const xboxProfile = async (accessToken) => {
+    try {
+      const kullanici = await fetchJson('https://user.auth.xboxlive.com/user/authenticate', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          'x-xbl-contract-version': '1'
+        },
+        body: JSON.stringify({
+          Properties: {
+            AuthMethod: 'RPS',
+            SiteName: 'user.auth.xboxlive.com',
+            RpsTicket: `d=${accessToken}`
+          },
+          RelyingParty: 'http://auth.xboxlive.com',
+          TokenType: 'JWT'
+        })
+      });
+      if (!kullanici.ok || !kullanici.data.Token) return null;
+
+      const xsts = await fetchJson('https://xsts.auth.xboxlive.com/xsts/authorize', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          'x-xbl-contract-version': '1'
+        },
+        body: JSON.stringify({
+          Properties: {
+            SandboxId: 'RETAIL',
+            UserTokens: [kullanici.data.Token]
+          },
+          RelyingParty: 'http://xboxlive.com',
+          TokenType: 'JWT'
+        })
+      });
+      if (!xsts.ok || !xsts.data.Token) return null;
+
+      const uhs = xsts.data.DisplayClaims && xsts.data.DisplayClaims.xui &&
+        xsts.data.DisplayClaims.xui[0] && xsts.data.DisplayClaims.xui[0].uhs;
+      if (!uhs) return null;
+
+      const profil = await fetchJson(
+        'https://profile.xboxlive.com/users/me/profile/settings?settings=Gamertag,DisplayPicRaw',
+        {
+          headers: {
+            Authorization: `XBL3.0 x=${uhs};${xsts.data.Token}`,
+            'x-xbl-contract-version': '3',
+            Accept: 'application/json'
+          }
+        }
+      );
+      if (!profil.ok) return null;
+
+      const kayit = (profil.data.profileUsers && profil.data.profileUsers[0]) || {};
+      const ayarlar = Array.isArray(kayit.settings) ? kayit.settings : [];
+      const deger = (id) => {
+        const bulunan = ayarlar.find(a => a && a.id === id);
+        return bulunan && bulunan.value ? String(bulunan.value) : '';
+      };
+
+      const gamertag = deger('Gamertag');
+      if (!gamertag) return null;
+      return { gamertag, avatar: deger('DisplayPicRaw') };
+    } catch (_) {
+      return null;
+    }
+  };
+
+  /* Microsoft ve Xbox aynı OIDC sağlayıcısını kullanır. Ad için önce kimlik
+     belirtecindeki talepler, gerekirse Graph profil ucu denenir. Xbox
+     girişinde ayrıca Xbox Live gamertag'i tercih edilir. */
+  const readMicrosoftProfile = async (provider, accessToken, idToken) => {
+    const talepler = jwtPayload(idToken);
+    let kaynak = talepler;
+
+    if (!kaynak.name && !kaynak.preferred_username) {
+      const profil = await fetchJson('https://graph.microsoft.com/oidc/userinfo', {
+        headers: { Authorization: `Bearer ${accessToken}` }
+      });
+      if (profil.ok && profil.data) kaynak = profil.data;
+    }
+
+    const preferred = String(kaynak.preferred_username || '');
+    const verifiedEmail = String(kaynak.email || '');
+    const fallbackEmail = preferred.includes('@') ? preferred : '';
+
+    let name = kaynak.name || preferred.split('@')[0] || provider;
+    let avatar = '';
+
+    if (provider === 'xbox') {
+      const xbox = await xboxProfile(accessToken);
+      if (xbox) {
+        // Oyuncu etiketi, Microsoft hesabının görünen adından önce gelir.
+        name = xbox.gamertag;
+        avatar = xbox.avatar || '';
+      }
+    }
+
+    return {
+      id: String(kaynak.sub || kaynak.oid || ''),
+      email: verifiedEmail || fallbackEmail,
+      // Yalnızca `email` claim'i doğrulanmış sayılır; UPN/adres ile hesap
+      // birleştirme yapılmaz.
+      verified: Boolean(verifiedEmail),
+      name,
+      avatar
+    };
+  };
+
+  const readProfile = async (provider, accessToken, idToken) => {
     if (provider === 'github') {
       const headers = {
         Authorization: `Bearer ${accessToken}`,
@@ -235,24 +366,8 @@ export async function oauthIsle(request, env, url, yardimcilar) {
       };
     }
 
-    /* Microsoft ve Xbox aynı OIDC profil ucunu kullanır. */
-    const profile = await fetchJson('https://graph.microsoft.com/oidc/userinfo', {
-      headers: { Authorization: `Bearer ${accessToken}` }
-    });
-    if (!profile.ok) throw new Error('Microsoft profili alınamadı.');
-
-    const preferred = String(profile.data.preferred_username || '');
-    const verifiedEmail = String(profile.data.email || '');
-    const fallbackEmail = preferred.includes('@') ? preferred : '';
-    return {
-      id: String(profile.data.sub || profile.data.oid || ''),
-      email: verifiedEmail || fallbackEmail,
-      // Yalnızca `email` claim'i doğrulanmış sayılır; UPN/adres ile hesap
-      // birleştirme yapılmaz.
-      verified: Boolean(verifiedEmail),
-      name: profile.data.name || preferred.split('@')[0] || provider,
-      avatar: ''
-    };
+    /* Microsoft ve Xbox aynı OIDC profilini kullanır. */
+    return readMicrosoftProfile(provider, accessToken, idToken);
   };
 
   try {
@@ -361,7 +476,7 @@ export async function oauthIsle(request, env, url, yardimcilar) {
           throw new Error('Sağlayıcıdan oturum alınamadı.');
         }
 
-        const profile = await readProfile(provider, tokenResult.data.access_token);
+        const profile = await readProfile(provider, tokenResult.data.access_token, tokenResult.data.id_token);
         if (!profile.id) throw new Error('Sağlayıcı kimliği alınamadı.');
 
         const linkKey = `oauth:${provider}:${profile.id}`;
@@ -409,6 +524,28 @@ export async function oauthIsle(request, env, url, yardimcilar) {
           await putJSON(`token:${user.token}`, { username: user.username });
         } else {
           let changed = false;
+
+          /* Xbox girişinde hesap adı yer tutucu kalmışsa (ör. "microsoft",
+             "xbox", "oyuncu") oyuncunun etiketiyle değiştirilir. Gerçek bir
+             kullanıcı adı varsa dokunulmaz. */
+          if (provider === 'xbox' && profile.name) {
+            const eski = String(user.username || '');
+            if (/^(microsoft|xbox|oyuncu|user)\d*$/i.test(eski)) {
+              const temel = sanitizeUsername(profile.name);
+              let aday = temel;
+              let sayac = 1;
+              while (aday !== eski && await env.MC_DB.get(`user:${aday}`)) {
+                sayac += 1;
+                aday = `${temel}${sayac}`;
+              }
+              if (aday !== eski) {
+                await deleteKey(`user:${eski}`);
+                user.username = aday;
+                changed = true;
+              }
+            }
+          }
+
           if (!user.token) {
             user.token = crypto.randomUUID();
             changed = true;

@@ -153,7 +153,7 @@
   function tara(kok) {
     var kok_ = kok || document;
     if (!kok_.querySelectorAll) return;
-    var bulunanlar = kok_.querySelectorAll('.auth-visual canvas');
+    var bulunanlar = kok_.querySelectorAll('.auth-visual canvas, .site-vapor canvas');
     var eklendi = false;
     for (var i = 0; i < bulunanlar.length; i++) {
       var canvas = bulunanlar[i];
@@ -176,7 +176,7 @@
         for (var j = 0; j < eklenenler.length; j++) {
           var dugum = eklenenler[j];
           if (dugum.nodeType !== 1) continue;
-          if (dugum.matches && dugum.matches('.auth-visual canvas')) {
+          if (dugum.matches && dugum.matches('.auth-visual canvas, .site-vapor canvas')) {
             tara(dugum.parentNode);
           } else if (dugum.querySelectorAll) {
             tara(dugum);
@@ -205,7 +205,22 @@
 
   window.TurboluAuthVisual = { baslat: tara };
 
+  /* Site geneli arka plan perdesi: giriş ekranındaki buhar/ışık efektinin
+     sakin hali. Her sayfaya bir kez eklenir; yalnızca çizim yapar. */
+  function arkaPlanKur() {
+    if (window.TURBOLU_VAPOR_BG === false) return;
+    if (!document.body) return;
+    if (document.querySelector('.site-vapor')) return;
+    var kap = document.createElement('div');
+    kap.className = 'site-vapor';
+    kap.setAttribute('aria-hidden', 'true');
+    var tuval = document.createElement('canvas');
+    kap.appendChild(tuval);
+    document.body.insertBefore(kap, document.body.firstChild);
+  }
+
   function hazir() {
+    arkaPlanKur();
     tara(document);
     izle();
   }

@@ -12,12 +12,12 @@
 
   const authStyle = document.createElement('link');
   authStyle.rel = 'stylesheet';
-  authStyle.href = '/auth.css?v=2';
+  authStyle.href = '/auth.css?v=3';
   document.head.appendChild(authStyle);
 
   if (!window.TurboluAuthVisual) {
     const visual = document.createElement('script');
-    visual.src = '/auth-visual.js?v=2';
+    visual.src = '/auth-visual.js?v=3';
     document.head.appendChild(visual);
   }
 
@@ -106,7 +106,7 @@
         </a>
         <div class="auth-form-wrap">
           <header class="auth-head">
-            <p class="auth-kicker">Turbolu Hesapı</p>
+            <p class="auth-kicker">Turbolu Hesabı</p>
             <h2 id="site-setup-title" class="auth-title">Hesabını tamamla</h2>
             <p class="site-account-hint">Minecraft kullanıcı adlarını ve doğum tarihini gir. Doğum tarihin yalnızca yaşına göre hediye göstermek için kullanılır, kimseye gösterilmez.</p>
           </header>
@@ -123,7 +123,7 @@
               <p class="site-account-error" role="status" aria-live="polite"></p>
               <button type="submit" class="site-account-submit">Kaydet</button>
             </form>
-            <button type="button" class="site-account-switch" id="site-setup-skip">Şimdilik geç</button>
+            <p class="auth-links"><button type="button" class="site-account-switch" id="site-setup-skip">Şimdilik geç</button></p>
           </div>
         </div>
       </section>

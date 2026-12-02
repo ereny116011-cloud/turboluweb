@@ -314,6 +314,8 @@ dialog.auth-modal .auth-links a:hover { text-decoration: underline; }
 dialog.auth-modal .site-account-switch { display: inline-block; }
 dialog.auth-modal .site-account-switch { font-size: 0.88rem; }
 dialog.auth-modal .site-account-forgot { font-size: 0.84rem; }
+dialog.auth-modal .auth-card input[type="date"] { color-scheme: dark; }
+.light dialog.auth-modal .auth-card input[type="date"] { color-scheme: light; }
 
 /* MC ve Bedrock içindeki #modal */
 #modal.auth-full {
