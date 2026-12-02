@@ -283,8 +283,17 @@
 
             function $(id) { return document.getElementById(id); }
 
-            /* Keep the last selected section link visibly active. */
+            /* Sayfa kaydırıldıkça görünür bölümün sekmesini işaretle. */
             var sectionLinks = Array.prototype.slice.call(document.querySelectorAll('.site-nav a[href^="#"]'));
+            var bolumHedefleri = sectionLinks.map(function (link) {
+                var hash = link.getAttribute('href');
+                return {
+                    link: link,
+                    bolum: hash && hash.length > 1 ? document.getElementById(hash.slice(1)) : null
+                };
+            }).filter(function (hedef) { return hedef.bolum; });
+            var kaydirmaKilidi = false;
+
             function setActiveSectionLink(hash) {
                 sectionLinks.forEach(function (link) {
                     if (link.getAttribute('href') === hash) {
@@ -294,15 +303,59 @@
                     }
                 });
             }
+
+            function aktifBolumuBul() {
+                var ustCubuk = document.querySelector('.site-header');
+                var ustYukseklik = ustCubuk ? ustCubuk.getBoundingClientRect().height : 0;
+                var esik = Math.max(ustYukseklik + 40, 260);
+                var aktif = null;
+                bolumHedefleri.forEach(function (hedef) {
+                    if (hedef.bolum.getBoundingClientRect().top <= esik) aktif = hedef.link;
+                });
+                if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
+                    aktif = bolumHedefleri.length ? bolumHedefleri[bolumHedefleri.length - 1].link : aktif;
+                }
+                return aktif;
+            }
+
+            function aktifBolumuGuncelle() {
+                if (kaydirmaKilidi) return;
+                var aktif = aktifBolumuBul();
+                setActiveSectionLink(aktif ? aktif.getAttribute('href') : '');
+            }
+
             sectionLinks.forEach(function (link) {
                 link.addEventListener('click', function () {
                     setActiveSectionLink(link.getAttribute('href'));
+                    kaydirmaKilidi = true;
                 });
             });
             window.addEventListener('hashchange', function () {
                 setActiveSectionLink(window.location.hash);
+                kaydirmaKilidi = true;
             });
-            if (window.location.hash) setActiveSectionLink(window.location.hash);
+
+            /* Kullanıcı kendi kaydırmaya başlayınca tıklama kilidini aç. */
+            ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(function (olay) {
+                window.addEventListener(olay, function () { kaydirmaKilidi = false; }, { passive: true });
+            });
+
+            var guncellemeBekliyor = false;
+            window.addEventListener('scroll', function () {
+                if (guncellemeBekliyor) return;
+                guncellemeBekliyor = true;
+                window.requestAnimationFrame(function () {
+                    guncellemeBekliyor = false;
+                    aktifBolumuGuncelle();
+                });
+            }, { passive: true });
+            window.addEventListener('resize', aktifBolumuGuncelle);
+
+            if (window.location.hash) {
+                setActiveSectionLink(window.location.hash);
+                kaydirmaKilidi = true;
+            }
+            aktifBolumuGuncelle();
 
             function esc(v) {
                 return v == null ? '' : String(v)
