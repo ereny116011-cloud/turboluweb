@@ -283,9 +283,18 @@ export async function oauthIsle(request, env, url, yardimcilar) {
         expiry: Date.now() + OAUTH_STATE_TTL * 1000
       }, OAUTH_STATE_TTL);
 
+      /* Sağlayıcıya gönderilecek geri dönüş (callback) adresi kayıtlı site
+         callback'i olmalı. Worker kendi origin'i (worker domain) üzerinden
+         callbackUrl(provider) üretiyorsa Azure redirect_uri uyumsuzluğu
+         oluşturup invalid_request hatası verir. İzinli landing adresinden
+         (site veya loopback) uygun callback adresi türetilir. */
+      const callbackUri = isLoopbackRedirect(redirectUri)
+        ? redirectUri
+        : new URL(redirectUri || OAUTH_DEFAULT_REDIRECT).origin + `/api/auth/oauth/${provider}/callback`;
+
       const authorize = new URL(cfg.authorize);
       authorize.searchParams.set('client_id', cfg.clientId);
-      authorize.searchParams.set('redirect_uri', callbackUrl(provider));
+      authorize.searchParams.set('redirect_uri', callbackUri);
       authorize.searchParams.set('response_type', 'code');
       authorize.searchParams.set('scope', cfg.scope);
       authorize.searchParams.set('state', state);
@@ -330,7 +339,10 @@ export async function oauthIsle(request, env, url, yardimcilar) {
         body.set('client_id', cfg.clientId);
         body.set('client_secret', cfg.clientSecret);
         body.set('code', code);
-        body.set('redirect_uri', callbackUrl(provider));
+        const callbackUri = isLoopbackRedirect(saved.redirectUri)
+          ? saved.redirectUri
+          : new URL(saved.redirectUri || OAUTH_DEFAULT_REDIRECT).origin + `/api/auth/oauth/${provider}/callback`;
+        body.set('redirect_uri', callbackUri);
         if (provider !== 'github') body.set('grant_type', 'authorization_code');
 
         const tokenResult = await fetchJson(cfg.token, {
