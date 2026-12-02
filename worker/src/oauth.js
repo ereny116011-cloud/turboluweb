@@ -312,6 +312,14 @@ export async function oauthIsle(request, env, url, yardimcilar) {
       }
     }
 
+    /* Sağlayıcı adı veya "Microsoft Hesabı" gibi genel bir metin ad yerine
+       geçmesin; e-postanın yerel kısmını kullan. */
+    const sadeles = String(name).trim().toLowerCase().replace(/\s+/g, ' ');
+    if (!sadeles || ['microsoft', 'xbox', 'microsoft account', 'microsoft hesabı',
+      'microsoft hesabi', provider].includes(sadeles)) {
+      name = fallbackEmail ? fallbackEmail.split('@')[0] : 'oyuncu';
+    }
+
     return {
       id: String(kaynak.sub || kaynak.oid || ''),
       email: verifiedEmail || fallbackEmail,
