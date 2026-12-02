@@ -94,25 +94,47 @@
   /* ------------------------------------------------------------------ */
 
   const setupDialog = document.createElement('dialog');
-  setupDialog.className = 'site-account-dialog site-setup-dialog';
+  setupDialog.className = 'site-account-dialog auth-modal';
   setupDialog.setAttribute('aria-labelledby', 'site-setup-title');
   setupDialog.innerHTML = `
     <form method="dialog" class="site-account-close-form"><button class="site-account-close" aria-label="Kapat">×</button></form>
-    <h2 id="site-setup-title">Hesabını tamamla</h2>
-    <p class="site-account-hint">Minecraft kullanıcı adlarını ve doğum tarihini gir. Doğum tarihin yalnızca yaşına göre hediye göstermek için kullanılır, kimseye gösterilmez.</p>
-    <form id="site-setup-form" novalidate>
-      <label for="site-setup-java">Java sürümü Minecraft adın</label>
-      <input id="site-setup-java" name="minecraftJava" autocomplete="off" spellcheck="false"
-             maxlength="16" placeholder="Örn. TurboluMC">
-      <label for="site-setup-bedrock">Bedrock sürümü oyuncu adın</label>
-      <input id="site-setup-bedrock" name="minecraftBedrock" autocomplete="off" spellcheck="false"
-             maxlength="20" placeholder="Örn. TurboluMC">
-      <label for="site-setup-birth">Doğum tarihi</label>
-      <input id="site-setup-birth" name="birthDate" type="date" required>
-      <p class="site-account-error" role="status" aria-live="polite"></p>
-      <button type="submit" class="site-account-submit">Kaydet</button>
-    </form>
-    <button type="button" class="site-account-switch" id="site-setup-skip">Şimdilik geç</button>`;
+    <div class="auth-page">
+      <section class="auth-panel">
+        <a class="auth-brand" href="/">
+          <img src="/mc/crpr.webp" alt="" width="34" height="34">
+          <span>Turbolu Studios</span>
+        </a>
+        <div class="auth-form-wrap">
+          <header class="auth-head">
+            <p class="auth-kicker">Turbolu Hesapı</p>
+            <h2 id="site-setup-title" class="auth-title">Hesabını tamamla</h2>
+            <p class="site-account-hint">Minecraft kullanıcı adlarını ve doğum tarihini gir. Doğum tarihin yalnızca yaşına göre hediye göstermek için kullanılır, kimseye gösterilmez.</p>
+          </header>
+          <div class="glass-card auth-card">
+            <form id="site-setup-form" novalidate>
+              <label for="site-setup-java">Java sürümü Minecraft adın</label>
+              <input id="site-setup-java" name="minecraftJava" autocomplete="off" spellcheck="false"
+                     maxlength="16" placeholder="Örn. TurboluMC">
+              <label for="site-setup-bedrock">Bedrock sürümü oyuncu adın</label>
+              <input id="site-setup-bedrock" name="minecraftBedrock" autocomplete="off" spellcheck="false"
+                     maxlength="20" placeholder="Örn. TurboluMC">
+              <label for="site-setup-birth">Doğum tarihi</label>
+              <input id="site-setup-birth" name="birthDate" type="date" required>
+              <p class="site-account-error" role="status" aria-live="polite"></p>
+              <button type="submit" class="site-account-submit">Kaydet</button>
+            </form>
+            <button type="button" class="site-account-switch" id="site-setup-skip">Şimdilik geç</button>
+          </div>
+        </div>
+      </section>
+      <aside class="auth-visual" aria-hidden="true">
+        <canvas></canvas>
+        <div class="auth-visual-copy">
+          <p class="auth-visual-kicker">Turbolu Studios</p>
+          <p>Adlarını tamamla, maceraya hemen başla.</p>
+        </div>
+      </aside>
+    </div>`;
   document.body.appendChild(setupDialog);
 
   const JAVA_ADI = /^[A-Za-z0-9_]{3,16}$/;
