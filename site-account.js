@@ -7,7 +7,7 @@
   const token = () => localStorage.getItem('token') || '';
   const style = document.createElement('link');
   style.rel = 'stylesheet';
-  style.href = '/site-account.css?v=8';
+  style.href = '/site-account.css?v=9';
   document.head.appendChild(style);
 
   const authStyle = document.createElement('link');
@@ -289,8 +289,9 @@
   function renderAccount(profile) {
     currentUser = profile || null;
     const username = profile && profile.username;
+    const initial = esc((String(username || '').trim().charAt(0) || '?').toUpperCase());
     widget.innerHTML = username
-      ? `<span class="site-account-name">${esc(username)}</span>${profile.isAdmin ? '<a class="site-account-admin" href="/panel/">Yönetim</a>' : ''}<button class="site-account-logout" type="button">Çıkış</button>`
+      ? `<span class="site-account-user"><span class="site-account-avatar" aria-hidden="true">${initial}</span><span class="site-account-name">${esc(username)}</span></span>${profile.isAdmin ? '<a class="site-account-admin" href="/panel/">Yönetim</a>' : ''}<button class="site-account-logout" type="button">Çıkış</button>`
       : '<button class="site-account-open" type="button" data-account-mode="login">Giriş yap</button><button class="site-account-open" type="button" data-account-mode="register">Kaydol</button>';
     const logout = widget.querySelector('.site-account-logout');
     if (logout) logout.addEventListener('click', () => {

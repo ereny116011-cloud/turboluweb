@@ -576,46 +576,118 @@ async function profilYenile() {
 }
 
 // ========== UI ==========
+const NAV_OGELERI = {
+  guest: [
+    ['status', 'Sunucu', 'fa-server'],
+    ['announcements', 'Duyurular', 'fa-bullhorn'],
+    ['news', 'Haberler', 'fa-newspaper'],
+    ['campaigns', 'Kampanyalar', 'fa-tags'],
+    ['shop', 'Market', 'fa-cart-shopping']
+  ],
+  user: [
+    ['status', 'Sunucu', 'fa-server'],
+    ['shop', 'Market', 'fa-cart-shopping'],
+    ['inventory', 'Taleplerim', 'fa-box'],
+    ['announcements', 'Duyurular', 'fa-bullhorn'],
+    ['news', 'Haberler', 'fa-newspaper'],
+    ['campaigns', 'Kampanyalar', 'fa-tags']
+  ],
+  admin: [
+    ['status', 'Sunucu', 'fa-server'],
+    ['requests', 'Talepler', 'fa-clipboard-list'],
+    ['announcements', 'Duyurular', 'fa-bullhorn'],
+    ['news', 'Haberler', 'fa-newspaper'],
+    ['campaigns', 'Kampanyalar', 'fa-tags'],
+    ['shop', 'Market', 'fa-cart-shopping'],
+    ['manage', 'Yönetim', 'fa-sliders']
+  ]
+};
+
+function navButonlari(liste) {
+  return liste.map(([bolum, etiket, ikon]) => {
+    const hedef = bolum === 'manage'
+      ? 'openManageModal()'
+      : `showContent('${bolum}')`;
+    return `<button type="button" data-section="${bolum}" onclick="${hedef}"><i class="fa-solid ${ikon}" aria-hidden="true"></i>${etiket}</button>`;
+  }).join('');
+}
+
+function setActiveNav(section) {
+  const grup = /^(manage|add)/.test(section) ? 'manage' : section;
+  document.querySelectorAll('#navLinks button[data-section]').forEach(btn => {
+    const aktif = btn.dataset.section === grup;
+    btn.classList.toggle('is-active', aktif);
+    if (aktif) {
+      btn.setAttribute('aria-current', 'page');
+      if (typeof btn.scrollIntoView === 'function') {
+        btn.scrollIntoView({ inline: 'center', block: 'nearest' });
+      }
+    } else {
+      btn.removeAttribute('aria-current');
+    }
+  });
+}
+
+function openManageModal() {
+  const modal = document.getElementById('modal');
+  const body = document.getElementById('modalBody');
+  modal.classList.remove('auth-full');
+  body.innerHTML = `
+    <div class="menu-panel">
+      <div class="menu-head">
+        <h3>Yönetim</h3>
+        <button class="icon-btn" type="button" onclick="closeModal()" aria-label="Kapat"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+      </div>
+      <p class="menu-sub">İçerik ve market işlemlerini buradan yönet.</p>
+      <div class="menu-group">
+        <p class="menu-label">Duyurular</p>
+        <button class="menu-item" type="button" onclick="showContent('addAnnouncement'); closeModal();"><i class="fa-solid fa-plus" aria-hidden="true"></i><span>Yeni duyuru ekle</span></button>
+        <button class="menu-item" type="button" onclick="showContent('manageAnnouncements'); closeModal();"><i class="fa-solid fa-list" aria-hidden="true"></i><span>Duyuruları yönet</span></button>
+      </div>
+      <div class="menu-group">
+        <p class="menu-label">Haberler</p>
+        <button class="menu-item" type="button" onclick="showContent('addNews'); closeModal();"><i class="fa-solid fa-plus" aria-hidden="true"></i><span>Yeni haber ekle</span></button>
+        <button class="menu-item" type="button" onclick="showContent('manageNews'); closeModal();"><i class="fa-solid fa-list" aria-hidden="true"></i><span>Haberleri yönet</span></button>
+      </div>
+      <div class="menu-group">
+        <p class="menu-label">Kampanyalar</p>
+        <button class="menu-item" type="button" onclick="showContent('addCampaign'); closeModal();"><i class="fa-solid fa-plus" aria-hidden="true"></i><span>Yeni kampanya ekle</span></button>
+        <button class="menu-item" type="button" onclick="showContent('manageCampaigns'); closeModal();"><i class="fa-solid fa-list" aria-hidden="true"></i><span>Kampanyaları yönet</span></button>
+      </div>
+      <div class="menu-group">
+        <p class="menu-label">Market</p>
+        <button class="menu-item" type="button" onclick="showContent('addItem'); closeModal();"><i class="fa-solid fa-plus" aria-hidden="true"></i><span>Yeni ürün ekle</span></button>
+        <button class="menu-item" type="button" onclick="showContent('manageItems'); closeModal();"><i class="fa-solid fa-list" aria-hidden="true"></i><span>Ürünleri yönet</span></button>
+      </div>
+    </div>
+  `;
+  modal.classList.remove('hidden');
+  body.scrollTop = 0;
+}
+
 function renderUI() {
   const userArea = document.getElementById('userArea');
   const navLinks = document.getElementById('navLinks');
   const content = document.getElementById('content');
 
-  let buttons = '';
+  let grup = 'guest';
+  if (currentUser) grup = currentUser.isAdmin ? 'admin' : 'user';
+  if (navLinks) navLinks.innerHTML = navButonlari(NAV_OGELERI[grup]);
+  setActiveNav(aktifBolum);
+
   if (currentUser) {
-    if (currentUser.isAdmin) {
-      buttons = `
-        <button onclick="showContent('requests')"><i class="fa-solid fa-clipboard-list"></i> Talepler</button>
-        <button onclick="showContent('addAnnouncement')"><i class="fa-solid fa-bullhorn"></i> Duyuru</button>
-        <button onclick="showContent('manageAnnouncements')"><i class="fa-solid fa-clipboard-list"></i> Duyuru Yönet</button>
-        <button onclick="showContent('addCampaign')"><i class="fa-solid fa-bullseye"></i> Kampanya</button>
-        <button onclick="showContent('manageCampaigns')"><i class="fa-solid fa-chart-simple"></i> Kampanya Yönet</button>
-        <button onclick="showContent('addNews')"><i class="fa-solid fa-newspaper"></i> Haber</button>
-        <button onclick="showContent('manageNews')"><i class="fa-solid fa-clipboard-list"></i> Haber Yönet</button>
-        <button onclick="showContent('addItem')"><i class="fa-solid fa-cart-shopping"></i> Ürün Ekle</button>
-        <button onclick="showContent('manageItems')"><i class="fa-solid fa-clipboard-list"></i> Ürün Yönet</button>
-      `;
-    } else {
-      buttons = `
-        <button onclick="showContent('shop')"><i class="fa-solid fa-cart-shopping"></i> Market</button>
-        <button onclick="showContent('inventory')"><i class="fa-solid fa-box"></i> Taleplerim</button>
-        <button onclick="showContent('campaigns')"><i class="fa-solid fa-tags"></i> Kampanyalar</button>
-        <button onclick="showContent('announcements')"><i class="fa-solid fa-bullhorn"></i> Duyurular</button>
-        <button onclick="showContent('news')"><i class="fa-solid fa-newspaper"></i> Haberler</button>
-      `;
-    }
-    if (navLinks) navLinks.innerHTML = buttons;
     if (userArea) userArea.innerHTML = `
-      <button onclick="requestNotificationPermission()" title="Bildirim"><i class="fa-solid fa-bell"></i></button>
-      <img src="${esc(safeImageSrc(currentUser.icon))}" class="profile-icon" onclick="showContent('profile')" title="Profil" loading="lazy" alt="">
-      <span class="username-label">${esc(currentUser.username)}</span>
-      <button class="logout-btn" onclick="logout()">Çıkış</button>
+      <button class="icon-btn" onclick="requestNotificationPermission()" title="Bildirimleri aç" aria-label="Bildirimleri aç"><i class="fa-regular fa-bell" aria-hidden="true"></i></button>
+      <button class="user-chip" type="button" onclick="showContent('profile')" title="Profil">
+        <img src="${esc(safeImageSrc(currentUser.icon))}" class="profile-icon" loading="lazy" alt="">
+        <span class="username-label">${esc(currentUser.username)}</span>
+      </button>
+      <button class="icon-btn is-danger" onclick="logout()" title="Çıkış yap" aria-label="Çıkış yap"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i></button>
     `;
-  } else {
-    if (navLinks) navLinks.innerHTML = '';
-    if (userArea) userArea.innerHTML = `
+  } else if (userArea) {
+    userArea.innerHTML = `
+      <button class="btn-ghost" onclick="openAuthModal('login')">Giriş yap</button>
       <button class="btn-green" onclick="openAuthModal('register')">Kaydol</button>
-      <button onclick="openAuthModal('login')">Giriş Yap</button>
     `;
   }
   if (content && !content.innerHTML.trim()) showContent('status');
@@ -628,6 +700,7 @@ function showContent(section) {
   content.classList.remove('page-enter');
   void content.offsetWidth;
   content.classList.add('page-enter');
+  setActiveNav(section);
 
   if (section !== 'status' && statusInterval) { clearInterval(statusInterval); statusInterval = null; }
 
@@ -1492,6 +1565,7 @@ function closeModal() {
   modal.classList.remove('auth-full');
   const body = document.getElementById('modalBody');
   if (body) body.innerHTML = '';
+  if (typeof setActiveNav === 'function') setActiveNav(aktifBolum);
 }
 function logout() {
   localStorage.removeItem('token');

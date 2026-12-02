@@ -17,6 +17,44 @@
   background: var(--surface-2, #171b22);
 }
 .site-account-name { color: var(--text, #eef1f5); }
+.site-account-user {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 3px 12px 3px 3px;
+  border: 1px solid var(--border, #2f3742);
+  border-radius: 999px;
+  font-size: .82rem; font-weight: 500; white-space: nowrap;
+}
+.site-account-avatar {
+  display: grid; place-items: center;
+  width: 26px; height: 26px; flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--accent-soft, rgba(74, 222, 128, .12));
+  color: var(--accent, #4ade80);
+  font-size: .78rem; font-weight: 700; line-height: 1;
+}
+.site-account .site-account-open { padding: 9px 15px; font-weight: 500; }
+.site-account .site-account-open[data-account-mode="register"] {
+  background: var(--accent, #4ade80);
+  border-color: transparent;
+  color: var(--on-accent, #07130b);
+  font-weight: 600;
+}
+.site-account .site-account-open[data-account-mode="register"]:hover { filter: brightness(.95); }
+.site-account .site-account-admin {
+  border-color: transparent;
+  color: var(--accent, #4ade80);
+  padding-inline: 6px;
+}
+.site-account .site-account-logout {
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-muted, #a3acb9);
+}
+.site-account .site-account-logout:hover {
+  border-color: transparent;
+  background: transparent;
+  color: var(--danger, #ef4444);
+}
 
 .site-account-dialog, .site-release-dialog {
   width: min(92vw, 440px);
@@ -121,7 +159,7 @@
   .site-account-dialog input { min-height: 46px; }
   .site-account-submit, .site-release-confirm { min-height: 46px; }
 
-  .site-header .site-account { order: 2; margin-left: auto; }
+  .site-header .site-account { order: 1; margin-left: auto; }
   .navbar > .site-account { order: 3; flex: 1 0 100%; justify-content: flex-end; margin: 0; }
   .app-header .site-account { margin-left: auto; }
 
