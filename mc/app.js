@@ -27,6 +27,22 @@ function safeImageSrc(value) {
   if (/^(https?:\/\/|\/|\.{0,2}\/)/i.test(v)) return v;
   return DEFAULT_AVATAR;
 }
+// Market ürününün adına göre dekoratif ikon seçer. Yalnızca sabit Font Awesome
+// sınıf adları döner; ürün adı hiçbir zaman sınıfa gömülmez.
+function urunIkonu(ad) {
+  const n = String(ad || '').toLowerCase();
+  if (/(kılıç|kilic|sword|balta|bıçak|bicak|hançer|hancer)/.test(n)) return 'fa-khanda';
+  if (/(zırh|zirh|armor|kalkan|shield|kask|miğfer|migfer)/.test(n)) return 'fa-shield-halved';
+  if (/(vip|üyelik|uyelik|rank|rütbe|rutbe|premium|abone)/.test(n)) return 'fa-crown';
+  if (/(elmas|diamond|gem|mücevher|mucevher|kristal)/.test(n)) return 'fa-gem';
+  if (/(altın|altin|gold|para|puan|coin|jeton)/.test(n)) return 'fa-coins';
+  if (/(kit|paket|sandık|sandik|kutu|box)/.test(n)) return 'fa-box-open';
+  if (/(uçuş|ucus|fly|kanat|wing|ejder|dragon)/.test(n)) return 'fa-feather';
+  if (/(ev|home|arsa|plot|bölge|bolge|şehir|sehir)/.test(n)) return 'fa-house';
+  if (/(yiyecek|yemek|food|ekmek|elma|apple)/.test(n)) return 'fa-apple-whole';
+  if (/(iksir|potion|büyü|buyu|enchant|tılsım|tilsim)/.test(n)) return 'fa-flask';
+  return 'fa-cube';
+}
 const VAPID_PUBLIC_KEY = 'BD3kAyCW2OpZmM7SzNSEeANMtFNDXUiFP3ZDpgOfeRv78S3Igz4qOxZZubXBo1kXaj_9Q53lwKghx0PIIsRsaXk';
 const DEFAULT_AVATAR = 'crpr.png';
 
@@ -122,10 +138,39 @@ window.deleteCampaign = deleteCampaign;
 window.deleteItem = deleteItem;
 window.openAuthModal = openAuthModal;
 window.openForgotPasswordModal = openForgotPasswordModal;
+window.openManageModal = openManageModal;
+window.closeModal = closeModal;
 window.logout = logout;
 window.requestNotificationPermission = requestNotificationPermission;
 window.toggleTheme = toggleTheme;
 window.submitAdmin = submitAdmin;
+
+// ========== ORTAK METİN YARDIMCILARI ==========
+const DURUM_ETIKET = { pending: 'Bekliyor', completed: 'Tamamlandı', rejected: 'Reddedildi', approved: 'Onaylandı' };
+
+// Talep durumunu hem okunur metne hem de renk sınıfına çevirir.
+function durumBilgi(status) {
+  const anahtar = String(status || '').toLowerCase();
+  return {
+    etiket: DURUM_ETIKET[anahtar] || (status ? String(status) : '—'),
+    sinif: DURUM_ETIKET[anahtar] ? 'is-' + anahtar : ''
+  };
+}
+
+function tarihMetni(value) {
+  if (!value) return '';
+  const d = new Date(value);
+  if (isNaN(d.getTime())) return '';
+  return d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+function tarihSaatMetni(value) {
+  if (!value) return '';
+  const d = new Date(value);
+  if (isNaN(d.getTime())) return '';
+  return d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }) +
+    ' · ' + d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+}
 
 // ========== TEMA: Koyu / Açık / Duvar kağıdı ==========
 const TEMA_MODLAR = ['dark', 'light'];
@@ -171,257 +216,24 @@ function updateThemeIcon() {
   btn.setAttribute('aria-label', btn.title);
 }
 
-// ========== MOUSE BUHAR İZİ (KÜÇÜK) ==========
-const MAX_PARTICLES = 70;
-const MAX_PARTICLES_POOL = 90;
-let steamParticles = [];
-let steamCanvas, steamCtx;
-let steamRAF = null;
-let steamLastTime = 0;
-let steamLastMouseTime = 0;
-
-function initSteam() {
-  steamCanvas = document.getElementById('steamCanvas');
-  if (!steamCanvas) return;
-  steamCtx = steamCanvas.getContext('2d', { alpha: true, desynchronized: true });
-  if (!steamCtx) return;
-  resizeSteamCanvas();
-
-  document.addEventListener('mousemove', (e) => {
-    const now = performance.now();
-    if (now - steamLastMouseTime < 16) return;
-    steamLastMouseTime = now;
-
-    if (steamParticles.length >= MAX_PARTICLES_POOL) steamParticles.shift();
-    steamParticles.push({
-      x: e.clientX + (Math.random() - 0.5) * 10,
-      y: e.clientY + (Math.random() - 0.5) * 10,
-      vx: (Math.random() - 0.5) * 0.5,
-      vy: -0.5 - Math.random() * 0.5,
-      size: 6 + Math.random() * 10,
-      life: 1.0,
-      decay: 0.022 + Math.random() * 0.014
-    });
-    if (steamParticles.length > MAX_PARTICLES) {
-      steamParticles.splice(0, steamParticles.length - MAX_PARTICLES);
-    }
-    startSteamLoop();
-  }, { passive: true });
-
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) {
-      if (steamRAF) { cancelAnimationFrame(steamRAF); steamRAF = null; }
-    } else if (steamParticles.length > 0) {
-      startSteamLoop();
-    }
-  });
-
-  let resizeTimer;
-  window.addEventListener('resize', () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(resizeSteamCanvas, 150);
-  }, { passive: true });
-}
-
-function startSteamLoop() {
-  if (steamRAF || document.hidden) return;
-  steamLastTime = performance.now();
-  steamRAF = requestAnimationFrame(animateSteam);
-}
-
-function resizeSteamCanvas() {
-  if (!steamCanvas) return;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  steamCanvas.width = window.innerWidth * dpr;
-  steamCanvas.height = window.innerHeight * dpr;
-  steamCanvas.style.width = window.innerWidth + 'px';
-  steamCanvas.style.height = window.innerHeight + 'px';
-  steamCtx.setTransform(1, 0, 0, 1, 0, 0);
-  steamCtx.scale(dpr, dpr);
-}
-
-function animateSteam(now) {
-  if (!steamCtx) { steamRAF = null; return; }
-  const dt = Math.min((now - steamLastTime) / 16.67, 3);
-  steamLastTime = now;
-
-  const w = window.innerWidth;
-  const h = window.innerHeight;
-  steamCtx.clearRect(0, 0, w, h);
-
-  const isLight = document.documentElement.classList.contains('light');
-  const color = isLight ? '22, 163, 74' : '34, 197, 94';
-
-  for (let i = steamParticles.length - 1; i >= 0; i--) {
-    const p = steamParticles[i];
-    p.x += p.vx * dt;
-    p.y += p.vy * dt;
-    p.size += 0.7 * dt;
-    p.life -= p.decay * dt;
-    if (p.life <= 0) { steamParticles.splice(i, 1); continue; }
-
-    const alpha = p.life * 0.32;
-    const gradient = steamCtx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size);
-    gradient.addColorStop(0, `rgba(${color}, ${alpha})`);
-    gradient.addColorStop(0.5, `rgba(${color}, ${alpha * 0.4})`);
-    gradient.addColorStop(1, `rgba(${color}, 0)`);
-    steamCtx.fillStyle = gradient;
-    steamCtx.beginPath();
-    steamCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-    steamCtx.fill();
-  }
-
-  if (steamParticles.length === 0) { steamRAF = null; return; }
-  steamRAF = requestAnimationFrame(animateSteam);
-}
-
-// ========== ARKA PLAN SERBEST BUHAR ==========
-let bgSteamCanvas, bgSteamCtx;
-let bgParticles = [];
-let bgRAF = null;
-let bgLastTime = 0;
-let bgEmitAccumulator = 0;
-const BG_MAX = 46;
-const BG_EMIT_INTERVAL = 260;
-const BG_TARGET_FPS = 30;
-
-function initBgSteam() {
-  bgSteamCanvas = document.getElementById('bgSteamCanvas');
-  if (!bgSteamCanvas) return;
-  bgSteamCtx = bgSteamCanvas.getContext('2d', { alpha: true, desynchronized: true });
-  if (!bgSteamCtx) return;
-  resizeBgSteamCanvas();
-
-  let resizeTimer;
-  window.addEventListener('resize', () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(resizeBgSteamCanvas, 200);
-  }, { passive: true });
-
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) {
-      if (bgRAF) { cancelAnimationFrame(bgRAF); bgRAF = null; }
-    } else if (!bgRAF) {
-      startBgLoop();
-    }
-  });
-
-  /* Açılışta ekran boş görünmesin: bulutları ömürlerinin farklı
-     evrelerinden başlat, böylece her yere dağılmış hâlde belirsinler. */
-  for (let i = 0; i < BG_MAX; i++) {
-    emitBgParticle();
-    bgParticles[bgParticles.length - 1].life = Math.random();
-  }
-
-  startBgLoop();
-}
-
-function startBgLoop() {
-  if (bgRAF || document.hidden) return;
-  bgLastTime = performance.now();
-  bgRAF = requestAnimationFrame(animateBgSteam);
-}
-
-function resizeBgSteamCanvas() {
-  if (!bgSteamCanvas) return;
-  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-  bgSteamCanvas.width = window.innerWidth * dpr;
-  bgSteamCanvas.height = window.innerHeight * dpr;
-  bgSteamCanvas.style.width = window.innerWidth + 'px';
-  bgSteamCanvas.style.height = window.innerHeight + 'px';
-  bgSteamCtx.setTransform(1, 0, 0, 1, 0, 0);
-  bgSteamCtx.scale(dpr, dpr);
-}
-
-/* Bulutlar artık sadece ekranın alt şeridinde birikmiyor; tüm alana
-   dağılıyorlar. Ani belirmeyi önlemek için ömürlerinin başında ve
-   sonunda saydamlaşıyorlar (aşağıdaki fade hesabı). */
-function emitBgParticle() {
-  const w = window.innerWidth;
-  const h = window.innerHeight;
-  bgParticles.push({
-    x: Math.random() * w,
-    y: h * (0.02 + Math.random() * 1.06),
-    vx: (Math.random() - 0.5) * 0.22,
-    vy: -0.18 - Math.random() * 0.30,
-    size: 34 + Math.random() * 58,
-    life: 1.0,
-    decay: 0.0016 + Math.random() * 0.0018,
-    wobble: Math.random() * Math.PI * 2,
-    wobbleSpeed: 0.004 + Math.random() * 0.008
-  });
-}
-
-function animateBgSteam(now) {
-  if (!bgSteamCtx) { bgRAF = null; return; }
-  const elapsed = now - bgLastTime;
-  if (elapsed < 1000 / BG_TARGET_FPS) {
-    bgRAF = requestAnimationFrame(animateBgSteam);
-    return;
-  }
-  const dt = Math.min(elapsed / 16.67, 4);
-  bgLastTime = now;
-
-  bgEmitAccumulator += elapsed;
-  while (bgEmitAccumulator > BG_EMIT_INTERVAL) {
-    bgEmitAccumulator -= BG_EMIT_INTERVAL;
-    if (bgParticles.length < BG_MAX) emitBgParticle();
-  }
-
-  const w = window.innerWidth;
-  const h = window.innerHeight;
-  bgSteamCtx.clearRect(0, 0, w, h);
-
-  const isLight = document.documentElement.classList.contains('light');
-  const color = isLight ? '22, 163, 74' : '34, 197, 94';
-
-  for (let i = bgParticles.length - 1; i >= 0; i--) {
-    const p = bgParticles[i];
-    p.wobble += p.wobbleSpeed * dt;
-    p.x += (p.vx + Math.sin(p.wobble) * 0.3) * dt;
-    p.y += p.vy * dt;
-    p.size += 0.25 * dt;
-    p.life -= p.decay * dt;
-    if (p.life <= 0 || p.y + p.size < -50) { bgParticles.splice(i, 1); continue; }
-
-    /* 0 → 1 → 0: doğarken yumuşakça belirir, ölürken yumuşakça kaybolur */
-    const fade = Math.sin(Math.PI * Math.min(Math.max(1 - p.life, 0), 1));
-    const alpha = fade * 0.30;
-    const gradient = bgSteamCtx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size);
-    gradient.addColorStop(0, `rgba(${color}, ${alpha})`);
-    gradient.addColorStop(0.4, `rgba(${color}, ${alpha * 0.55})`);
-    gradient.addColorStop(0.75, `rgba(${color}, ${alpha * 0.18})`);
-    gradient.addColorStop(1, `rgba(${color}, 0)`);
-    bgSteamCtx.fillStyle = gradient;
-    bgSteamCtx.beginPath();
-    bgSteamCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-    bgSteamCtx.fill();
-  }
-
-  bgRAF = requestAnimationFrame(animateBgSteam);
-}
-
 // ========== IP ==========
+const SUNUCU_ADRESI = 'turbolumc.aternos.me';
+const ALTERNATIF_ADRES = 'turbolu.aternos.me:13795';
+
 async function kopyalaIP() {
   try {
-    await navigator.clipboard.writeText('turbolumc.aternos.me');
+    await navigator.clipboard.writeText(SUNUCU_ADRESI);
   } catch (e) {
     const ta = document.createElement('textarea');
-    ta.value = 'turbolumc.aternos.me';
+    ta.value = SUNUCU_ADRESI;
     document.body.appendChild(ta);
     ta.select();
     document.execCommand('copy');
     document.body.removeChild(ta);
   }
-  const altInfo = document.getElementById('alt-ip-info');
-  if (altInfo) {
-    altInfo.innerHTML = `
-      <p style="margin-top: 12px; font-size: 0.9rem; opacity: 0.9;">
-        <i class="fa-solid fa-circle-check"></i> IP Kopyalandı!<br>
-        <i class="fa-solid fa-triangle-exclamation"></i> Giremediyseniz alternatif IP: <strong style="color: var(--accent);">turbolu.aternos.me:13795</strong><br>
-        <i class="fa-solid fa-circle-question"></i> Bağlantı sorunu yaşarsanız admin ile iletişime geçiniz.
-      </p>`;
-  }
+  showToast('Sunucu adresi kopyalandı');
+  const bilgi = document.getElementById('alt-ip-info');
+  if (bilgi) bilgi.textContent = 'Panoya kopyalandı. Açmazsa alternatif adresi dene.';
 }
 
 // ========== BİLDİRİM ==========
@@ -435,10 +247,10 @@ async function urlBase64ToUint8Array(base64String) {
 }
 async function subscribeToPush() {
   if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
-    alert('Tarayıcınız bildirimleri desteklemiyor.'); return null;
+    showToast('Tarayıcın bildirimleri desteklemiyor.'); return null;
   }
   const permission = await Notification.requestPermission();
-  if (permission !== 'granted') { alert('Bildirim izni verilmedi.'); return null; }
+  if (permission !== 'granted') { showToast('Bildirim izni verilmedi.'); return null; }
   const registration = await navigator.serviceWorker.register('/mc/sw.js');
   const subscription = await registration.pushManager.subscribe({
     userVisibleOnly: true,
@@ -453,14 +265,17 @@ async function subscribeToPush() {
   return subscription;
 }
 async function requestNotificationPermission() {
-  if (!token) return alert('Önce giriş yapmalısınız.');
+  if (!token) return showToast('Bildirimler için önce giriş yapmalısın.');
   const result = await subscribeToPush();
-  if (result) { localStorage.setItem('notificationsEnabled', 'true'); alert('Bildirimler aktif edildi!'); }
+  if (result) { localStorage.setItem('notificationsEnabled', 'true'); showToast('Bildirimler açıldı'); }
 }
 
 // ========== BAŞLAT ==========
 document.addEventListener('DOMContentLoaded', async () => {
   initTheme();
+
+  const footerYil = document.getElementById('footerYear');
+  if (footerYil) footerYil.textContent = String(new Date().getFullYear());
 
   if ('serviceWorker' in navigator) {
     try { await navigator.serviceWorker.register('/mc/sw.js'); } catch (e) {}
@@ -532,46 +347,82 @@ async function profilYenile() {
 }
 
 // ========== UI ==========
+const NAV_OGELERI = {
+  guest: [
+    ['status', 'Sunucu', 'fa-server'],
+    ['announcements', 'Duyurular', 'fa-bullhorn'],
+    ['news', 'Haberler', 'fa-newspaper'],
+    ['campaigns', 'Kampanyalar', 'fa-tags'],
+    ['shop', 'Market', 'fa-cart-shopping']
+  ],
+  user: [
+    ['status', 'Sunucu', 'fa-server'],
+    ['shop', 'Market', 'fa-cart-shopping'],
+    ['inventory', 'Taleplerim', 'fa-box'],
+    ['announcements', 'Duyurular', 'fa-bullhorn'],
+    ['news', 'Haberler', 'fa-newspaper'],
+    ['campaigns', 'Kampanyalar', 'fa-tags']
+  ],
+  admin: [
+    ['status', 'Sunucu', 'fa-server'],
+    ['requests', 'Talepler', 'fa-clipboard-list'],
+    ['announcements', 'Duyurular', 'fa-bullhorn'],
+    ['news', 'Haberler', 'fa-newspaper'],
+    ['campaigns', 'Kampanyalar', 'fa-tags'],
+    ['shop', 'Market', 'fa-cart-shopping'],
+    ['manage', 'Yönetim', 'fa-sliders']
+  ]
+};
+
+function navButonlari(liste) {
+  return liste.map(([bolum, etiket, ikon]) => {
+    const hedef = bolum === 'manage'
+      ? 'openManageModal()'
+      : `showContent('${bolum}')`;
+    return `<button type="button" data-section="${bolum}" onclick="${hedef}"><i class="fa-solid ${ikon}" aria-hidden="true"></i>${etiket}</button>`;
+  }).join('');
+}
+
+function setActiveNav(section) {
+  const grup = /^(manage|add)/.test(section) ? 'manage' : section;
+  document.querySelectorAll('#navLinks button[data-section]').forEach(btn => {
+    const aktif = btn.dataset.section === grup;
+    btn.classList.toggle('is-active', aktif);
+    if (aktif) {
+      btn.setAttribute('aria-current', 'page');
+      // Mobilde yatay kaydırılan menüde etkin sekme görünür kalsın.
+      if (typeof btn.scrollIntoView === 'function') {
+        btn.scrollIntoView({ inline: 'center', block: 'nearest' });
+      }
+    } else {
+      btn.removeAttribute('aria-current');
+    }
+  });
+}
+
 function renderUI() {
   const userArea = document.getElementById('userArea');
   const navLinks = document.getElementById('navLinks');
   const content = document.getElementById('content');
 
-  let buttons = '';
+  let grup = 'guest';
+  if (currentUser) grup = currentUser.isAdmin ? 'admin' : 'user';
+  if (navLinks) navLinks.innerHTML = navButonlari(NAV_OGELERI[grup]);
+  setActiveNav(aktifBolum);
+
   if (currentUser) {
-    if (currentUser.isAdmin) {
-      buttons = `
-        <button onclick="showContent('requests')"><i class="fa-solid fa-clipboard-list"></i> Talepler</button>
-        <button onclick="showContent('addAnnouncement')"><i class="fa-solid fa-bullhorn"></i> Duyuru</button>
-        <button onclick="showContent('manageAnnouncements')"><i class="fa-solid fa-clipboard-list"></i> Duyuru Yönet</button>
-        <button onclick="showContent('addCampaign')"><i class="fa-solid fa-bullseye"></i> Kampanya</button>
-        <button onclick="showContent('manageCampaigns')"><i class="fa-solid fa-chart-simple"></i> Kampanya Yönet</button>
-        <button onclick="showContent('addNews')"><i class="fa-solid fa-newspaper"></i> Haber</button>
-        <button onclick="showContent('manageNews')"><i class="fa-solid fa-clipboard-list"></i> Haber Yönet</button>
-        <button onclick="showContent('addItem')"><i class="fa-solid fa-cart-shopping"></i> Ürün Ekle</button>
-        <button onclick="showContent('manageItems')"><i class="fa-solid fa-clipboard-list"></i> Ürün Yönet</button>
-      `;
-    } else {
-      buttons = `
-        <button onclick="showContent('shop')"><i class="fa-solid fa-cart-shopping"></i> Market</button>
-        <button onclick="showContent('inventory')"><i class="fa-solid fa-box"></i> Taleplerim</button>
-        <button onclick="showContent('campaigns')"><i class="fa-solid fa-tags"></i> Kampanyalar</button>
-        <button onclick="showContent('announcements')"><i class="fa-solid fa-bullhorn"></i> Duyurular</button>
-        <button onclick="showContent('news')"><i class="fa-solid fa-newspaper"></i> Haberler</button>
-      `;
-    }
-    if (navLinks) navLinks.innerHTML = buttons;
     if (userArea) userArea.innerHTML = `
-      <button onclick="requestNotificationPermission()" title="Bildirim"><i class="fa-solid fa-bell"></i></button>
-      <img src="${esc(safeImageSrc(currentUser.icon))}" class="profile-icon" onclick="showContent('profile')" title="Profil" loading="lazy" alt="">
-      <span class="username-label">${esc(currentUser.username)}</span>
-      <button class="logout-btn" onclick="logout()">Çıkış</button>
+      <button class="icon-btn" onclick="requestNotificationPermission()" title="Bildirimleri aç" aria-label="Bildirimleri aç"><i class="fa-regular fa-bell" aria-hidden="true"></i></button>
+      <button class="user-chip" type="button" onclick="showContent('profile')" title="Profil">
+        <img src="${esc(safeImageSrc(currentUser.icon))}" class="profile-icon" loading="lazy" alt="">
+        <span class="username-label">${esc(currentUser.username)}</span>
+      </button>
+      <button class="icon-btn is-danger" onclick="logout()" title="Çıkış yap" aria-label="Çıkış yap"><i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i></button>
     `;
-  } else {
-    if (navLinks) navLinks.innerHTML = '';
-    if (userArea) userArea.innerHTML = `
+  } else if (userArea) {
+    userArea.innerHTML = `
+      <button class="btn-ghost" onclick="openAuthModal('login')">Giriş yap</button>
       <button class="btn-green" onclick="openAuthModal('register')">Kaydol</button>
-      <button onclick="openAuthModal('login')">Giriş Yap</button>
     `;
   }
   if (content && !content.innerHTML.trim()) showContent('status');
@@ -584,6 +435,7 @@ function showContent(section) {
   content.classList.remove('page-enter');
   void content.offsetWidth;
   content.classList.add('page-enter');
+  setActiveNav(section);
 
   if (section !== 'status' && statusInterval) { clearInterval(statusInterval); statusInterval = null; }
 
@@ -608,81 +460,219 @@ function showContent(section) {
   }
 }
 
+// Yönetim işlerini üst çubuğu doldurmadan tek menüde toplar.
+function openManageModal() {
+  const modal = document.getElementById('modal');
+  const body = document.getElementById('modalBody');
+  modal.classList.remove('auth-full');
+  body.innerHTML = `
+    <div class="menu-panel">
+      <div class="menu-head">
+        <h3>Yönetim</h3>
+        <button class="icon-btn" type="button" onclick="closeModal()" aria-label="Kapat"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+      </div>
+      <p class="menu-sub">İçerik ve talepleri buradan yönet.</p>
+      <div class="menu-group">
+        <p class="menu-label">Duyurular</p>
+        <button class="menu-item" type="button" onclick="showContent('addAnnouncement'); closeModal();"><i class="fa-solid fa-plus" aria-hidden="true"></i><span>Yeni duyuru ekle</span></button>
+        <button class="menu-item" type="button" onclick="showContent('manageAnnouncements'); closeModal();"><i class="fa-solid fa-list" aria-hidden="true"></i><span>Duyuruları yönet</span></button>
+      </div>
+      <div class="menu-group">
+        <p class="menu-label">Haberler</p>
+        <button class="menu-item" type="button" onclick="showContent('addNews'); closeModal();"><i class="fa-solid fa-plus" aria-hidden="true"></i><span>Yeni haber ekle</span></button>
+        <button class="menu-item" type="button" onclick="showContent('manageNews'); closeModal();"><i class="fa-solid fa-list" aria-hidden="true"></i><span>Haberleri yönet</span></button>
+      </div>
+      <div class="menu-group">
+        <p class="menu-label">Kampanyalar</p>
+        <button class="menu-item" type="button" onclick="showContent('addCampaign'); closeModal();"><i class="fa-solid fa-plus" aria-hidden="true"></i><span>Yeni kampanya ekle</span></button>
+        <button class="menu-item" type="button" onclick="showContent('manageCampaigns'); closeModal();"><i class="fa-solid fa-list" aria-hidden="true"></i><span>Kampanyaları yönet</span></button>
+      </div>
+      <div class="menu-group">
+        <p class="menu-label">Market</p>
+        <button class="menu-item" type="button" onclick="showContent('addItem'); closeModal();"><i class="fa-solid fa-plus" aria-hidden="true"></i><span>Yeni ürün ekle</span></button>
+        <button class="menu-item" type="button" onclick="showContent('manageItems'); closeModal();"><i class="fa-solid fa-list" aria-hidden="true"></i><span>Ürünleri yönet</span></button>
+      </div>
+    </div>
+  `;
+  modal.classList.remove('hidden');
+  body.scrollTop = 0;
+}
+
 // ========== SAYFALAR ==========
 async function renderStatus() {
   const content = document.getElementById('content');
   content.innerHTML = `
-    <div class="hero-card">
-      <div class="hero-text">
-        <h1>TurboluMC Dünyasına Hoş Geldiniz!</h1>
-        <p class="hero-sub">Kesintisiz macera, harika topluluk ve eğlence dolu anlar seni bekliyor.</p>
-        <div class="ip-box" onclick="kopyalaIP()">
-          <span>turbolumc.aternos.me</span>
-          <button class="copy-btn"><i class="fa-regular fa-copy"></i> Kopyala</button>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Java Edition · Survival</p>
+        <h1>Sakin bir dünya, <em>sağlam</em> bir topluluk.</h1>
+        <p class="hero-lead">TurboluMC, Java Edition üzerinde kesintisiz oynanan bir survival sunucusu. Adresi kopyala, oyuna gir; gerisi kendiliğinden gelir.</p>
+        <p class="hero-tags" aria-label="Sunucu özellikleri">
+          <span class="hero-tag"><i class="fa-solid fa-leaf" aria-hidden="true"></i> Survival</span>
+          <span class="hero-tag"><i class="fa-solid fa-gamepad" aria-hidden="true"></i> Java Edition</span>
+          <span class="hero-tag"><i class="fa-solid fa-language" aria-hidden="true"></i> Türkçe topluluk</span>
+        </p>
+        <div class="connect">
+          <p class="connect-label">Sunucu adresi</p>
+          <div class="connect-row">
+            <code class="connect-address">${SUNUCU_ADRESI}</code>
+            <button class="copy-btn" type="button" onclick="kopyalaIP()"><i class="fa-regular fa-copy" aria-hidden="true"></i> Kopyala</button>
+          </div>
+          <p class="connect-note">Açılmazsa alternatif adres: <code>${ALTERNATIF_ADRES}</code></p>
+          <p class="connect-feedback" id="alt-ip-info" role="status" aria-live="polite"></p>
         </div>
-        <p class="click-info">IP adresine tıklayarak kopyalayabilirsin!</p>
-        <div id="alt-ip-info"></div>
+        <details class="howto">
+          <summary>Nasıl bağlanırım?</summary>
+          <ol>
+            <li>Minecraft Java Edition'ı aç, <b>Çok Oyunculu</b> bölümüne geç.</li>
+            <li><b>Sunucu Ekle</b>'ye tıkla ve adres alanına yukarıdaki adresi yapıştır.</li>
+            <li>Listeden sunucuyu seçip <b>Katıl</b>'a bas. İlk girişte kaynak paketi indirilebilir.</li>
+          </ol>
+        </details>
       </div>
-    </div>
-    <div class="glass-card" id="features">
-      <h2>Neden Biz?</h2>
-      <div class="features-grid">
-        <div class="feature-item"><i class="fa-solid fa-bolt"></i><h3>Yüksek Performans</h3><p>Donma ve lag olmadan akıcı oyun.</p></div>
-        <div class="feature-item"><i class="fa-solid fa-shield-halved"></i><h3>Adil Oyun</h3><p>Hileye sıfır tolerans.</p></div>
-        <div class="feature-item"><i class="fa-solid fa-users"></i><h3>Harika Topluluk</h3><p>Aktif yönetim ve dost oyuncular.</p></div>
-      </div>
-    </div>
-    <div class="glass-card" id="durum">
-      <h2>Anlık Sunucu Durumu</h2>
-      <div class="status-info" >
-        <p><strong>Durum:</strong> <span id="online-durum"><i class="fa-solid fa-circle-notch fa-spin"></i> Kontrol ediliyor...</span></p>
-        <p><strong>Çevrimiçi Oyuncular:</strong> <span id="oyuncu-sayisi">- / -</span></p>
-        <p><strong>Sürüm:</strong> <span id="sunucu-surum">-</span></p>
-      </div>
-    </div>
-    ${currentUser && currentUser.isChild ? `
-    <div class="glass-card" id="cocuk-hediyeleri">
-      <h2><i class="fa-solid fa-gift"></i> Sana Özel Hediyeler</h2>
-      <div id="cocukHediyeListesi"><p class="empty-note">Hediyeler yükleniyor...</p></div>
-    </div>` : ''}
-    <div class="footer">
-      <p>&copy; 2026 Eren Yılmaz - TurboluMC. Tüm Hakları Saklıdır.</p>
-      <p class="license-text">Bu proje GNU General Public License v3.0 ile korunmaktadır.</p>
-    </div>
-  `;
-  async function updateStatus() {
-    const durumEl = document.getElementById('online-durum');
-    const oyuncuEl = document.getElementById('oyuncu-sayisi');
-    const surumEl = document.getElementById('sunucu-surum');
-    if (!durumEl) return;
+      <aside class="server-card" aria-label="Sunucu durumu">
+        <div class="server-head">
+          <span class="server-state is-loading" id="online-durum"><i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i> Kontrol ediliyor</span>
+          <button class="icon-btn server-refresh" type="button" onclick="updateStatus()" title="Durumu yenile" aria-label="Sunucu durumunu yenile"><i class="fa-solid fa-rotate" aria-hidden="true"></i></button>
+        </div>
+        <div class="server-players">
+          <strong id="oyuncu-sayisi" aria-live="polite">— / —</strong>
+          <span>oyuncu çevrimiçi</span>
+        </div>
+        <div class="player-bar" role="presentation"><span id="oyuncu-bar"></span></div>
+        <div class="server-foot">
+          <div class="server-row">
+            <span><i class="fa-solid fa-code-branch" aria-hidden="true"></i> Sürüm</span>
+            <b id="sunucu-surum">—</b>
+          </div>
+          <div class="server-row">
+            <span><i class="fa-solid fa-server" aria-hidden="true"></i> Altyapı</span>
+            <b>Aternos</b>
+          </div>
+          <div class="server-row">
+            <span><i class="fa-regular fa-clock" aria-hidden="true"></i> Son kontrol</span>
+            <b id="sunucu-guncelleme">—</b>
+          </div>
+        </div>
+      </aside>
+    </section>
 
-    let timeoutId;
-    try {
-      const controller = new AbortController();
-      timeoutId = setTimeout(() => controller.abort(), 5000);
-      const res = await fetch('https://api.mcsrvstat.us/2/turbolumc.aternos.me', { signal: controller.signal });
-      if (!res.ok) throw new Error('Sunucu durumu alınamadı');
-      const data = await res.json();
-      if (typeof data.online !== 'boolean') throw new Error('Sunucu durumu geçersiz');
-      durumEl.innerHTML = data.online
-        ? '<span style="color:#22c55e"><i class="fa-solid fa-circle" aria-hidden="true"></i> Çevrimiçi</span>'
-        : '<span style="color:#ef4444"><i class="fa-solid fa-circle" aria-hidden="true"></i> Çevrimdışı</span>';
-      if (oyuncuEl) oyuncuEl.textContent = data.online
-        ? `${data.players?.online ?? 0} / ${data.players?.max ?? '—'}`
-        : '— / —';
-      if (surumEl) surumEl.textContent = data.online ? (data.version || '—') : '—';
-    } catch (e) {
-      durumEl.textContent = 'Durum bilgisi şu an alınamıyor';
-      if (oyuncuEl) oyuncuEl.textContent = '— / —';
-      if (surumEl) surumEl.textContent = '—';
-    } finally {
-      clearTimeout(timeoutId);
-    }
-  }
+    <section class="notes-strip" aria-label="Sunucu hakkında">
+      <div class="note-item">
+        <i class="fa-solid fa-gauge-high" aria-hidden="true"></i>
+        <div><h3>Akıcı performans</h3><p>Donma ve lag olmadan, günlük yedeklerle oyna.</p></div>
+      </div>
+      <div class="note-item">
+        <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+        <div><h3>Adil oyun</h3><p>Hileye ve haksız avantaja sıfır tolerans.</p></div>
+      </div>
+      <div class="note-item">
+        <i class="fa-solid fa-users" aria-hidden="true"></i>
+        <div><h3>Dost topluluk</h3><p>Türkçe oyuncular, etkinlikler ve ilgili yönetim.</p></div>
+      </div>
+    </section>
+
+    <section class="section" id="duyuruBolumu">
+      <div class="section-head">
+        <div>
+          <h2>Duyurular</h2>
+          <p class="section-sub">Sunucudan son gelişmeler</p>
+        </div>
+        <button class="section-link" type="button" onclick="showContent('announcements')">Tümünü gör <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+      </div>
+      <div class="panel" id="sonDuyurular"><p class="empty-note">Duyurular yükleniyor…</p></div>
+    </section>
+
+    ${currentUser && currentUser.isChild ? `
+    <section class="glass-card gifts-card" id="cocuk-hediyeleri">
+      <div class="section-head">
+        <div><h2>Sana özel hediyeler</h2><p class="section-sub">Yaşına göre hazırlanan küçük sürprizler</p></div>
+        <i class="fa-solid fa-gift section-icon" aria-hidden="true"></i>
+      </div>
+      <div id="cocukHediyeListesi"><p class="empty-note">Hediyeler yükleniyor…</p></div>
+    </section>` : ''}
+  `;
   updateStatus();
   if (statusInterval) clearInterval(statusInterval);
   statusInterval = setInterval(updateStatus, 15000);
+  sonDuyurularYukle();
   cocukHediyeleriYukle();
+}
+
+async function updateStatus() {
+  const durumEl = document.getElementById('online-durum');
+  const oyuncuEl = document.getElementById('oyuncu-sayisi');
+  const surumEl = document.getElementById('sunucu-surum');
+  const barEl = document.getElementById('oyuncu-bar');
+  const guncellemeEl = document.getElementById('sunucu-guncelleme');
+  if (!durumEl) return;
+
+  const durumYaz = (sinif, metin) => {
+    durumEl.className = 'server-state ' + sinif;
+    durumEl.innerHTML = '<i class="fa-solid fa-circle" aria-hidden="true"></i> ' + metin;
+  };
+  const zamanYaz = () => {
+    if (!guncellemeEl) return;
+    guncellemeEl.textContent = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+  };
+  // mcsrvstat bazen "• Offline" gibi bir sürüm metni döndürür; bunu gösterme.
+  const surumYaz = (deger) => {
+    if (!surumEl) return;
+    const temiz = String(deger || '').replace(/^[•\s]+/, '').trim();
+    surumEl.textContent = temiz && !/offline|çevrimdışı/i.test(temiz) ? temiz : '—';
+  };
+
+  let timeoutId;
+  try {
+    const controller = new AbortController();
+    timeoutId = setTimeout(() => controller.abort(), 5000);
+    const res = await fetch('https://api.mcsrvstat.us/2/turbolumc.aternos.me', { signal: controller.signal });
+    if (!res.ok) throw new Error('Sunucu durumu alınamadı');
+    const data = await res.json();
+    if (typeof data.online !== 'boolean') throw new Error('Sunucu durumu geçersiz');
+
+    if (data.online) {
+      durumYaz('is-online', 'Çevrimiçi');
+      const online = data.players?.online ?? 0;
+      const max = data.players?.max ?? '—';
+      if (oyuncuEl) oyuncuEl.textContent = `${online} / ${max}`;
+      surumYaz(data.version);
+      if (barEl) barEl.style.width = (typeof max === 'number' && max > 0 ? Math.min(100, (online / max) * 100) : 0) + '%';
+    } else {
+      durumYaz('is-offline', 'Çevrimdışı');
+      if (oyuncuEl) oyuncuEl.textContent = '— / —';
+      surumYaz('');
+      if (barEl) barEl.style.width = '0%';
+    }
+  } catch (e) {
+    durumYaz('is-offline', 'Durum alınamıyor');
+    if (oyuncuEl) oyuncuEl.textContent = '— / —';
+    surumYaz('');
+    if (barEl) barEl.style.width = '0%';
+  } finally {
+    clearTimeout(timeoutId);
+    zamanYaz();
+  }
+}
+
+// Ana sayfada son iki duyuruyu gösterir; içerik gelmezse bölüm sessiz kalır.
+async function sonDuyurularYukle() {
+  const hedef = document.getElementById('sonDuyurular');
+  if (!hedef) return;
+  const fetched = await apiGet(`${API}/api/announcements`);
+  const liste = Array.isArray(fetched) ? fetched.slice(0, 2) : [];
+  if (!liste.length) {
+    hedef.innerHTML = '<p class="empty-note">Yeni bir duyuru yok. Sunucudaki gelişmeler burada görünecek.</p>';
+    return;
+  }
+  hedef.innerHTML = liste.map(a => `
+    <article class="feed-item">
+      <time class="feed-date">${esc(tarihMetni(a.date))}</time>
+      <div class="feed-body">
+        <h3>${esc(a.title)}</h3>
+        <p>${esc(a.content)}</p>
+      </div>
+    </article>`).join('');
 }
 
 // Çocuk hesaplarına özel hediyeler.
@@ -691,7 +681,7 @@ async function cocukHediyeleriYukle() {
   if (!hedef) return;
   const gifts = await apiGet(`${API}/api/child-gifts?platform=java`) || [];
   if (!Array.isArray(gifts) || gifts.length === 0) {
-    hedef.innerHTML = '<p class="empty-note">Şimdilik yeni bir hediye yok. Seni bekleyen sürprizler olabilir!</p>';
+    hedef.innerHTML = '<p class="empty-note">Şimdilik yeni bir hediye yok. Seni bekleyen sürprizler olabilir.</p>';
     return;
   }
   hedef.innerHTML = gifts.map(g => `
@@ -709,29 +699,123 @@ async function renderShop() {
   const content = document.getElementById('content');
   const fetched = await apiGet(`${API}/api/items`);
   const list = Array.isArray(fetched) ? fetched : [];
-  content.innerHTML = `<div class="glass-card shop-card"><div class="shop-head"><h2><i class="fa-solid fa-cart-shopping"></i> Market</h2>${currentUser ? `<span class="shop-balance">Bakiye: <strong>${esc(currentUser.balance)}</strong> puan</span>` : ''}</div>${list.length ? list.map(i => `<div class="shop-item"><div class="shop-item-info"><b>${esc(i.name)}</b><p>${esc(i.price)} puan</p></div><button type="button" onclick="buy('${safeId(i.id)}')">Satın al</button></div>`).join('') : '<p class="empty-note">Market şu an biraz sakin. Yeni ürünler eklendiğinde burada görebilirsin.</p>'}</div>`;
+  const bakiye = currentUser ? Number(currentUser.balance) || 0 : 0;
+  content.innerHTML = `
+    <div class="page">
+      <header class="page-head">
+        <div class="page-title">
+          <span class="page-icon"><i class="fa-solid fa-store" aria-hidden="true"></i></span>
+          <div>
+            <h1>Market</h1>
+            <p>Puanlarınla sunucu içi ayrıcalıklar al</p>
+          </div>
+        </div>
+        <div class="page-actions">
+          ${currentUser ? `<span class="balance-chip"><i class="fa-solid fa-coins" aria-hidden="true"></i> ${esc(bakiye)} puan</span>
+            <button class="btn-quiet" type="button" onclick="showContent('inventory')"><i class="fa-solid fa-box" aria-hidden="true"></i> Taleplerim</button>` : ''}
+        </div>
+      </header>
+      ${list.length ? `<div class="item-grid">${list.map(i => {
+        const fiyat = Number(i.price) || 0;
+        const eksik = currentUser && fiyat > bakiye ? fiyat - bakiye : 0;
+        return `
+        <article class="item-card">
+          <div class="item-card-top">
+            <span class="item-icon"><i class="fa-solid ${urunIkonu(i.name)}" aria-hidden="true"></i></span>
+            <span class="item-price"><i class="fa-solid fa-coins" aria-hidden="true"></i> ${esc(fiyat)} puan</span>
+          </div>
+          <div>
+            <h3>${esc(i.name)}</h3>
+            ${eksik ? `<p class="item-missing">${esc(eksik)} puan daha gerekiyor</p>` : ''}
+          </div>
+          <button type="button" class="btn-quiet is-accent" onclick="buy('${safeId(i.id)}')"${eksik ? ' disabled' : ''}>
+            <i class="fa-solid fa-cart-plus" aria-hidden="true"></i> ${currentUser ? 'Satın al' : 'Giriş yap ve al'}
+          </button>
+        </article>`; }).join('')}</div>`
+        : '<div class="panel"><p class="empty-note">Market şu an biraz sakin. Yeni ürünler eklendiğinde burada görebilirsin.</p></div>'}
+    </div>`;
 }
 async function buy(itemId) {
-  if (!token) { showToast('Lütfen giriş yapın.'); return; }
+  if (!token) { showToast('Satın almak için giriş yapmalısın.'); return; }
   const data = await apiPost(`${API}/api/buy`, { itemId }, { 'Authorization': `Bearer ${token}` });
   if (data.error) { showToast(data.error); return; }
-  showToast('Talep alındı!');
+  showToast('Talep alındı. Yönetim onaylayınca hesabına eklenir.');
   currentUser.balance = data.new_balance;
   renderShop();
 }
 
 async function renderInventory() {
   const content = document.getElementById('content');
-  if (!currentUser) return;
+  if (!currentUser) { renderStatus(); return; }
   const list = await apiGet(`${API}/api/inventory`, { 'Authorization': `Bearer ${token}` }) || [];
-  content.innerHTML = `<div class="glass-card"><h2><i class="fa-solid fa-box"></i> Taleplerim</h2>${list.length === 0 ? '<p class="empty-note">Henüz bir isteğin yok. Marketten beğendiğin bir şeyi seçince burada takip edebilirsin.</p>' : list.map(r => `<div class="inventory-item"><div class="inventory-item-info"><b>${esc(r.item)}</b> (${esc(r.price)} puan)<br><small>${esc(new Date(r.date).toLocaleString())}</small></div><span class="status-badge ${r.status}">${esc(r.status)}</span></div>`).join('')}</div>`;
+  const kayitlar = Array.isArray(list) ? list : [];
+  content.innerHTML = `
+    <div class="page narrow">
+      <header class="page-head">
+        <div class="page-title">
+          <span class="page-icon"><i class="fa-solid fa-box" aria-hidden="true"></i></span>
+          <div>
+            <h1>Taleplerim</h1>
+            <p>Marketten aldıklarının durumu</p>
+          </div>
+        </div>
+        <div class="page-actions">
+          <span class="status-badge">${kayitlar.length} talep</span>
+          <button class="btn-quiet" type="button" onclick="showContent('shop')"><i class="fa-solid fa-store" aria-hidden="true"></i> Markete git</button>
+        </div>
+      </header>
+      <div class="panel">
+        ${kayitlar.length ? `<div class="list">${kayitlar.map(r => {
+          const d = durumBilgi(r.status);
+          return `
+          <div class="inventory-item">
+            <div class="inventory-item-info"><b>${esc(r.item)}</b><small>${esc(tarihSaatMetni(r.date))} · ${esc(r.price)} puan</small></div>
+            <span class="status-badge ${d.sinif}">${esc(d.etiket)}</span>
+          </div>`; }).join('')}</div>`
+          : '<p class="empty-note">Henüz bir isteğin yok. Marketten beğendiğin bir şeyi seçince burada takip edebilirsin.</p>'}
+      </div>
+    </div>`;
 }
 
 async function renderRequests() {
   if (!currentUser?.isAdmin) return;
   const content = document.getElementById('content');
   const list = await apiGet(`${API}/api/admin/requests`, { 'Authorization': `Bearer ${token}` }) || [];
-  content.innerHTML = `<div class="glass-card"><h2><i class="fa-solid fa-clipboard-list"></i> Talepler</h2>${list.length === 0 ? '<p class="empty-note">Şimdilik bekleyen bir talep yok. Yeni istekler gelince burada görünecek.</p>' : list.map(r=>`<div class="request-item"><div class="request-item-info"><b>${esc(r.user)}</b> <i class="fa-solid fa-arrow-right"></i> ${esc(r.item)} (${esc(r.price)} puan)<br><small>${esc(new Date(r.date).toLocaleString())}</small></div><div class="request-item-actions">${r.status === 'pending' ? `<button type="button" onclick="completeRequest('${safeId(r.id)}')"><i class="fa-solid fa-circle-check"></i> Onayla</button><button type="button" class="btn-danger" onclick="rejectRequest('${safeId(r.id)}')"><i class="fa-solid fa-xmark"></i> Reddet</button>` : `<span class="status-badge ${esc(r.status)}">${esc(r.status)}</span>`}</div></div>`).join('')}</div>`;
+  const kayitlar = Array.isArray(list) ? list : [];
+  const bekleyen = kayitlar.filter(r => r.status === 'pending').length;
+  content.innerHTML = `
+    <div class="page narrow">
+      <header class="page-head">
+        <div class="page-title">
+          <span class="page-icon"><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i></span>
+          <div>
+            <h1>Talepler</h1>
+            <p>Bekleyen market talepleri</p>
+          </div>
+        </div>
+        <div class="page-actions">
+          <span class="status-badge ${bekleyen ? 'is-pending' : ''}">${bekleyen ? bekleyen + ' bekliyor' : 'Bekleyen yok'}</span>
+        </div>
+      </header>
+      <div class="panel">
+        ${kayitlar.length ? `<div class="list">${kayitlar.map(r => {
+          const d = durumBilgi(r.status);
+          return `
+          <div class="request-item">
+            <div class="request-item-info">
+              <b>${esc(r.user)}</b>
+              <small>${esc(r.item)} · ${esc(r.price)} puan · ${esc(tarihSaatMetni(r.date))}</small>
+            </div>
+            <div class="request-item-actions">
+              ${r.status === 'pending'
+                ? `<button type="button" class="btn-quiet is-accent" onclick="completeRequest('${safeId(r.id)}')"><i class="fa-solid fa-check" aria-hidden="true"></i> Onayla</button>
+                   <button type="button" class="btn-quiet is-danger" onclick="rejectRequest('${safeId(r.id)}')"><i class="fa-solid fa-xmark" aria-hidden="true"></i> Reddet</button>`
+                : `<span class="status-badge ${d.sinif}">${esc(d.etiket)}</span>`}
+            </div>
+          </div>`; }).join('')}</div>`
+          : '<p class="empty-note">Şimdilik bekleyen bir talep yok. Yeni istekler gelince burada görünecek.</p>'}
+      </div>
+    </div>`;
 }
 async function completeRequest(id) {
   const data = await apiPost(`${API}/api/admin/complete-request`, { requestId: id }, { 'Authorization': `Bearer ${token}` });
@@ -750,20 +834,85 @@ async function rejectRequest(id) {
 async function renderAnnouncements() {
   const content = document.getElementById('content');
   const announcements = await apiGet(`${API}/api/announcements`) || [];
-  content.innerHTML = `<div class="glass-card"><h2><i class="fa-solid fa-bullhorn"></i> Duyurular</h2>${announcements.length === 0 ? '<p class="empty-note">Yeni bir duyurumuz olduğunda burada paylaşacağız. Şimdilik keyfine bak!</p>' : announcements.map(a => `<article class="notice-item"><h3>${esc(a.title)}</h3><p>${esc(a.content)}</p><small>${a.date ? new Date(a.date).toLocaleString('tr-TR') : ''}</small></article>`).join('')}</div>`;
+  const liste = Array.isArray(announcements) ? announcements : [];
+  content.innerHTML = `
+    <div class="page narrow">
+      <header class="page-head">
+        <div class="page-title">
+          <span class="page-icon"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i></span>
+          <div>
+            <h1>Duyurular</h1>
+            <p>Sunucudan son gelişmeler</p>
+          </div>
+        </div>
+        <div class="page-actions"><span class="status-badge">${liste.length} duyuru</span></div>
+      </header>
+      <div class="panel">
+        ${liste.length ? liste.map(a => `
+          <article class="feed-item">
+            <time class="feed-date">${esc(tarihMetni(a.date))}</time>
+            <div class="feed-body"><h3>${esc(a.title)}</h3><p>${esc(a.content)}</p></div>
+          </article>`).join('')
+          : '<p class="empty-note">Yeni bir duyurumuz olduğunda burada paylaşacağız. Şimdilik keyfine bak.</p>'}
+      </div>
+    </div>`;
 }
 
 async function renderNews() {
   const content = document.getElementById('content');
   const news = await apiGet(`${API}/api/news`) || [];
-  content.innerHTML = `<div class="glass-card"><h2><i class="fa-solid fa-newspaper"></i> Haberler</h2>${news.length === 0 ? '<p class="empty-note">Şu an paylaşacak yeni bir gelişme yok. Yeni haberler burada olacak.</p>' : news.map(n => `<article class="notice-item"><h3>${esc(n.title)}</h3><p>${esc(n.content)}</p><small>${n.date ? new Date(n.date).toLocaleString('tr-TR') : ''}</small></article>`).join('')}</div>`;
+  const liste = Array.isArray(news) ? news : [];
+  content.innerHTML = `
+    <div class="page narrow">
+      <header class="page-head">
+        <div class="page-title">
+          <span class="page-icon"><i class="fa-solid fa-newspaper" aria-hidden="true"></i></span>
+          <div>
+            <h1>Haberler</h1>
+            <p>Sunucu ve topluluk haberleri</p>
+          </div>
+        </div>
+        <div class="page-actions"><span class="status-badge">${liste.length} haber</span></div>
+      </header>
+      <div class="panel">
+        ${liste.length ? liste.map(n => `
+          <article class="feed-item">
+            <time class="feed-date">${esc(tarihMetni(n.date))}</time>
+            <div class="feed-body"><h3>${esc(n.title)}</h3><p>${esc(n.content)}</p></div>
+          </article>`).join('')
+          : '<p class="empty-note">Şu an paylaşacak yeni bir gelişme yok. Yeni haberler burada olacak.</p>'}
+      </div>
+    </div>`;
 }
 
 async function renderManageAnnouncements() {
   if (!currentUser?.isAdmin) return;
   const content = document.getElementById('content');
   const announcements = await apiGet(`${API}/api/announcements`) || [];
-  content.innerHTML = `<div class="glass-card"><h2><i class="fa-solid fa-clipboard-list"></i> Duyuru Yönet</h2>${announcements.length === 0 ? '<p class="empty-note">Henüz yayınlanmış bir duyuru yok. Yeni bir şey paylaşmak istersen üst menüden duyuru ekleyebilirsin.</p>' : announcements.map(a => `<div class="manage-item"><div class="manage-item-info"><b>${esc(a.title)}</b><br><small>${a.date ? new Date(a.date).toLocaleString('tr-TR') : ''}</small></div><button type="button" class="btn-danger" onclick="deleteAnnouncement('${safeId(a.id)}')"><i class="fa-solid fa-trash"></i> Sil</button></div>`).join('')}</div>`;
+  const liste = Array.isArray(announcements) ? announcements : [];
+  content.innerHTML = `
+    <div class="page narrow">
+      <header class="page-head">
+        <div class="page-title">
+          <span class="page-icon"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i></span>
+          <div>
+            <h1>Duyuru Yönet</h1>
+            <p>${liste.length} duyuru yayında</p>
+          </div>
+        </div>
+        <div class="page-actions">
+          <button type="button" class="btn-quiet is-accent" onclick="showContent('addAnnouncement')"><i class="fa-solid fa-plus" aria-hidden="true"></i> Yeni duyuru</button>
+        </div>
+      </header>
+      <div class="panel">
+        ${liste.length ? `<div class="list">${liste.map(a => `
+          <div class="manage-item">
+            <div class="manage-item-info"><b>${esc(a.title)}</b><small>${esc(tarihMetni(a.date))}</small></div>
+            <button type="button" class="icon-btn is-danger" title="Sil" aria-label="Duyuruyu sil" onclick="deleteAnnouncement('${safeId(a.id)}')"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
+          </div>`).join('')}</div>`
+          : '<p class="empty-note">Henüz yayınlanmış bir duyuru yok. Yeni bir duyuru ekleyerek başla.</p>'}
+      </div>
+    </div>`;
 }
 async function deleteAnnouncement(id) {
   if (!confirm('Bu duyuruyu silmek istediğinize emin misiniz?')) return;
@@ -775,7 +924,30 @@ async function renderManageNews() {
   if (!currentUser?.isAdmin) return;
   const content = document.getElementById('content');
   const news = await apiGet(`${API}/api/news`) || [];
-  content.innerHTML = `<div class="glass-card"><h2><i class="fa-solid fa-clipboard-list"></i> Haber Yönet</h2>${news.length === 0 ? '<p class="empty-note">Şu an listede haber yok. Paylaşacağın ilk gelişme için üst menüden haber ekleyebilirsin.</p>' : news.map(n => `<div class="manage-item"><div class="manage-item-info"><b>${esc(n.title)}</b><br><small>${n.date ? new Date(n.date).toLocaleString('tr-TR') : ''}</small></div><button type="button" class="btn-danger" onclick="deleteNews('${safeId(n.id)}')"><i class="fa-solid fa-trash"></i> Sil</button></div>`).join('')}</div>`;
+  const liste = Array.isArray(news) ? news : [];
+  content.innerHTML = `
+    <div class="page narrow">
+      <header class="page-head">
+        <div class="page-title">
+          <span class="page-icon"><i class="fa-solid fa-newspaper" aria-hidden="true"></i></span>
+          <div>
+            <h1>Haber Yönet</h1>
+            <p>${liste.length} haber yayında</p>
+          </div>
+        </div>
+        <div class="page-actions">
+          <button type="button" class="btn-quiet is-accent" onclick="showContent('addNews')"><i class="fa-solid fa-plus" aria-hidden="true"></i> Yeni haber</button>
+        </div>
+      </header>
+      <div class="panel">
+        ${liste.length ? `<div class="list">${liste.map(n => `
+          <div class="manage-item">
+            <div class="manage-item-info"><b>${esc(n.title)}</b><small>${esc(tarihMetni(n.date))}</small></div>
+            <button type="button" class="icon-btn is-danger" title="Sil" aria-label="Haberi sil" onclick="deleteNews('${safeId(n.id)}')"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
+          </div>`).join('')}</div>`
+          : '<p class="empty-note">Şu an listede haber yok. İlk gelişmeyi ekleyerek başla.</p>'}
+      </div>
+    </div>`;
 }
 async function deleteNews(id) {
   if (!confirm('Bu haberi silmek istediğinize emin misiniz?')) return;
@@ -787,7 +959,30 @@ async function renderManageItems() {
   if (!currentUser?.isAdmin) return;
   const content = document.getElementById('content');
   const items = await apiGet(`${API}/api/items`) || [];
-  content.innerHTML = `<div class="glass-card"><h2><i class="fa-solid fa-cart-shopping"></i> Ürün Yönet</h2>${items.length === 0 ? '<p class="empty-note">Market ürünü yok. Üst menüden yeni ürün ekleyebilirsin.</p>' : items.map(i => `<div class="manage-item"><div class="manage-item-info"><b>${esc(i.name)}</b><br><small>${esc(i.price)} puan${i.command ? ' · ' + esc(i.command) : ''}</small></div><button type="button" class="btn-danger" onclick="deleteItem('${safeId(i.id)}')"><i class="fa-solid fa-trash"></i> Sil</button></div>`).join('')}</div>`;
+  const liste = Array.isArray(items) ? items : [];
+  content.innerHTML = `
+    <div class="page narrow">
+      <header class="page-head">
+        <div class="page-title">
+          <span class="page-icon"><i class="fa-solid fa-store" aria-hidden="true"></i></span>
+          <div>
+            <h1>Ürün Yönet</h1>
+            <p>${liste.length} ürün markette</p>
+          </div>
+        </div>
+        <div class="page-actions">
+          <button type="button" class="btn-quiet is-accent" onclick="showContent('addItem')"><i class="fa-solid fa-plus" aria-hidden="true"></i> Yeni ürün</button>
+        </div>
+      </header>
+      <div class="panel">
+        ${liste.length ? `<div class="list">${liste.map(i => `
+          <div class="manage-item">
+            <div class="manage-item-info"><b>${esc(i.name)}</b><small>${esc(i.price)} puan${i.command ? ' · ' + esc(i.command) : ''}</small></div>
+            <button type="button" class="icon-btn is-danger" title="Sil" aria-label="Ürünü sil" onclick="deleteItem('${safeId(i.id)}')"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
+          </div>`).join('')}</div>`
+          : '<p class="empty-note">Market ürünü yok. Yeni bir ürün ekleyerek başla.</p>'}
+      </div>
+    </div>`;
 }
 async function deleteItem(id) {
   if (!confirm('Bu ürünü silmek istediğinize emin misiniz?')) return;
@@ -797,15 +992,75 @@ async function deleteItem(id) {
 
 async function renderCampaigns() {
   const campaigns = await apiGet(`${API}/api/campaigns`) || [];
+  const liste = Array.isArray(campaigns) ? campaigns : [];
   const now = Date.now();
-  document.getElementById('content').innerHTML = `<div class="glass-card"><h2><i class="fa-solid fa-tags"></i> Kampanyalar</h2>${campaigns.length ? campaigns.map(c=>{const expired = c.endDate && new Date(c.endDate).getTime() < now; return `<article class="campaign-item ${expired ? 'campaign-expired' : ''}"><b>${esc(c.title)}</b><p>${esc(c.description)}</p><p><i class="fa-solid fa-gift"></i> ${esc(c.reward)}</p><small>${c.endDate ? new Date(c.endDate).toLocaleString('tr-TR') : 'Süresiz'} ${expired ? '<i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Süresi doldu' : ''}</small></article>`}).join('') : '<p class="empty-note">Şu an aktif bir kampanya yok. Yeni fırsatlar olursa burada duyuracağız.</p>'}</div>`;
+  const aktif = liste.filter(c => !(c.endDate && new Date(c.endDate).getTime() < now)).length;
+  document.getElementById('content').innerHTML = `
+    <div class="page">
+      <header class="page-head">
+        <div class="page-title">
+          <span class="page-icon"><i class="fa-solid fa-tags" aria-hidden="true"></i></span>
+          <div>
+            <h1>Kampanyalar</h1>
+            <p>Süreli etkinlikler ve ödüller</p>
+          </div>
+        </div>
+        <div class="page-actions">
+          <span class="status-badge is-completed">${aktif} aktif</span>
+          <span class="status-badge">${liste.length} toplam</span>
+        </div>
+      </header>
+      ${liste.length ? `<div class="campaign-grid">${liste.map(c => {
+        const expired = c.endDate && new Date(c.endDate).getTime() < now;
+        return `
+        <article class="campaign-card${expired ? ' is-expired' : ''}">
+          <div class="campaign-top">
+            <h3>${esc(c.title)}</h3>
+            ${c.reward ? `<span class="reward-pill"><i class="fa-solid fa-gift" aria-hidden="true"></i> ${esc(c.reward)}</span>` : ''}
+          </div>
+          <p>${esc(c.description)}</p>
+          <div class="campaign-foot">
+            <span><i class="fa-regular fa-calendar" aria-hidden="true"></i> ${esc(c.endDate ? 'Bitiş: ' + tarihMetni(c.endDate) : 'Süresiz')}</span>
+            ${expired ? '<span class="status-badge is-rejected">Süresi doldu</span>' : '<span class="status-badge is-completed">Devam ediyor</span>'}
+          </div>
+        </article>`; }).join('')}</div>`
+        : '<div class="panel"><p class="empty-note">Şu an aktif bir kampanya yok. Yeni fırsatlar olursa burada duyuracağız.</p></div>'}
+    </div>`;
 }
 
 async function renderManageCampaigns() {
   if (!currentUser?.isAdmin) return;
   const campaigns = await apiGet(`${API}/api/campaigns`) || [];
+  const liste = Array.isArray(campaigns) ? campaigns : [];
   const now = Date.now();
-  document.getElementById('content').innerHTML = `<div class="glass-card"><h2><i class="fa-solid fa-chart-simple"></i> Kampanya Yönet</h2>${campaigns.length ? campaigns.map(c=>{const expired = c.endDate && new Date(c.endDate).getTime() < now; return `<div class="manage-item"><div class="manage-item-info"><b>${esc(c.title)}</b><br><small>${esc(c.description)} | <i class="fa-solid fa-gift"></i> ${esc(c.reward)}</small><br><small><i class="fa-solid fa-calendar"></i> ${esc(c.endDate ? new Date(c.endDate).toLocaleString('tr-TR') : 'Süresiz')} ${expired ? '<i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Süresi doldu' : ''}</small></div><button type="button" class="btn-danger" onclick="deleteCampaign('${safeId(c.id)}')"><i class="fa-solid fa-trash"></i> Sil</button></div>`}).join('') : '<p class="empty-note">Henüz kampanya yok.</p>'}</div>`;
+  document.getElementById('content').innerHTML = `
+    <div class="page narrow">
+      <header class="page-head">
+        <div class="page-title">
+          <span class="page-icon"><i class="fa-solid fa-tags" aria-hidden="true"></i></span>
+          <div>
+            <h1>Kampanya Yönet</h1>
+            <p>${liste.length} kampanya kayıtlı</p>
+          </div>
+        </div>
+        <div class="page-actions">
+          <button type="button" class="btn-quiet is-accent" onclick="showContent('addCampaign')"><i class="fa-solid fa-plus" aria-hidden="true"></i> Yeni kampanya</button>
+        </div>
+      </header>
+      <div class="panel">
+        ${liste.length ? `<div class="list">${liste.map(c => {
+          const expired = c.endDate && new Date(c.endDate).getTime() < now;
+          return `
+          <div class="manage-item">
+            <div class="manage-item-info">
+              <b>${esc(c.title)}</b>
+              <small>${esc(c.description)} · ${esc(c.reward || 'Ödül yok')} · ${esc(c.endDate ? tarihMetni(c.endDate) : 'Süresiz')}${expired ? ' · süresi doldu' : ''}</small>
+            </div>
+            <button type="button" class="icon-btn is-danger" title="Sil" aria-label="Kampanyayı sil" onclick="deleteCampaign('${safeId(c.id)}')"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
+          </div>`; }).join('')}</div>`
+          : '<p class="empty-note">Henüz kampanya yok. İlk kampanyayı ekleyerek başla.</p>'}
+      </div>
+    </div>`;
 }
 async function deleteCampaign(id) {
   if (!confirm('Emin misiniz?')) return;
@@ -814,18 +1069,59 @@ async function deleteCampaign(id) {
 }
 
 function renderAdminForm(type) {
-  let html = '';
-  if (type === 'announcement') html = `<h2><i class="fa-solid fa-bullhorn"></i> Duyuru Ekle</h2><input id="title" placeholder="Başlık"><textarea id="content" placeholder="İçerik"></textarea><button onclick="submitAdmin('announcement')">Ekle</button>`;
-  else if (type === 'campaign') html = `<h2><i class="fa-solid fa-bullseye"></i> Kampanya Ekle</h2><input id="title" placeholder="Başlık"><input id="description" placeholder="Açıklama"><input id="reward" placeholder="Ödül"><label><i class="fa-solid fa-calendar"></i> Bitiş Tarihi:</label><input id="endDate" type="datetime-local"><button onclick="submitAdmin('campaign')">Ekle</button>`;
-  else if (type === 'news') html = `<h2><i class="fa-solid fa-newspaper"></i> Haber Ekle</h2><input id="title" placeholder="Başlık"><textarea id="content" placeholder="İçerik"></textarea><button onclick="submitAdmin('news')">Ekle</button>`;
-  else if (type === 'item') html = `<h2><i class="fa-solid fa-cart-shopping"></i> Ürün Ekle</h2><input id="itemName" placeholder="Ürün adı"><input id="itemPrice" type="number" placeholder="Fiyat"><input id="itemCommand" placeholder="Komut"><button onclick="submitAdmin('item')">Ekle</button>`;
-  document.getElementById('content').innerHTML = `<div class="glass-card admin-form" style="max-width:600px; margin:2rem auto;">${html}</div>`;
+  const basliklar = {
+    announcement: ['Duyuru Ekle', 'Yayınlandığında Duyurular bölümünde görünür.', 'manageAnnouncements'],
+    campaign: ['Kampanya Ekle', 'Süreli bir etkinlik ve ödül tanımla.', 'manageCampaigns'],
+    news: ['Haber Ekle', 'Yayınlandığında Haberler bölümünde görünür.', 'manageNews'],
+    item: ['Ürün Ekle', 'Yeni ürün market listesine eklenir.', 'manageItems']
+  };
+  const [baslik, alt, geri] = basliklar[type] || basliklar.announcement;
+
+  let alanlar = '';
+  if (type === 'announcement') {
+    alanlar = `
+      <label class="field"><span>Başlık</span><input id="title" maxlength="120" placeholder="Örn. Kış etkinliği başlıyor"></label>
+      <label class="field"><span>İçerik</span><textarea id="adminContent" placeholder="Oyunculara duyurmak istediğin metni yaz"></textarea></label>`;
+  } else if (type === 'campaign') {
+    alanlar = `
+      <label class="field"><span>Başlık</span><input id="title" maxlength="120" placeholder="Örn. Hafta sonu XP kampanyası"></label>
+      <label class="field"><span>Açıklama</span><input id="description" maxlength="240" placeholder="Kampanyanın koşullarını kısaca anlat"></label>
+      <div class="field-row">
+        <label class="field"><span>Ödül</span><input id="reward" maxlength="80" placeholder="Örn. 2x XP"></label>
+        <label class="field"><span>Bitiş tarihi</span><input id="endDate" type="datetime-local"></label>
+      </div>`;
+  } else if (type === 'news') {
+    alanlar = `
+      <label class="field"><span>Başlık</span><input id="title" maxlength="120" placeholder="Örn. Yeni survival haritası yayında"></label>
+      <label class="field"><span>İçerik</span><textarea id="adminContent" placeholder="Haber metnini yaz"></textarea></label>`;
+  } else if (type === 'item') {
+    alanlar = `
+      <label class="field"><span>Ürün adı</span><input id="itemName" maxlength="80" placeholder="Örn. VIP Üyelik (30 gün)"></label>
+      <div class="field-row">
+        <label class="field"><span>Fiyat (puan)</span><input id="itemPrice" type="number" min="0" step="1" placeholder="250"></label>
+        <label class="field"><span>Sunucu komutu</span><input id="itemCommand" placeholder="Örn. lp user %player% parent add vip"></label>
+      </div>`;
+  }
+
+  document.getElementById('content').innerHTML = `
+    <div class="glass-card form-card">
+      <div class="form-head">
+        <h2>${baslik}</h2>
+        <p class="section-sub">${alt}</p>
+      </div>
+      <div class="admin-form">${alanlar}</div>
+      <div class="form-actions">
+        <button type="button" class="btn-quiet" onclick="showContent('${geri}')">Vazgeç</button>
+        <button type="button" class="btn-green" onclick="submitAdmin('${type}')">Yayınla</button>
+      </div>
+    </div>`;
 }
 
 async function submitAdmin(type) {
   let endpoint, body;
-  if (type === 'announcement') { endpoint = 'announcement'; body = { title: document.getElementById('title').value, content: document.getElementById('content').value }; }
-  else if (type === 'news') { endpoint = 'news'; body = { title: document.getElementById('title').value, content: document.getElementById('content').value }; }
+  const hedef = { announcement: 'manageAnnouncements', news: 'manageNews', campaign: 'manageCampaigns', item: 'manageItems' }[type];
+  if (type === 'announcement') { endpoint = 'announcement'; body = { title: document.getElementById('title').value, content: document.getElementById('adminContent').value }; }
+  else if (type === 'news') { endpoint = 'news'; body = { title: document.getElementById('title').value, content: document.getElementById('adminContent').value }; }
   else if (type === 'campaign') { endpoint = 'campaign'; body = { title: document.getElementById('title').value, description: document.getElementById('description').value, reward: document.getElementById('reward').value, endDate: document.getElementById('endDate')?.value || null }; }
   else if (type === 'item') {
     endpoint = 'item';
@@ -833,9 +1129,14 @@ async function submitAdmin(type) {
     if (!Number.isFinite(price) || price < 0) { showToast('Geçerli bir puan fiyatı gir.'); return; }
     body = { name: document.getElementById('itemName').value, price, command: document.getElementById('itemCommand').value };
   }
+  if (!body || !String(body.title || body.name || '').trim()) {
+    showToast('Başlık alanı boş bırakılamaz.');
+    return;
+  }
   const data = await apiPost(`${API}/api/admin/${endpoint}`, body, { 'Authorization': `Bearer ${token}` });
   if (data.error) { showToast(data.error); return; }
-  showToast('Başarıyla eklendi.');
+  showToast('Yayınlandı.');
+  if (hedef) showContent(hedef);
 }
 
 function openAuthModal(mode) {
@@ -919,6 +1220,7 @@ function openForgotPasswordModal() {
           </header>
           <div class="glass-card auth-card">
             <input id="forgotEmail" type="email" placeholder="E-posta adresiniz" autocomplete="email">
+            <p id="forgotMsg" class="auth-error" role="status" aria-live="polite"></p>
             <button class="btn-green" id="forgotSubmit" type="button">Gönder</button>
             <p class="auth-links"><a href="#" onclick="openAuthModal('login'); return false;">Girişe dön</a></p>
           </div>
@@ -936,9 +1238,10 @@ function openForgotPasswordModal() {
   document.getElementById('forgotSubmit').addEventListener('click', async () => {
     const emailEl = document.getElementById('forgotEmail');
     const btn = document.getElementById('forgotSubmit');
+    const msg = document.getElementById('forgotMsg');
     const email = emailEl.value.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      alert('Geçerli bir e-posta adresi gir.');
+      if (msg) msg.textContent = 'Geçerli bir e-posta adresi gir.';
       return;
     }
     btn.disabled = true;
@@ -950,10 +1253,16 @@ function openForgotPasswordModal() {
         body: JSON.stringify({ email })
       });
       const data = await res.json().catch(() => ({}));
-      alert(data.message || data.error || 'İstek gönderilemedi.');
-      closeModal();
+      if (data.error) {
+        if (msg) msg.textContent = data.error;
+        btn.disabled = false;
+        btn.textContent = 'Gönder';
+        return;
+      }
+      if (msg) msg.textContent = data.message || 'Sıfırlama bağlantısı gönderildi.';
+      btn.textContent = 'Gönderildi';
     } catch (_) {
-      alert('Sunucuya ulaşılamadı. İnternet bağlantını kontrol et.');
+      if (msg) msg.textContent = 'Sunucuya ulaşılamadı. İnternet bağlantını kontrol et.';
       btn.disabled = false;
       btn.textContent = 'Gönder';
     }
@@ -1041,48 +1350,74 @@ async function handleAuth(mode) {
 
 async function renderProfile() {
   const content = document.getElementById('content');
+  if (!currentUser) { renderStatus(); return; }
   content.innerHTML = `
-    <div class="glass-card profile-card">
-      <h2><i class="fa-solid fa-user"></i> Profil</h2>
-      <div class="profile-avatar-section">
+    <div class="page narrow">
+      <header class="page-head">
+        <div class="page-title">
+          <span class="page-icon"><i class="fa-solid fa-user" aria-hidden="true"></i></span>
+          <div>
+            <h1>Profil</h1>
+            <p>Hesap bilgileri ve güvenlik ayarları</p>
+          </div>
+        </div>
+        <div class="page-actions">
+          <span class="status-badge ${currentUser.isChild ? 'is-pending' : ''}">${currentUser.isChild ? 'Çocuk hesabı' : 'Standart hesap'}</span>
+        </div>
+      </header>
+      <div class="glass-card profile-card">
+      <div class="profile-header">
         <img src="${esc(safeImageSrc(currentUser.icon))}" class="profile-avatar" id="profileAvatar" loading="lazy" alt="Profil fotoğrafı">
-        <button id="changeAvatarBtn" class="small-btn"><i class="fa-solid fa-folder"></i> Avatar Değiştir</button>
+        <div class="profile-id">
+          <h2>${esc(currentUser.username)}</h2>
+          <p>${currentUser.minecraftJava ? 'Java: ' + esc(currentUser.minecraftJava) : 'Minecraft adı henüz eklenmedi'}</p>
+        </div>
+        <button id="changeAvatarBtn" class="btn-quiet" type="button"><i class="fa-solid fa-camera" aria-hidden="true"></i> Avatarı değiştir</button>
         <input type="file" id="avatarUpload" accept="image/*" style="display:none">
       </div>
-      <div class="profile-field">
-        <label><i class="fa-solid fa-globe"></i> Dil</label>
-        <select id="langSelect"><option value="tr">Türkçe</option><option value="en">English</option></select>
+
+      <div class="profile-grid">
+        <label class="field"><span>Dil</span>
+          <select id="langSelect"><option value="tr">Türkçe</option><option value="en">English</option></select>
+        </label>
+        <label class="field"><span>Durum</span>
+          <select id="statusSelect"><option value="Online">Çevrimiçi</option><option value="Offline">Çevrimdışı</option></select>
+        </label>
+        <label class="field"><span>Java Minecraft adın</span>
+          <input id="minecraftJavaInput" type="text" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Örn. TurboluMC" value="${esc(currentUser.minecraftJava || '')}">
+        </label>
+        <label class="field"><span>Bedrock oyuncu adın</span>
+          <input id="minecraftBedrockInput" type="text" maxlength="20" autocomplete="off" spellcheck="false" placeholder="Örn. TurboluMC" value="${esc(currentUser.minecraftBedrock || '')}">
+        </label>
+        <label class="field"><span>Doğum tarihi</span>
+          <input id="birthDateInput" type="date" max="${bugunTarih()}">
+        </label>
       </div>
-      <div class="profile-field">
-        <label><i class="fa-solid fa-comment"></i> Durum</label>
-        <select id="statusSelect"><option value="Online">Çevrimiçi</option><option value="Offline">Çevrimdışı</option></select>
+      <p class="profile-note">${currentUser.isChild
+        ? 'Çocuk hesabısın; sana özel hediyeler ana sayfada görünüyor.'
+        : 'Doğum tarihi yalnızca yaşa göre hediye göstermek için kullanılır, başka oyunculara gösterilmez.'}</p>
+
+      <div class="form-actions">
+        <button id="setupAgainBtn" class="btn-quiet" type="button"><i class="fa-solid fa-sliders" aria-hidden="true"></i> Hesap kurulumunu güncelle</button>
+        <button id="saveSettingsBtn" class="btn-green" type="button">Değişiklikleri kaydet</button>
       </div>
-      <div class="profile-field">
-        <label><i class="fa-solid fa-cube"></i> Java Minecraft adın</label>
-        <input id="minecraftJavaInput" type="text" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Örn. TurboluMC" value="${esc(currentUser.minecraftJava || '')}">
-      </div>
-      <div class="profile-field">
-        <label><i class="fa-solid fa-cubes"></i> Bedrock oyuncu adın</label>
-        <input id="minecraftBedrockInput" type="text" maxlength="20" autocomplete="off" spellcheck="false" placeholder="Örn. TurboluMC" value="${esc(currentUser.minecraftBedrock || '')}">
-      </div>
-      <div class="profile-field">
-        <label><i class="fa-solid fa-cake-candles"></i> Doğum tarihi</label>
-        <input id="birthDateInput" type="date" max="${bugunTarih()}">
-      </div>
-      <p class="empty-note" style="text-align:left; margin-top:-4px;">
-        ${currentUser.isChild ? 'Çocuk hesabısın: sana özel hediyeler ana sayfada görünüyor.' : 'Doğum tarihin yalnızca yaşına göre hediye göstermek için kullanılır, kimseye gösterilmez.'}
-      </p>
-      <button id="setupAgainBtn" class="small-btn" style="width:100%; margin-top:12px;">
-        <i class="fa-solid fa-sliders"></i> Hesap kurulumunu güncelle
-      </button>
-      <hr style="margin: 1rem 0; border-color: var(--glass-border);">
-      <h3 style="margin-bottom:0.5rem;"><i class="fa-solid fa-lock"></i> Şifre Değiştir</h3>
-      <div class="profile-field"><input id="oldPass" type="password" placeholder="Mevcut şifre" autocomplete="current-password"></div>
-      <div class="profile-field"><input id="newPass" type="password" placeholder="Yeni şifre" autocomplete="new-password"></div>
-      <button id="changePassBtn" class="small-btn">Şifreyi Güncelle</button>
-      <div style="margin-top: 20px; display: flex; gap: 10px; justify-content: center;">
-        <button id="saveSettingsBtn">Kaydet</button>
-        <button onclick="showContent('status')"><i class="fa-solid fa-arrow-left"></i> Geri</button>
+
+      <div class="divider"></div>
+
+      <section class="security-section" aria-labelledby="sifreBaslik">
+        <h3 id="sifreBaslik">Şifre değiştir</h3>
+        <div class="profile-grid">
+          <label class="field"><span>Mevcut şifre</span>
+            <input id="oldPass" type="password" placeholder="Mevcut şifren" autocomplete="current-password">
+          </label>
+          <label class="field"><span>Yeni şifre</span>
+            <input id="newPass" type="password" placeholder="Yeni şifren" autocomplete="new-password">
+          </label>
+        </div>
+        <div class="form-actions end">
+          <button id="changePassBtn" class="btn-quiet" type="button">Şifreyi güncelle</button>
+        </div>
+      </section>
       </div>
     </div>
   `;
@@ -1103,11 +1438,11 @@ async function uploadAvatar(event) {
   if (!file) return;
   const izinli = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
   if (!izinli.includes(file.type)) {
-    alert('Sadece PNG, JPEG, WEBP veya GIF yükleyebilirsin.');
+    showToast('Yalnızca PNG, JPEG, WEBP veya GIF yükleyebilirsin.');
     event.target.value = '';
     return;
   }
-  if (file.size > 2 * 1024 * 1024) return alert('Dosya çok büyük (max 2MB)');
+  if (file.size > 2 * 1024 * 1024) return showToast('Dosya çok büyük. En fazla 2 MB olabilir.');
   const reader = new FileReader();
   reader.onload = async (e) => {
     const base64 = e.target.result;
@@ -1135,14 +1470,22 @@ async function uploadAvatar(event) {
 async function changePassword() {
   const oldPass = document.getElementById('oldPass').value;
   const newPass = document.getElementById('newPass').value;
-  if (!oldPass || !newPass) return alert('Lütfen alanları doldurun');
+  if (!oldPass || !newPass) return showToast('Mevcut ve yeni şifreyi doldur.');
   const res = await fetch(`${API}/api/password`, {
     method: 'PUT',
     headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ oldPassword: oldPass, newPassword: newPass })
   });
-  const data = await res.json();
-  alert(data.success ? 'Şifre değiştirildi' : (data.error || 'Hata'));
+  const data = await res.json().catch(() => ({}));
+  if (data.success) {
+    showToast('Şifre güncellendi.');
+    const o = document.getElementById('oldPass');
+    const n = document.getElementById('newPass');
+    if (o) o.value = '';
+    if (n) n.value = '';
+  } else {
+    showToast(data.error || 'Şifre değiştirilemedi.');
+  }
 }
 
 async function saveProfileSettings() {
@@ -1152,9 +1495,9 @@ async function saveProfileSettings() {
   const bedrock = document.getElementById('minecraftBedrockInput').value.trim();
   const dogum = document.getElementById('birthDateInput').value;
 
-  if (java && !/^[A-Za-z0-9_]{3,16}$/.test(java)) return alert('Java adı 3-16 karakter olmalı (harf, rakam, alt çizgi).');
-  if (bedrock && !/^[\p{L}\p{N} _.-]{2,20}$/u.test(bedrock)) return alert('Bedrock adı 2-20 karakter olabilir.');
-  if (dogum && dogum > bugunTarih()) return alert('Doğum tarihi gelecekte olamaz.');
+  if (java && !/^[A-Za-z0-9_]{3,16}$/.test(java)) return showToast('Java adı 3-16 karakter olmalı (harf, rakam, alt çizgi).');
+  if (bedrock && !/^[\p{L}\p{N} _.-]{2,20}$/u.test(bedrock)) return showToast('Bedrock adı 2-20 karakter olabilir.');
+  if (dogum && dogum > bugunTarih()) return showToast('Doğum tarihi gelecekte olamaz.');
 
   const govde = { language, status, minecraftJava: java, minecraftBedrock: bedrock };
   if (dogum) govde.birthDate = dogum;
@@ -1177,8 +1520,9 @@ async function saveProfileSettings() {
     if (typeof data.setupCompleted === 'boolean') currentUser.setupCompleted = data.setupCompleted;
     setLang(language);
     renderUI();
+    showToast('Değişiklikler kaydedildi.');
     showContent('status');
-  } else alert(data.error || 'Hata');
+  } else showToast(data.error || 'Değişiklikler kaydedilemedi.');
 }
 
 function closeModal() {

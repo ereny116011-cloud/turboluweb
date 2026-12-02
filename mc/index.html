@@ -25,9 +25,9 @@
     
     <link rel="stylesheet" href="../fa/css/fontawesome.min.css">
     <link rel="stylesheet" href="../fa/css/solid.min.css">
-    <link rel="stylesheet" href="style.css?v=11">
+    <link rel="stylesheet" href="style.css?v=13">
     <link rel="manifest" href="/mc/manifest.json">
-    <meta name="theme-color" content="#22c55e">
+    <meta name="theme-color" content="#0b0f12">
     <script>
         (function() {
             const saved = localStorage.getItem('theme');
@@ -48,13 +48,20 @@
                 </button>
                 <button class="logo" type="button" onclick="showContent('status')" aria-label="TurboluMC ana ekranı">
                     <img src="crpr.webp" alt="TurboluMC" class="logo-img" width="32" height="32" loading="eager" fetchpriority="high" decoding="async">
-                    TurboluMC
+                    <span class="logo-text">TurboluMC</span>
                 </button>
             </div>
             <div class="nav-links" id="navLinks"></div>
             <div class="user-area" id="userArea"></div>
         </nav>
         <main id="content"></main>
+        <footer class="footer" id="siteFooter">
+            <p>&copy; <span id="footerYear">2026</span> TurboluMC · GNU General Public License v3.0</p>
+            <nav class="footer-links" aria-label="Alt bağlantılar">
+                <a href="/bedrock/">Bedrock sunucusu</a>
+                <a href="/">Turbolu Studios</a>
+            </nav>
+        </footer>
         <div id="modal" class="modal hidden">
             <div class="modal-content" id="modalBody"></div>
         </div>
@@ -65,7 +72,7 @@
     </button>
 
     <script src="/oauth.js?v=3"></script>
-    <script src="app.js?v=7"></script>
+    <script src="app.js?v=9"></script>
     <script src="/site-account.js?v=16"></script>
 </body>
 </html>
