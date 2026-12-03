@@ -432,15 +432,15 @@ async function apiPost(url, body, headers, method) {
 
 async function kopyalaIP() {
   await copyText(SERVER_IP_DISPLAY);
-  const box = document.querySelector('.hero-card .ip-box');
-  if (box) {
-    box.classList.add('is-copied');
-    const btn = box.querySelector('.copy-btn');
+  const row = document.querySelector('.connect-row');
+  if (row) {
+    row.classList.add('is-copied');
+    const btn = row.querySelector('.copy-btn');
     if (btn) {
       const original = btn.innerHTML;
       btn.innerHTML = '<i class="fa-solid fa-check" aria-hidden="true"></i> Kopyalandı';
       setTimeout(() => {
-        box.classList.remove('is-copied');
+        row.classList.remove('is-copied');
         btn.innerHTML = original;
       }, 1800);
     }
@@ -779,21 +779,8 @@ function applyServerStatus(data) {
   setStatusText('hero-panel-note', online
     ? (onlineCount === 0 ? 'Şu an kimse yok; ilk gelen sen ol!' : `Sunucuda şu an ${onlineCount} oyuncu var.`)
     : 'Sunucu şu an yanıt vermiyor. Bakımda olabilir; birazdan tekrar dene.');
-
-  const statusEl = document.getElementById('online-durum');
-  if (statusEl) {
-    statusEl.innerHTML = online
-      ? '<span class="status-online"><i class="fa-solid fa-circle" aria-hidden="true"></i> Çevrimiçi</span>'
-      : '<span class="status-offline"><i class="fa-solid fa-circle" aria-hidden="true"></i> Çevrimdışı</span>';
-  }
-  setStatusText('oyuncu-sayisi', playerText);
-  setStatusText('sunucu-surum', online ? version : '—');
-  setStatusText('sunucu-mod', online ? gamemode : '—');
-  setStatusText('status-note', online
-    ? (onlineCount === 0 ? 'Sunucu açık ama şu an boş. İlk oyuncu sen ol!' : `Sunucuda şu an ${onlineCount} oyuncu var.`)
-    : 'Sunucu şu an çevrimdışı görünüyor. Yeniden açıldığında bilgiler otomatik güncellenecek.');
-  setStatusText('status-time', new Date().toLocaleTimeString('tr-TR', {
-    hour: '2-digit', minute: '2-digit', second: '2-digit'
+  setStatusText('hero-status-time', new Date().toLocaleTimeString('tr-TR', {
+    hour: '2-digit', minute: '2-digit'
   }));
 }
 
@@ -808,16 +795,8 @@ function applyStatusError() {
   setStatusText('hero-version', '—');
   setStatusText('hero-gamemode', '—');
   setStatusText('hero-panel-note', 'Canlı durum şu an alınamıyor. Bağlantını kontrol edip yeniden dene.');
-  const statusEl = document.getElementById('online-durum');
-  if (statusEl) {
-    statusEl.innerHTML = '<span class="status-offline"><i class="fa-solid fa-circle" aria-hidden="true"></i> Bilinmiyor</span>';
-  }
-  setStatusText('oyuncu-sayisi', '— / —');
-  setStatusText('sunucu-surum', '—');
-  setStatusText('sunucu-mod', '—');
-  setStatusText('status-note', 'Durum bilgisi şu an alınamıyor. İnternet bağlantını kontrol edip yeniden dene.');
-  setStatusText('status-time', new Date().toLocaleTimeString('tr-TR', {
-    hour: '2-digit', minute: '2-digit', second: '2-digit'
+  setStatusText('hero-status-time', new Date().toLocaleTimeString('tr-TR', {
+    hour: '2-digit', minute: '2-digit'
   }));
 }
 
@@ -866,55 +845,62 @@ function setupReveals() {
 async function renderStatus() {
   const content = document.getElementById('content');
   content.innerHTML = `
-    <div class="glass-card hero-card">
+    <section class="hero">
       <div class="hero-copy">
-        <p class="hero-kicker"><i class="fa-solid fa-leaf" aria-hidden="true"></i> Birlikte oynayacak yerin hazır</p>
-        <h1><i class="fa-solid fa-cube" aria-hidden="true"></i> Turbolu <span class="hero-title-accent">Bedrock</span>'a Hoş Geldiniz!</h1>
-        <p class="hero-lead">Telefondan, tabletten ya da konsoldan katıl; arkadaşlarınla aynı dünyada buluş. Cross-play destekli, 7/24 açık bir Bedrock sunucusu.</p>
+        <p class="hero-kicker">Bedrock Edition · Cross-play</p>
+        <h1>Her cihazda<br><em>aynı dünya.</em></h1>
+        <p class="hero-lead">Telefondan, tabletten, konsoldan ya da PC'den katıl; arkadaşlarınla aynı dünyada buluş. Turbolu Bedrock 7/24 açık, cross-play destekli bir sunucu.</p>
 
-        <div class="hero-join">
-          <span class="field-label">Sunucu adresi</span>
-          <button class="ip-box" type="button" onclick="kopyalaIP()" title="Kopyalamak için tıkla" aria-label="Sunucu adresini kopyala: ${SERVER_IP_DISPLAY}">
-            <span class="ip-text">${SERVER_IP_DISPLAY}</span>
-            <span class="copy-btn" aria-hidden="true"><i class="fa-regular fa-copy"></i> Kopyala</span>
-          </button>
-          <p class="click-info">Adrese tıklayarak kopyalayabilirsin.</p>
-          <div id="alt-ip-info" class="alt-ip-info" role="status" aria-live="polite"></div>
-        </div>
-
-        <div class="hero-chips" aria-label="Sunucu özellikleri">
+        <p class="hero-tags" aria-label="Sunucu özellikleri">
           <span><i class="fa-solid fa-globe" aria-hidden="true"></i> Cross-play</span>
           <span><i class="fa-solid fa-clock" aria-hidden="true"></i> 7/24 açık</span>
           <span><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Adil oyun</span>
+        </p>
+
+        <div class="connect">
+          <p class="connect-label">Sunucu adresi</p>
+          <div class="connect-row">
+            <code class="connect-address">${SERVER_IP_DISPLAY}</code>
+            <button class="copy-btn" type="button" onclick="kopyalaIP()" aria-label="Sunucu adresini kopyala: ${SERVER_IP_DISPLAY}">
+              <i class="fa-regular fa-copy" aria-hidden="true"></i> Kopyala
+            </button>
+          </div>
+          <p class="connect-note">Açılmazsa alternatif adres: <button type="button" class="inline-copy" onclick="kopyalaAltIP()">${SERVER_ALT}</button></p>
+          <div id="alt-ip-info" class="connect-feedback" role="status" aria-live="polite"></div>
         </div>
       </div>
 
-      <aside class="hero-panel" aria-label="Canlı sunucu özeti">
+      <aside class="hero-panel" aria-label="Canlı sunucu durumu">
         <div class="hero-panel-head">
-          <div class="hero-panel-brand">
-            <img src="../mc/crpr.webp" alt="" width="44" height="44" loading="eager" decoding="async">
-            <div><span>Turbolu Bedrock</span><strong>Sunucu özeti</strong></div>
-          </div>
           <span class="live-pill is-loading" id="hero-live-pill">
             <span class="live-dot" aria-hidden="true"></span>
             <span id="hero-live-text" aria-live="polite">Kontrol ediliyor</span>
           </span>
+          <button class="refresh-btn" id="refresh-status" type="button" onclick="refreshStatus()" title="Durumu yenile" aria-label="Sunucu durumunu yenile">
+            <i class="fa-solid fa-rotate" aria-hidden="true"></i>
+          </button>
         </div>
 
-        <div class="hero-stat-grid">
-          <div class="hero-stat"><span>Oyuncu</span><strong id="hero-player-count">- / -</strong></div>
-          <div class="hero-stat"><span>Sürüm</span><strong id="hero-version">-</strong></div>
-          <div class="hero-stat"><span>Mod</span><strong id="hero-gamemode">Survival</strong></div>
-          <div class="hero-stat"><span>Platform</span><strong>Bedrock</strong></div>
+        <div class="server-players">
+          <strong id="hero-player-count">— / —</strong>
+          <span>oyuncu çevrimiçi</span>
         </div>
 
         <div class="player-meter" role="img" aria-label="Oyuncu doluluk oranı">
           <span id="hero-player-bar"></span>
         </div>
+
+        <div class="server-foot">
+          <div class="server-row"><span><i class="fa-solid fa-cube" aria-hidden="true"></i> Sürüm</span><b id="hero-version">—</b></div>
+          <div class="server-row"><span><i class="fa-solid fa-map" aria-hidden="true"></i> Mod</span><b id="hero-gamemode">—</b></div>
+          <div class="server-row"><span><i class="fa-solid fa-mobile-screen-button" aria-hidden="true"></i> Platform</span><b>Bedrock</b></div>
+          <div class="server-row"><span><i class="fa-regular fa-clock" aria-hidden="true"></i> Son kontrol</span><b id="hero-status-time">—</b></div>
+        </div>
+
         <p class="hero-panel-note" id="hero-panel-note">Canlı bilgiler birkaç saniye içinde yüklenir.</p>
-        <a class="panel-link" href="#nasil-katilirim">Nasıl katılırım? <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+        <a class="panel-link" href="#nasil-katilirim">3 adımda katıl <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
       </aside>
-    </div>
+    </section>
 
     <div class="glass-card" id="nasil-katilirim" data-reveal>
       <div class="section-head">
@@ -971,48 +957,6 @@ async function renderStatus() {
         <div class="feature-item"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i><h3>Etkinlikler</h3><p>Build yarışmaları, mini oyunlar ve haftalık buluşmalar.</p></div>
         <div class="feature-item"><i class="fa-solid fa-gift" aria-hidden="true"></i><h3>Güvenli Market</h3><p>Puanla destek al, talebini oluştur ve süreci buradan takip et.</p></div>
       </div>
-    </div>
-
-    <div class="glass-card" id="durum" data-reveal>
-      <div class="section-head">
-        <div>
-          <p class="section-eyebrow"><i class="fa-solid fa-signal" aria-hidden="true"></i> Canlı durum</p>
-          <h2>Sunucu durumu</h2>
-          <p class="section-note">Bilgiler yaklaşık 30 saniyede bir yenilenir.</p>
-        </div>
-        <button class="refresh-btn" id="refresh-status" type="button" onclick="refreshStatus()">
-          <i class="fa-solid fa-rotate" aria-hidden="true"></i> Yenile
-        </button>
-      </div>
-      <div class="status-grid">
-        <div class="status-tile">
-          <span class="status-icon"><i class="fa-solid fa-signal" aria-hidden="true"></i></span>
-          <div><span>Durum</span><strong id="online-durum">Kontrol ediliyor...</strong></div>
-        </div>
-        <div class="status-tile">
-          <span class="status-icon"><i class="fa-solid fa-users" aria-hidden="true"></i></span>
-          <div><span>Oyuncular</span><strong id="oyuncu-sayisi">- / -</strong></div>
-        </div>
-        <div class="status-tile">
-          <span class="status-icon"><i class="fa-solid fa-cube" aria-hidden="true"></i></span>
-          <div><span>Sürüm</span><strong id="sunucu-surum">-</strong></div>
-        </div>
-        <div class="status-tile">
-          <span class="status-icon"><i class="fa-solid fa-map" aria-hidden="true"></i></span>
-          <div><span>Mod</span><strong id="sunucu-mod">-</strong></div>
-        </div>
-      </div>
-      <div class="status-foot">
-        <p id="status-note" aria-live="polite">Sunucuya bağlanılıyor...</p>
-        <p class="status-time">Son kontrol: <span id="status-time">-</span></p>
-      </div>
-      <details class="connection-help">
-        <summary><span><i class="fa-solid fa-plug" aria-hidden="true"></i> Bağlantı sorunu mu yaşıyorsun?</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
-        <div class="connection-body">
-          <p>Sunucu adresi yerine doğrudan IP kullanmayı dene: <button type="button" class="inline-copy" onclick="kopyalaAltIP()">${SERVER_ALT}</button></p>
-          <p>Bedrock sürümünün güncel olduğundan ve sunucu eklerken port alanını boş bıraktığından emin ol.</p>
-        </div>
-      </details>
     </div>
 
     <div class="glass-card" id="sss" data-reveal>
