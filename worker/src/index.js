@@ -826,9 +826,21 @@ export default {
       // === Sunucu durumu ===
       if (path === '/api/status') {
         try {
-          const res = await fetch('https://api.mcsrvstat.us/2/turbolumc.aternos.me');
+          const res = await fetch('https://api.mcstatus.io/v2/status/java/turbolu.mcsh.gg');
+          if (!res.ok) throw new Error('HTTP ' + res.status);
           const data = await res.json();
-          return json(data);
+          if (typeof data.online !== 'boolean') throw new Error('Geçersiz yanıt');
+          return json({
+            online: data.online,
+            players: {
+              online: Number(data.players?.online) || 0,
+              max: Number(data.players?.max) || 0
+            },
+            version: data.version?.name_clean || data.version?.name_raw || '',
+            hostname: data.host || 'turbolu.mcsh.gg',
+            ip: data.ip_address || '',
+            debug: { cachehit: false }
+          });
         } catch {
           return json({ error: 'Sunucu durumu alınamadı' }, 502);
         }

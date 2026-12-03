@@ -232,14 +232,16 @@ sistemi değildir; Microsoft hesabı ve Xbox Live kapsamlarıyla çalışır.
 
 | Yer | Kaynak | Yenileme |
 | --- | --- | --- |
-| Portal | `api.mcsrvstat.us/3/turbolumc.aternos.me`, gerekirse `/api/status` | 60 saniye |
-| Java SPA | `api.mcsrvstat.us/2/turbolumc.aternos.me` | 15 saniye |
+| Portal | `api.mcstatus.io/v2/status/java/turbolu.mcsh.gg`, gerekirse `/api/status` | 60 saniye |
+| Java SPA | `api.mcstatus.io/v2/status/java/turbolu.mcsh.gg` | 15 saniye |
 | Bedrock SPA | `api.mcsrvstat.us/bedrock/2/turbolubedrock.mcsh.io` | 30 saniye |
 
+- Java sunucusu `turbolu.mcsh.gg` adresindedir. Alternatif doğrudan adres: `51.195.5.85:10558`.
+- Eski `turbolumc.aternos.me` ve `turbolu.aternos.me:13795` adresleri kullanılmıyor; geri getirme.
 - Bedrock sunucusu `turbolubedrock.mcsh.io` adresindedir ve `57.128.140.147` IP'sine çözülür.
 - Alternatif doğrudan adres: `57.128.140.147:19132`.
 - Eski `163.5.201.11:13317` adresi ölüdür; geri getirme.
-- `mcsrvstat` yanıtları yaklaşık 5 dakika cache'lenir. Test sırasında eski oyuncu sayısı görünmesi normaldir.
+- `mcstatus.io` yanıtları yaklaşık 60 saniye, `mcsrvstat` yanıtları yaklaşık 5 dakika cache'lenir. Test sırasında eski oyuncu sayısı görünmesi normaldir.
 
 ## 5. Kod kuralları
 
@@ -430,8 +432,9 @@ Görsel değişikliklerde koyu ve açık temada ekran görüntüsü al.
 
 - **PowerShell ve Türkçe karakterler:** Konsol çıktısında `Türkiye` gibi metinler bozuk görünebilir. Dosyalar UTF-8'dir; konsol görüntüsüne göre encoding "düzeltmeye" çalışma. `read` veya editörle doğrula.
 - **`site-polish.css` sırası:** Sayfa CSS'lerinden sonra yüklenir. Arka plan ve ortak stillerde beklenmeyen bir sonuç alırsan önce bu dosyayı kontrol et.
+- **Eski Java adresi:** `turbolumc.aternos.me` ve `turbolu.aternos.me:13795` artık kullanılmıyor. Yeni adres `turbolu.mcsh.gg`, alternatif `51.195.5.85:10558`.
 - **Eski Bedrock IP'si:** `163.5.201.11:13317` artık çalışmıyor. Yeni adres `turbolubedrock.mcsh.io`, alternatif `57.128.140.147:19132`.
-- **mcsrvstat cache:** Yaklaşık 5 dakika eski veri dönebilir. Anlık testte `cachehit: true` görülmesi hata değildir.
+- **Durum servisi cache:** `mcstatus.io` yaklaşık 60 saniye, `mcsrvstat` yaklaşık 5 dakika eski veri dönebilir. Anlık testte eski oyuncu sayısı görülmesi hata değildir.
 - **Wasmer edge cache:** Push sonrası birkaç saniye eski HTML görülebilir. `?v=` değerlerini ve asset yanıtlarını kontrol et.
 - **Göreli ve kök mutlak yollar:** Paylaşılan görsellerde `/img/...`, `/mc/...` gibi kök mutlak yollar kullanılır. Alt sayfalarda `../` ile karıştırma.
 - **Build sistemi ekleme:** Proje bilinçli olarak build'sizdir. Zorunlu olmadıkça araç zinciri ekleme.

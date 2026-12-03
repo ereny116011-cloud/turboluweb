@@ -8,7 +8,8 @@
 /* Sabitler                                                            */
 /* ------------------------------------------------------------------ */
 
-const JAVA_IP = 'turbolumc.aternos.me';
+const JAVA_IP = 'turbolu.mcsh.gg';
+const JAVA_ALT = '51.195.5.85:10558';
 const BEDROCK_IP = 'turbolubedrock.mcsh.io';
 const BEDROCK_ALT = '57.128.140.147:19132';
 
@@ -353,7 +354,7 @@ const SERVER_META = {
     label: 'TurboluMC Java',
     edition: 'Java Edition',
     ip: JAVA_IP,
-    note: ''
+    note: JAVA_ALT
   },
   bedrock: {
     label: 'Turbolu Bedrock',

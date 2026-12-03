@@ -142,4 +142,4 @@ Yönetici hesabında ek olarak:
 - `GET /api/admin/child-gifts`, `POST /api/admin/child-gift`,
   `POST /api/admin/child-gift/publish`, `DELETE /api/admin/child-gift`
 
-Sunucu durumu doğrudan `api.mcsrvstat.us` üzerinden alınır.
+Sunucu durumu Java için `api.mcstatus.io`, Bedrock için `api.mcsrvstat.us` üzerinden alınır.

@@ -103,7 +103,7 @@
                     <span class="sep" aria-hidden="true">·</span>
                     <button class="ip-btn" id="ipBtn" type="button" title="Sunucu adresini kopyala">
                         <i class="fa-solid fa-server" aria-hidden="true"></i>
-                        <code id="ipMetin">turbolumc.aternos.me</code>
+                        <code id="ipMetin">turbolu.mcsh.gg</code>
                         <span class="kopya" id="ipDurum">kopyala</span>
                     </button>
                 </div>
@@ -129,12 +129,12 @@
                             </div>
                         </div>
                         <div class="mac-ip">
-                            <code>turbolumc.aternos.me</code>
+                            <code>turbolu.mcsh.gg</code>
                             <span class="mac-open">Panele git <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
                         </div>
                     </div>
                 </a>
-                <p class="hero-note">Sunucuya katılmak için adrese tıkla, kopyala ve oyuna yapıştır.</p>
+                <p class="hero-note">Sunucuya katılmak için adrese tıkla, kopyala ve oyuna yapıştır.<br>Açılmazsa alternatif: <code>51.195.5.85:10558</code></p>
             </div>
         </section>
 
@@ -279,7 +279,8 @@
             'use strict';
 
             var API = 'https://shrill-salad-a498.ereny116011.workers.dev';
-            var SUNUCU = 'turbolumc.aternos.me';
+            var SUNUCU = 'turbolu.mcsh.gg';
+            var DURUM_URL = 'https://api.mcstatus.io/v2/status/java/' + encodeURIComponent(SUNUCU);
 
             function $(id) { return document.getElementById(id); }
 
@@ -370,6 +371,26 @@
             }
 
             /* ---- Canlı sunucu durumu ---- */
+            /* mcstatus.io ve mcsrvstat yanıtlarını tek biçime indirger. */
+            function durumBilgisi(ham) {
+                if (!ham || typeof ham.online !== 'boolean') return null;
+                var oyuncular = ham.players || {};
+                var surum = '';
+                if (ham.version && typeof ham.version === 'object') {
+                    surum = ham.version.name_clean || ham.version.name_raw || '';
+                } else if (typeof ham.version === 'string') {
+                    surum = ham.version;
+                }
+                return {
+                    online: ham.online,
+                    players: {
+                        online: Number(oyuncular.online) || 0,
+                        max: Number(oyuncular.max) || 0
+                    },
+                    version: surum
+                };
+            }
+
             async function durumYukle() {
                 var nokta = $('durumNokta');
                 var metin = $('durumMetin');
@@ -382,17 +403,17 @@
                 var zamanlayici = setTimeout(function () { controller.abort(); }, 7000);
 
                 try {
-                    var r = await fetch('https://api.mcsrvstat.us/3/' + SUNUCU, { signal: controller.signal });
-                    if (r.ok) d = await r.json();
+                    var r = await fetch(DURUM_URL, { signal: controller.signal, cache: 'no-store' });
+                    if (r.ok) d = durumBilgisi(await r.json());
                 } catch (e) { d = null; }
                 clearTimeout(zamanlayici);
 
-                if (!d || typeof d.online === 'undefined') {
+                if (!d) {
                     var fallbackController = new AbortController();
                     var fallbackTimer = setTimeout(function () { fallbackController.abort(); }, 5000);
                     try {
-                        var r2 = await fetch(API + '/api/status', { signal: fallbackController.signal });
-                        if (r2.ok) d = await r2.json();
+                        var r2 = await fetch(API + '/api/status', { signal: fallbackController.signal, cache: 'no-store' });
+                        if (r2.ok) d = durumBilgisi(await r2.json());
                     } catch (e) { /* yok say */ }
                     finally { clearTimeout(fallbackTimer); }
                 }

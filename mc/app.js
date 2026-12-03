@@ -217,8 +217,9 @@ function updateThemeIcon() {
 }
 
 // ========== IP ==========
-const SUNUCU_ADRESI = 'turbolumc.aternos.me';
-const ALTERNATIF_ADRES = 'turbolu.aternos.me:13795';
+const SUNUCU_ADRESI = 'turbolu.mcsh.gg';
+const ALTERNATIF_ADRES = '51.195.5.85:10558';
+const DURUM_URL = 'https://api.mcstatus.io/v2/status/java/' + encodeURIComponent(SUNUCU_ADRESI);
 
 async function kopyalaIP() {
   try {
@@ -547,7 +548,7 @@ async function renderStatus() {
           </div>
           <div class="server-row">
             <span><i class="fa-solid fa-server" aria-hidden="true"></i> Altyapı</span>
-            <b>Aternos</b>
+            <b>MCServerHost</b>
           </div>
           <div class="server-row">
             <span><i class="fa-regular fa-clock" aria-hidden="true"></i> Son kontrol</span>
@@ -599,6 +600,26 @@ async function renderStatus() {
   cocukHediyeleriYukle();
 }
 
+// mcstatus.io ve mcsrvstat yanıtlarını tek biçime indirger.
+function durumBilgisi(ham) {
+  if (!ham || typeof ham.online !== 'boolean') return null;
+  const oyuncular = ham.players || {};
+  let surum = '';
+  if (ham.version && typeof ham.version === 'object') {
+    surum = ham.version.name_clean || ham.version.name_raw || '';
+  } else if (typeof ham.version === 'string') {
+    surum = ham.version;
+  }
+  return {
+    online: ham.online,
+    players: {
+      online: Number(oyuncular.online) || 0,
+      max: Number(oyuncular.max) || 0
+    },
+    version: surum
+  };
+}
+
 async function updateStatus() {
   const durumEl = document.getElementById('online-durum');
   const oyuncuEl = document.getElementById('oyuncu-sayisi');
@@ -615,7 +636,7 @@ async function updateStatus() {
     if (!guncellemeEl) return;
     guncellemeEl.textContent = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
   };
-  // mcsrvstat bazen "• Offline" gibi bir sürüm metni döndürür; bunu gösterme.
+  // Durum servisi bazen "• Offline" gibi bir sürüm metni döndürür; bunu gösterme.
   const surumYaz = (deger) => {
     if (!surumEl) return;
     const temiz = String(deger || '').replace(/^[•\s]+/, '').trim();
@@ -626,15 +647,15 @@ async function updateStatus() {
   try {
     const controller = new AbortController();
     timeoutId = setTimeout(() => controller.abort(), 5000);
-    const res = await fetch('https://api.mcsrvstat.us/2/turbolumc.aternos.me', { signal: controller.signal });
+    const res = await fetch(DURUM_URL, { signal: controller.signal, cache: 'no-store' });
     if (!res.ok) throw new Error('Sunucu durumu alınamadı');
-    const data = await res.json();
-    if (typeof data.online !== 'boolean') throw new Error('Sunucu durumu geçersiz');
+    const data = durumBilgisi(await res.json());
+    if (!data) throw new Error('Sunucu durumu geçersiz');
 
     if (data.online) {
       durumYaz('is-online', 'Çevrimiçi');
-      const online = data.players?.online ?? 0;
-      const max = data.players?.max ?? '—';
+      const online = data.players?.online || 0;
+      const max = data.players?.max || '—';
       if (oyuncuEl) oyuncuEl.textContent = `${online} / ${max}`;
       surumYaz(data.version);
       if (barEl) barEl.style.width = (typeof max === 'number' && max > 0 ? Math.min(100, (online / max) * 100) : 0) + '%';

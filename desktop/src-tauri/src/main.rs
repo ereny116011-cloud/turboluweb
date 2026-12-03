@@ -76,7 +76,7 @@ async fn api_call(
 #[tauri::command]
 async fn server_status(state: State<'_, AppState>, kind: String) -> Result<serde_json::Value, String> {
     let source = match kind.as_str() {
-        "java" => "https://api.mcsrvstat.us/2/turbolumc.aternos.me",
+        "java" => "https://api.mcstatus.io/v2/status/java/turbolu.mcsh.gg",
         "bedrock" => "https://api.mcsrvstat.us/bedrock/2/turbolubedrock.mcsh.io",
         _ => return Err("Bilinmeyen sunucu.".to_string()),
     };
@@ -103,6 +103,16 @@ async fn server_status(state: State<'_, AppState>, kind: String) -> Result<serde
     }
 
     let players = data.get("players").cloned().unwrap_or(serde_json::Value::Null);
+    // mcstatus.io sürümü nesne, mcsrvstat düz metin döndürür.
+    let version = data
+        .get("version")
+        .and_then(|value| {
+            value
+                .as_str()
+                .or_else(|| value.get("name_clean").and_then(|name| name.as_str()))
+                .or_else(|| value.get("name_raw").and_then(|name| name.as_str()))
+        })
+        .unwrap_or("");
     Ok(serde_json::json!({
         "ok": true,
         "online": data.get("online").and_then(|value| value.as_bool()).unwrap_or(false),
@@ -110,9 +120,17 @@ async fn server_status(state: State<'_, AppState>, kind: String) -> Result<serde
             "online": players.get("online").and_then(|value| value.as_u64()).unwrap_or(0),
             "max": players.get("max").and_then(|value| value.as_u64()).unwrap_or(0)
         },
-        "version": data.get("version").and_then(|value| value.as_str()).unwrap_or(""),
-        "hostname": data.get("hostname").and_then(|value| value.as_str()).unwrap_or(""),
-        "ip": data.get("ip").and_then(|value| value.as_str()).unwrap_or(""),
+        "version": version,
+        "hostname": data
+            .get("hostname")
+            .and_then(|value| value.as_str())
+            .or_else(|| data.get("host").and_then(|value| value.as_str()))
+            .unwrap_or(""),
+        "ip": data
+            .get("ip")
+            .and_then(|value| value.as_str())
+            .or_else(|| data.get("ip_address").and_then(|value| value.as_str()))
+            .unwrap_or(""),
         "cached": data
             .get("debug")
             .and_then(|debug| debug.get("cachehit"))
