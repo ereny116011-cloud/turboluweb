@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sunucu Kuralları — TurboluMC ve Turbolu Bedrock</title>
+    <meta name="description" content="TurboluMC Java ve Turbolu Bedrock sunucularının ortak kuralları: sohbet, oyun adaleti, yapı, hesap güvenliği, market ve ban itirazı.">
+    <meta name="color-scheme" content="dark light">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+
+    <link rel="canonical" href="https://turboluweb.wasmer.app/kurallar/">
+
+    <meta property="og:site_name" content="Turbolu Studios">
+    <meta property="og:title" content="Sunucu Kuralları — TurboluMC ve Turbolu Bedrock">
+    <meta property="og:description" content="Java ve Bedrock sunucularımızda geçerli ortak kurallar, ceza basamakları ve ban itirazı süreci.">
+    <meta property="og:url" content="https://turboluweb.wasmer.app/kurallar/">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="https://turboluweb.wasmer.app/mc/crpr.webp">
+    <meta name="theme-color" content="#080b18">
+
+    <link rel="icon" href="../mc/crpr.webp" type="image/webp">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="preload" as="font" type="font/woff2" href="../fa/webfonts/fa-solid-900.woff2" crossorigin>
+    <link rel="stylesheet" href="../fa/css/fontawesome.min.css">
+    <link rel="stylesheet" href="../fa/css/solid.min.css">
+    <link rel="stylesheet" href="../style.css?v=17">
+    <link rel="stylesheet" href="../pages.css?v=1">
+
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('theme');
+                var prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+                var mod = saved === 'light' || saved === 'dark' ? saved : (prefersLight ? 'light' : 'dark');
+                if (mod === 'light') document.documentElement.classList.add('light');
+                document.documentElement.style.colorScheme = mod;
+            } catch (e) { /* gizli mod: varsayılan koyu tema */ }
+        })();
+    </script>
+    <link rel="stylesheet" href="../site-polish.css?v=18">
+</head>
+<body>
+
+    <a class="skip-link" href="#icerik">İçeriğe geç</a>
+
+    <header class="site-header">
+        <div class="wrap header-inner">
+            <a class="brand" href="/">
+                <img src="../mc/crpr.webp" alt="" width="28" height="28" fetchpriority="high" decoding="async">
+                <span>Turbolu Studios</span>
+            </a>
+
+            <nav class="site-nav" aria-label="Ana menü">
+                <a href="/"><i class="fa-solid fa-house" aria-hidden="true"></i>Ana Sayfa</a>
+                <a href="/mc/"><i class="fa-solid fa-cube" aria-hidden="true"></i>Java</a>
+                <a href="/bedrock/"><i class="fa-solid fa-layer-group" aria-hidden="true"></i>Bedrock</a>
+                <a href="/destek/"><i class="fa-solid fa-circle-question" aria-hidden="true"></i>Destek</a>
+                <a href="/kurallar/" aria-current="page"><i class="fa-solid fa-scroll" aria-hidden="true"></i>Kurallar</a>
+                <a href="/galeri/"><i class="fa-solid fa-images" aria-hidden="true"></i>Galeri</a>
+            </nav>
+
+            <button id="themeToggle" type="button" class="icon-btn" aria-label="Tema değiştir" title="Tema değiştir">
+                <i class="fa-solid fa-moon" aria-hidden="true"></i>
+            </button>
+        </div>
+    </header>
+
+    <main id="icerik" class="page-main">
+        <div class="wrap">
+            <header class="page-hero">
+                <nav class="breadcrumb" aria-label="Sayfa yolu">
+                    <a href="/">Ana Sayfa</a>
+                    <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                    <span aria-current="page">Sunucu Kuralları</span>
+                </nav>
+                <p class="eyebrow"><i class="fa-solid fa-scroll" aria-hidden="true"></i>Ortak kurallar</p>
+                <h1>Sunucu Kuralları</h1>
+                <p class="lead">
+                    TurboluMC Java ve Turbolu Bedrock sunucularında herkesin rahat ettiği bir ortam
+                    için bu kurallar geçerlidir. Sunucuya bağlanan her oyuncu kuralları kabul etmiş sayılır.
+                </p>
+                <p class="page-meta">
+                    <span><i class="fa-regular fa-calendar" aria-hidden="true"></i> Son güncelleme: 3 Aralık 2026</span>
+                    <span class="dot" aria-hidden="true">·</span>
+                    <span>Java + Bedrock</span>
+                    <span class="dot" aria-hidden="true">·</span>
+                    <span>Türkçe</span>
+                </p>
+            </header>
+
+            <div class="doc-layout">
+                <aside class="doc-nav" aria-label="Kural başlıkları">
+                    <h2>İçindekiler</h2>
+                    <ul>
+                        <li><a href="#genel">Genel davranış</a></li>
+                        <li><a href="#oyun">Oyun adaleti</a></li>
+                        <li><a href="#sohbet">Sohbet</a></li>
+                        <li><a href="#yapi">Yapı ve arazi</a></li>
+                        <li><a href="#hesap">Hesap güvenliği</a></li>
+                        <li><a href="#market">Market ve puanlar</a></li>
+                        <li><a href="#cocuk">Çocuk oyuncular</a></li>
+                        <li><a href="#cezalar">Ceza basamakları</a></li>
+                        <li><a href="#itiraz">Ban itirazı</a></li>
+                        <li><a href="#degisiklik">Değişiklikler</a></li>
+                    </ul>
+                    <div class="doc-nav-extra">
+                        <ul>
+                            <li><a href="/destek/">Destek &amp; SSS</a></li>
+                            <li><a href="/gizlilik/">Gizlilik Politikası</a></li>
+                        </ul>
+                    </div>
+                </aside>
+
+                <div class="doc-body">
+                    <section class="doc-section" id="genel">
+                        <h2>1. Genel davranış</h2>
+                        <p>
+                            Amaç, hileye kapalı ve topluluğun kendini rahat hissettiği bir sunucu ortamı
+                            kurmak. Bu yüzden yalnızca “yasak” davranışlar değil, diğer oyuncuların oyun
+                            keyfini bozan davranışlar da değerlendirmeye alınır.
+                        </p>
+                        <ul class="rule-list">
+                            <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>Diğer oyunculara ve yetkililere saygılı davran. Hakaret, aşağılama, tehdit ve taciz kabul edilmez.</span></li>
+                            <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>Yanıltıcı kimlik kullanma; kendini yönetici, geliştirici veya başka bir oyuncu olarak tanıtma.</span></li>
+                            <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>Başka oyuncuların kişisel bilgilerini (ad, adres, telefon, sosyal hesap, e-posta) paylaşma veya isteme.</span></li>
+                            <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>Sunucuyu kasıtlı olarak lag'e sokacak, çökertecek veya diğer oyuncuların erişimini engelleyecek davranışlarda bulunma.</span></li>
+                            <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>Yetkililerin talimatlarına uy; itirazın varsa oyun içinde tartışmak yerine ban itirazı sürecini kullan.</span></li>
+                        </ul>
+                    </section>
+
+                    <section class="doc-section" id="oyun">
+                        <h2>2. Oyun adaleti</h2>
+                        <p>
+                            Adil oyun, sunucunun en önemli parçası. Aşağıdaki davranışlar kalıcı yasaklama
+                            dahil ağır yaptırımlarla sonuçlanabilir.
+                        </p>
+                        <ul class="rule-list">
+                            <li class="is-danger"><i class="fa-solid fa-ban" aria-hidden="true"></i><span><strong>Hile ve hile istemcileri:</strong> Killaura, fly, reach, speed, aimbot, ESP, x-ray ve benzeri avantaj sağlayan tüm istemciler yasaktır.</span></li>
+                            <li class="is-danger"><i class="fa-solid fa-ban" aria-hidden="true"></i><span><strong>Otomasyon:</strong> Auto-clicker, makro, script veya oyunu senin yerine oynatan araçlar kullanılamaz.</span></li>
+                            <li class="is-danger"><i class="fa-solid fa-ban" aria-hidden="true"></i><span><strong>Bug ve exploit:</strong> Hata, kopyalama (dupe) veya yetkisiz komut açığı bulduğunda kullanma; durumu yetkililere bildir.</span></li>
+                            <li class="is-danger"><i class="fa-solid fa-ban" aria-hidden="true"></i><span><strong>Yasak kaçırma:</strong> Ban, mute veya ceza alan hesabınla alt hesap açarak cezayı atlatmaya çalışma.</span></li>
+                            <li><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span><strong>Takım oyunu:</strong> Etkinliklerde kasıtlı olarak takım arkadaşını sabote etme veya anlaşmalı sonuç üretme.</span></li>
+                        </ul>
+                        <div class="callout">
+                            <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                            <div>Bir açık bulduğunda kullanmak yerine <a href="/destek/#iletisim">destek kanallarından</a> bildir. İlk bildiren oyuncuya karşı ceza uygulanmaz.</div>
+                        </div>
+                    </section>
+
+                    <section class="doc-section" id="sohbet">
+                        <h2>3. Sohbet ve topluluk</h2>
+                        <p>
+                            Sohbet; oyun içi yazı, tabela, kitap, işaret ve benzeri tüm iletişim araçlarını
+                            kapsar. Türkçe ve İngilizce serbesttir.
+                        </p>
+                        <ul>
+                            <li>Küfür, nefret söylemi, ayrımcılık, cinsel içerik ve şiddet teşviki yasaktır.</li>
+                            <li>Spam, büyük harfle bağırma, karakter tekrarı ve reklam yapma.</li>
+                            <li>Din, siyaset ve hassas toplumsal konuları tartışmaya açma; bunlar için uygun bir kanal yoksa konuyu uzatma.</li>
+                            <li>Başka sunucu, ürün veya kişisel hesap reklamı yapma.</li>
+                            <li>Yetkilileri özel mesajla rahatsız etme; şikayet ve itirazlar için destek e-postasını kullan.</li>
+                            <li>Herkesin okuyabileceği alanlarda spoiler, kişisel bilgi veya rahatsız edici içerik paylaşma.</li>
+                        </ul>
+                    </section>
+
+                    <section class="doc-section" id="yapi">
+                        <h2>4. Yapı ve arazi</h2>
+                        <p>
+                            Sunucuda herkesin kendine ait bir alanı olması esastır. Ortak alanlarda ve diğer
+                            oyuncuların arazilerinde izinsiz değişiklik yapma.
+                        </p>
+                        <ul>
+                            <li>Başka oyuncuların yapılarını izinsiz yıkma, yakma, patlatma veya değiştirme.</li>
+                            <li>Sunucu performansını düşüren büyük kırmızı taş devreleri, sürekli çalışan lag makineleri ve aşırı varlık birikimi oluşturma.</li>
+                            <li>Ortak alanlarda yolu, spawn bölgesini veya etkinlik alanını kapatma.</li>
+                            <li>Başka oyuncuların eşyalarını izinsiz alma; sandık ve eşya alışverişinde anlaşmayı net tut.</li>
+                            <li>Sunucu dışından getirilen yapı şemalarını (schematic) topluluk alanlarına izinsiz yerleştirme.</li>
+                        </ul>
+                        <p class="gallery-note">Arazi ve yapı kuralları platforma göre küçük farklılıklar gösterebilir; etkinlik ve sezon dönemlerinde ayrıca duyuru yapılır.</p>
+                    </section>
+
+                    <section class="doc-section" id="hesap">
+                        <h2>5. Hesap güvenliği</h2>
+                        <ul>
+                            <li>Hesabının parolasını kimseyle paylaşma. Yetkililer senden asla parola istemez.</li>
+                            <li>Ortak hesap kullanımından doğan kayıplardan hesap sahibi sorumludur.</li>
+                            <li>Şüpheli bir giriş fark edersen parolanı değiştir ve destek ekibine bildir.</li>
+                            <li>Sosyal giriş bağlantılarını yalnızca kendi hesaplarınla kur; başkasının hesabını bağlamaya çalışma.</li>
+                            <li>Doğum tarihi ve Minecraft adları gibi profil bilgilerini doğru gir; başkasının kimliğini kullanma.</li>
+                        </ul>
+                    </section>
+
+                    <section class="doc-section" id="market">
+                        <h2>6. Market ve puanlar</h2>
+                        <ul>
+                            <li>Market ürünleri <strong>puan</strong> ile alınır. Puanların gerçek para karşılığı yoktur, nakde çevrilemez ve hediye edilemez.</li>
+                            <li>Satın alma bir <strong>talep</strong> oluşturur; ürün, yönetim onayladıktan sonra hesabına eklenir.</li>
+                            <li>Talebin reddedilmesi hâlinde harcanan puan otomatik olarak iade edilir.</li>
+                            <li>Puan kazanmak için hile, açık veya yetkisiz otomasyon kullanma.</li>
+                            <li>Yanlışlıkla yapılan alımlarda ürün teslim edilmediyse destek ekibine başvur.</li>
+                            <li>Puan ve ürünler, sunucu kapatılsa veya hesap kurallar gereği yasaklansa bile iade edilmez. Ayrıntılar için <a href="/kullanim-sartlari/">Kullanım Şartları</a>.</li>
+                        </ul>
+                    </section>
+
+                    <section class="doc-section" id="cocuk">
+                        <h2>7. Çocuk oyuncular</h2>
+                        <p>
+                            13 yaş altındaki oyuncuların hesabını ebeveyn veya veli gözetiminde kullanması
+                            gerekir. Çocuk hesaplarına özel hediyeler ve veli bilgilendirmesi için
+                            <a href="/cocuk-gizliligi/">Çocuk Gizliliği</a> sayfasına bak.
+                        </p>
+                        <ul>
+                            <li>Çocuk oyuncular gerçek ad, okul, adres, telefon veya sosyal medya hesabı paylaşmamalı.</li>
+                            <li>Özel mesajla tanımadığın kişilerden gelen linkleri açma; şüpheli durumu veliye ve yetkiliye bildir.</li>
+                            <li>Veli talebiyle çocuk hesabı ve verileri silinebilir.</li>
+                        </ul>
+                    </section>
+
+                    <section class="doc-section" id="cezalar">
+                        <h2>8. Ceza basamakları</h2>
+                        <p>
+                            Cezalar olayın ağırlığına, tekrarına ve oyuncunun geçmişine göre verilir. Aşağıdaki
+                            tablo genel çerçevedir; yetkili daha ağır veya daha hafif yaptırım uygulayabilir.
+                        </p>
+                        <table class="penalty-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Durum</th>
+                                    <th scope="col">İlk ihlal</th>
+                                    <th scope="col">Tekrar</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Küçük sohbet ihlali</td>
+                                    <td>Uyarı</td>
+                                    <td>Süreli susturma</td>
+                                </tr>
+                                <tr>
+                                    <td>Spam / reklam</td>
+                                    <td>Susturma</td>
+                                    <td>Uzun süreli susturma</td>
+                                </tr>
+                                <tr>
+                                    <td>Hakaret / taciz</td>
+                                    <td>Susturma + uyarı</td>
+                                    <td>Geçici yasak</td>
+                                </tr>
+                                <tr>
+                                    <td>Hile / exploit</td>
+                                    <td>Geçici veya kalıcı yasak</td>
+                                    <td>Kalıcı yasak</td>
+                                </tr>
+                                <tr>
+                                    <td>Ban kaçırma</td>
+                                    <td>Kalıcı yasak</td>
+                                    <td>—</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div class="callout is-warning">
+                            <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                            <div>Hile, dupe ve sunucuya zarar veren saldırılar için uyarı yapılmadan doğrudan kalıcı yasak uygulanabilir.</div>
+                        </div>
+                    </section>
+
+                    <section class="doc-section" id="itiraz">
+                        <h2>9. Ban ve ceza itirazı</h2>
+                        <p>
+                            Cezanın haksız olduğunu düşünüyorsan oyun içinde tartışmak yerine e-posta ile
+                            itiraz et. İtirazını şu bilgilerle birlikte gönder:
+                        </p>
+                        <ul>
+                            <li>Minecraft kullanıcı adın ve platform (Java / Bedrock)</li>
+                            <li>Ceza tarihi ve varsa ceza sebebi</li>
+                            <li>Olayın kısa açıklaması ve varsa kanıt (ekran görüntüsü, video bağlantısı)</li>
+                        </ul>
+                        <p>
+                            İtiraz adresi: <a href="mailto:ereny116011@gmail.com?subject=Turbolu%20ban%20itiraz%C4%B1">ereny116011@gmail.com</a>.
+                            Konu satırına <code>Ban itirazı — kullanıcı adın</code> yaz. Aynı ceza için farklı
+                            hesaplardan tekrarlanan itirazlar değerlendirmeye alınmaz.
+                        </p>
+                        <div class="callout is-neutral">
+                            <i class="fa-solid fa-scale-balanced" aria-hidden="true"></i>
+                            <div>İtirazlar sırayla incelenir. Karar verilirken ceza kaydı, olay kanıtları ve oyuncunun geçmişi birlikte değerlendirilir.</div>
+                        </div>
+                    </section>
+
+                    <section class="doc-section" id="degisiklik">
+                        <h2>10. Değişiklikler</h2>
+                        <p>
+                            Kurallar yeni özellikler, etkinlikler veya topluluk ihtiyaçlarına göre
+                            güncellenebilir. Güncel sürüm her zaman bu sayfada yayınlanır. Önemli
+                            değişiklikler duyurular bölümünde ve sunucu içinde ayrıca bildirilir.
+                        </p>
+                        <p>
+                            Sorular için <a href="/destek/">Destek &amp; SSS</a> sayfasına veya
+                            <a href="mailto:ereny116011@gmail.com">ereny116011@gmail.com</a> adresine yazabilirsin.
+                        </p>
+                    </section>
+
+                    <nav class="doc-footer-nav" aria-label="İlgili sayfalar">
+                        <a href="/destek/"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Destek &amp; SSS</a>
+                        <a href="/gizlilik/">Gizlilik Politikası <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="wrap footer-grid">
+            <div class="footer-about">
+                <a class="footer-brandline" href="/">
+                    <img src="../mc/crpr.webp" alt="" width="22" height="22" loading="lazy" decoding="async">
+                    Turbolu Studios
+                </a>
+                <p>Java ve Bedrock Minecraft sunucuları, Turbolu Tıkla ve TurboluApp PC.</p>
+                <p>© <span data-yil>2026</span> Turbolu Studios · GNU GPL v3</p>
+            </div>
+            <nav class="footer-col" aria-label="Sunucular">
+                <h2>Sunucular</h2>
+                <ul>
+                    <li><a href="/mc/">TurboluMC Java</a></li>
+                    <li><a href="/bedrock/">Turbolu Bedrock</a></li>
+                    <li><a href="/tikla/">Turbolu Tıkla</a></li>
+                    <li><a href="/turboluapp-pc/">TurboluApp PC</a></li>
+                </ul>
+            </nav>
+            <nav class="footer-col" aria-label="Yardım ve yasal">
+                <h2>Yardım &amp; Yasal</h2>
+                <ul>
+                    <li><a href="/destek/">Destek &amp; SSS</a></li>
+                    <li><a href="/kurallar/">Sunucu kuralları</a></li>
+                    <li><a href="/gizlilik/">Gizlilik</a></li>
+                    <li><a href="/kullanim-sartlari/">Kullanım şartları</a></li>
+                    <li><a href="/kvkk/">KVKK aydınlatma</a></li>
+                    <li><a href="/cocuk-gizliligi/">Çocuk gizliliği</a></li>
+                </ul>
+            </nav>
+        </div>
+        <div class="wrap footer-bottom">
+            <span>© <span data-yil>2026</span> Turbolu Studios</span>
+            <span class="footer-sep" aria-hidden="true">·</span>
+            <span>GNU GPL v3</span>
+            <span class="footer-made">Türkiye'den, bir fincan kahveyle yapıldı.</span>
+        </div>
+    </footer>
+
+    <script src="../pages.js?v=1"></script>
+    <script src="/site-account.js?v=17"></script>
+</body>
+</html>

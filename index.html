@@ -27,7 +27,7 @@
     <link rel="preload" as="font" type="font/woff2" href="fa/webfonts/fa-solid-900.woff2" crossorigin>
     <link rel="stylesheet" href="fa/css/fontawesome.min.css">
     <link rel="stylesheet" href="fa/css/solid.min.css">
-    <link rel="stylesheet" href="style.css?v=16">
+    <link rel="stylesheet" href="style.css?v=17">
 
     <script type="application/ld+json">
     {
@@ -71,6 +71,7 @@
                 <a href="#duyurular"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i>Duyurular</a>
                 <a href="#hakkimizda"><i class="fa-solid fa-circle-info" aria-hidden="true"></i>Hakkımızda</a>
                 <a href="#iletisim"><i class="fa-solid fa-envelope" aria-hidden="true"></i>İletişim</a>
+                <a href="/destek/"><i class="fa-solid fa-circle-question" aria-hidden="true"></i>Destek</a>
             </nav>
 
             <button id="themeToggle" type="button" class="icon-btn" aria-label="Tema değiştir" title="Tema değiştir">
@@ -266,10 +267,41 @@
     </main>
 
     <footer class="site-footer">
-        <div class="wrap footer-inner">
+        <div class="wrap footer-grid">
+            <div class="footer-about">
+                <a class="footer-brandline" href="/">
+                    <img src="mc/crpr.webp" alt="" width="22" height="22" loading="lazy" decoding="async">
+                    Turbolu Studios
+                </a>
+                <p>Java ve Bedrock Minecraft sunucuları, Turbolu Tıkla ve TurboluApp PC.</p>
+                <p>© 2026 Turbolu Studios · GNU GPL v3</p>
+            </div>
+            <nav class="footer-col" aria-label="Sunucular">
+                <h2>Sunucular</h2>
+                <ul>
+                    <li><a href="/mc/">TurboluMC Java</a></li>
+                    <li><a href="/bedrock/">Turbolu Bedrock</a></li>
+                    <li><a href="/tikla/">Turbolu Tıkla</a></li>
+                    <li><a href="/turboluapp-pc/">TurboluApp PC</a></li>
+                </ul>
+            </nav>
+            <nav class="footer-col" aria-label="Yardım ve yasal">
+                <h2>Yardım &amp; Yasal</h2>
+                <ul>
+                    <li><a href="/destek/">Destek &amp; SSS</a></li>
+                    <li><a href="/kurallar/">Sunucu kuralları</a></li>
+                    <li><a href="/galeri/">Galeri</a></li>
+                    <li><a href="/gizlilik/">Gizlilik</a></li>
+                    <li><a href="/kullanim-sartlari/">Kullanım şartları</a></li>
+                    <li><a href="/kvkk/">KVKK aydınlatma</a></li>
+                    <li><a href="/cocuk-gizliligi/">Çocuk gizliliği</a></li>
+                </ul>
+            </nav>
+        </div>
+        <div class="wrap footer-bottom">
             <span>© 2026 Turbolu Studios</span>
             <span class="footer-sep" aria-hidden="true">·</span>
-            <span>GNU GPL v3 lisansı ile korunmaktadır</span>
+            <span>GNU GPL v3</span>
             <span class="footer-made">Türkiye'den, bir fincan kahveyle yapıldı.</span>
         </div>
     </footer>

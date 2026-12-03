@@ -1013,6 +1013,8 @@ async function renderStatus() {
           <a href="/mc/">Java Sunucusu</a>
           <a href="/tikla/">Tıkla</a>
           <a href="#nasil-katilirim">Nasıl Katılırım?</a>
+          <a href="/destek/">Destek</a>
+          <a href="/kurallar/">Kurallar</a>
         </nav>
       </div>
       <div class="footer-meta">

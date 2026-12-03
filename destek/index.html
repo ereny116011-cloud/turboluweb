@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Destek ve SSS — Turbolu Studios</title>
+    <meta name="description" content="TurboluMC, Turbolu Bedrock ve Turbolu hesabı için destek merkezi: bağlantı sorunları, hesap, market, çocuk hediyeleri ve iletişim.">
+    <meta name="color-scheme" content="dark light">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+
+    <link rel="canonical" href="https://turboluweb.wasmer.app/destek/">
+
+    <meta property="og:site_name" content="Turbolu Studios">
+    <meta property="og:title" content="Destek ve SSS — Turbolu Studios">
+    <meta property="og:description" content="Bağlantı, hesap, market ve çocuk hediyeleri hakkında sık sorulan sorular ve iletişim.">
+    <meta property="og:url" content="https://turboluweb.wasmer.app/destek/">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="https://turboluweb.wasmer.app/mc/crpr.webp">
+    <meta name="theme-color" content="#080b18">
+
+    <link rel="icon" href="../mc/crpr.webp" type="image/webp">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="preload" as="font" type="font/woff2" href="../fa/webfonts/fa-solid-900.woff2" crossorigin>
+    <link rel="stylesheet" href="../fa/css/fontawesome.min.css">
+    <link rel="stylesheet" href="../fa/css/solid.min.css">
+    <link rel="stylesheet" href="../style.css?v=17">
+    <link rel="stylesheet" href="../pages.css?v=1">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Sunucuya nasıl bağlanırım?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Java için turbolu.mcsh.gg, Bedrock için turbolubedrock.mcsh.io adresini oyunun sunucu ekleme ekranına yaz."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Sunucuya bağlanamıyorum, ne yapmalıyım?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Önce alternatif adresi dene, oyununu ve istemcini güncelle, VPN'i kapat. Sorun sürüyorsa destek e-postasına hata mesajını gönder."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Java ve Bedrock aynı sunucu mu?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Hayır. TurboluMC Java ve Turbolu Bedrock ayrı sunuculardır. Bedrock sunucusu telefon, tablet, konsol ve Windows arasında cross-play destekler."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Şifremi nasıl sıfırlarım?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Giriş ekranındaki 'Parolamı unuttum' bağlantısından e-posta adresine sıfırlama bağlantısı isteyebilirsin."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Satın aldığım ürün ne zaman gelir?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Market alışverişi bir talep oluşturur. Talep yönetim tarafından onaylandığında ürün hesabına eklenir; reddedilirse puan iade edilir."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Çocuk hediyelerini kimler görebilir?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Doğum tarihine göre 13 yaş altında görünen hesaplara çocuk hediyeleri gösterilir. Doğum tarihi diğer oyunculara gösterilmez."
+          }
+        }
+      ]
+    }
+    </script>
+
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('theme');
+                var prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+                var mod = saved === 'light' || saved === 'dark' ? saved : (prefersLight ? 'light' : 'dark');
+                if (mod === 'light') document.documentElement.classList.add('light');
+                document.documentElement.style.colorScheme = mod;
+            } catch (e) { /* gizli mod: varsayılan koyu tema */ }
+        })();
+    </script>
+    <link rel="stylesheet" href="../site-polish.css?v=18">
+</head>
+<body>
+
+    <a class="skip-link" href="#icerik">İçeriğe geç</a>
+
+    <header class="site-header">
+        <div class="wrap header-inner">
+            <a class="brand" href="/">
+                <img src="../mc/crpr.webp" alt="" width="28" height="28" fetchpriority="high" decoding="async">
+                <span>Turbolu Studios</span>
+            </a>
+
+            <nav class="site-nav" aria-label="Ana menü">
+                <a href="/"><i class="fa-solid fa-house" aria-hidden="true"></i>Ana Sayfa</a>
+                <a href="/mc/"><i class="fa-solid fa-cube" aria-hidden="true"></i>Java</a>
+                <a href="/bedrock/"><i class="fa-solid fa-layer-group" aria-hidden="true"></i>Bedrock</a>
+                <a href="/destek/" aria-current="page"><i class="fa-solid fa-circle-question" aria-hidden="true"></i>Destek</a>
+                <a href="/kurallar/"><i class="fa-solid fa-scroll" aria-hidden="true"></i>Kurallar</a>
+                <a href="/galeri/"><i class="fa-solid fa-images" aria-hidden="true"></i>Galeri</a>
+            </nav>
+
+            <button id="themeToggle" type="button" class="icon-btn" aria-label="Tema değiştir" title="Tema değiştir">
+                <i class="fa-solid fa-moon" aria-hidden="true"></i>
+            </button>
+        </div>
+    </header>
+
+    <main id="icerik" class="page-main">
+        <div class="wrap">
+            <header class="page-hero">
+                <nav class="breadcrumb" aria-label="Sayfa yolu">
+                    <a href="/">Ana Sayfa</a>
+                    <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                    <span aria-current="page">Destek &amp; SSS</span>
+                </nav>
+                <p class="eyebrow"><i class="fa-solid fa-circle-question" aria-hidden="true"></i>Yardım merkezi</p>
+                <h1>Takıldığın yerde buradayız.</h1>
+                <p class="lead">
+                    Bağlantı, hesap, market ve çocuk hesaplarıyla ilgili en sık sorulan soruları
+                    tek yerde topladık. Cevabını bulamazsan bize e-posta gönderebilirsin.
+                </p>
+
+                <div class="support-search">
+                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                    <label class="sr-only" for="destekArama">Sorularda ara</label>
+                    <input id="destekArama" type="search" placeholder="Örn. bağlanamıyorum, şifre, puan…" autocomplete="off">
+                </div>
+                <p class="search-status" id="aramaDurum" role="status" aria-live="polite">Bir konu ara ya da aşağıdaki başlıklara göz at.</p>
+            </header>
+
+            <div class="quick-grid" aria-label="Hızlı başlıklar">
+                <a class="quick-card" href="#baglanti">
+                    <i class="fa-solid fa-plug-circle-bolt" aria-hidden="true"></i>
+                    <strong>Bağlantı sorunu</strong>
+                    <span>Sunucu adresi, sürüm ve alternatif IP</span>
+                </a>
+                <a class="quick-card" href="#hesap">
+                    <i class="fa-solid fa-user-gear" aria-hidden="true"></i>
+                    <strong>Hesap ve giriş</strong>
+                    <span>Kayıt, şifre, sosyal giriş, hesap silme</span>
+                </a>
+                <a class="quick-card" href="#market">
+                    <i class="fa-solid fa-coins" aria-hidden="true"></i>
+                    <strong>Market ve puan</strong>
+                    <span>Satın alma, talep, iade ve teslimat</span>
+                </a>
+                <a class="quick-card" href="#cocuk">
+                    <i class="fa-solid fa-gift" aria-hidden="true"></i>
+                    <strong>Çocuk hediyeleri</strong>
+                    <span>13 yaş altı hesaplar ve veli süreci</span>
+                </a>
+                <a class="quick-card" href="#teknik">
+                    <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+                    <strong>Teknik</strong>
+                    <span>Bildirim, tema, PWA ve site hataları</span>
+                </a>
+                <a class="quick-card" href="#iletisim">
+                    <i class="fa-solid fa-envelope" aria-hidden="true"></i>
+                    <strong>İletişim</strong>
+                    <span>Bize nasıl ulaşacağın ve nelere dikkat etmen</span>
+                </a>
+            </div>
+
+            <div class="doc-layout" style="margin-top: 34px;">
+                <aside class="doc-nav" aria-label="Destek başlıkları">
+                    <h2>Konular</h2>
+                    <ul>
+                        <li><a href="#baglanti">Bağlantı</a></li>
+                        <li><a href="#hesap">Hesap ve giriş</a></li>
+                        <li><a href="#market">Market ve puan</a></li>
+                        <li><a href="#cocuk">Çocuk hediyeleri</a></li>
+                        <li><a href="#teknik">Teknik</a></li>
+                        <li><a href="#iletisim">İletişim</a></li>
+                    </ul>
+                    <div class="doc-nav-extra">
+                        <ul>
+                            <li><a href="/kurallar/">Sunucu kuralları</a></li>
+                            <li><a href="/gizlilik/">Gizlilik Politikası</a></li>
+                        </ul>
+                    </div>
+                </aside>
+
+                <div class="doc-body">
+                    <section class="doc-section" id="baglanti" data-faq-section>
+                        <h2>Bağlantı</h2>
+                        <div class="faq-list">
+                            <details class="faq-item">
+                                <summary>Sunucuya nasıl bağlanırım? <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+                                <div class="faq-body">
+                                    <p><strong>Java:</strong> Minecraft Java Edition'da <em>Çok Oyunculu → Sunucu Ekle</em> bölümüne <code>turbolu.mcsh.gg</code> adresini yaz.</p>
+                                    <p><strong>Bedrock:</strong> Oyunun <em>Sunucular → Sunucu Ekle</em> ekranına <code>turbolubedrock.mcsh.io</code> adresini yaz. Port alanı boş kalabilir; varsayılan port 19132'dir.</p>
+                                    <p>Adresi elle yazmak yerine ilgili sayfadaki <strong>Kopyala</strong> düğmesini kullanabilirsin.</p>
+                                </div>
+                            </details>
+
+                            <details class="faq-item">
+                                <summary>Bağlanamıyorum, ne yapmalıyım? <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+                                <div class="faq-body">
+                                    <p>Sırayla şunları dene:</p>
+                                    <ul>
+                                        <li>Oyunu ve istemciyi güncelle.</li>
+                                        <li>Sunucu adresini kopyala-yapıştır yerine elle yaz; başında/sonunda boşluk kalmasın.</li>
+                                        <li>Java için <code>51.195.5.85:10558</code>, Bedrock için <code>57.128.140.147:19132</code> alternatif adresini dene.</li>
+                                        <li>VPN veya güvenlik duvarını geçici olarak kapat.</li>
+                                        <li>Oyunu tamamen kapatıp yeniden aç.</li>
+                                    </ul>
+                                    <p>Sorun sürüyorsa tam hata mesajını ve platformunu (Java / Bedrock / cihaz) <a href="#iletisim">destek e-postasına</a> gönder.</p>
+                                </div>
+                            </details>
+
+                            <details class="faq-item">
+                                <summary>Java ve Bedrock aynı dünyada mı? <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+                                <div class="faq-body">
+                                    <p>Hayır. TurboluMC Java ve Turbolu Bedrock iki ayrı sunucudur. Bedrock sunucusu; telefon, tablet, konsol ve Windows cihazları arasında cross-play destekler. Java oyuncuları Bedrock dünyasına, Bedrock oyuncuları Java dünyasına doğrudan geçemez.</p>
+                                </div>
+                            </details>
+
+                            <details class="faq-item">
+                                <summary>Konsoldan (PlayStation, Xbox, Switch) bağlanabilir miyim? <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+                                <div class="faq-body">
+                                    <p>Bedrock sunucusu konsol cihazlarını destekler. Konsolda <em>Sunucular → Sunucu Ekle</em> ekranına sunucu adını ve portu gir. Bazı platformlarda sunucu ekleme seçeneği hesap veya abonelik durumuna göre değişebilir; cihazının güncel olduğundan emin ol.</p>
+                                </div>
+                            </details>
+
+                            <details class="faq-item">
+                                <summary>“Sunucu çevrimdışı” görünüyor ama arkadaşım girebiliyor. <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+                                <div class="faq-body">
+                                    <p>Durum kartlarındaki bilgiler üçüncü taraf durum servislerinden gelir ve birkaç dakika gecikebilir. Bu nedenle kart “çevrimdışı” gösterse bile sunucu açık olabilir. Doğrudan oyuna bağlanmayı dene; sorun devam ederse alternatif adresi kullan.</p>
+                                </div>
+                            </details>
+
+                            <details class="faq-item">
+                                <summary>Hangi sürümü kullanmalıyım? <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+                                <div class="faq-body">
+                                    <p>Sunucu, güncel Java sürümlerini destekleyecek şekilde güncellenir. İstemcin eskiyse “outdated client” veya “incompatible version” hatası alabilirsin; Minecraft'ı güncelle. Bedrock tarafında mağazadaki en güncel sürümü kullan.</p>
+                                </div>
+                            </details>
+                        </div>
+                    </section>
+
+                    <section class="doc-section" id="hesap" data-faq-section>
+                        <h2>Hesap ve giriş</h2>
+                        <div class="faq-list">
+                            <details class="faq-item">
+                                <summary>Nasıl hesap oluştururum? <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+                                <div class="faq-body">
+                                    <p>Sağ üstteki hesap düğmesinden veya <a href="/kayit.html">kayıt sayfasından</a> kullanıcı adı, e-posta ve parola ile hesap açabilirsin. Kayıttan sonra Minecraft adlarını ve doğum tarihini girerek hesabını tamamla.</p>
+                                </div>
+                            </details>
+
+                            <details class="faq-item">
+                                <summary>Parolamı unuttum, nasıl sıfırlarım? <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+                                <div class="faq-body">
+                                    <p>Giriş penceresindeki <strong>Parolamı unuttum</strong> bağlantısına veya <a href="/sifremi-unuttum.html">şifre sıfırlama sayfasına</a> git. Kayıtlı e-posta adresine sıfırlama bağlantısı gönderilir. Bağlantı gelmezse spam klasörünü kontrol et ve e-posta adresini doğru yazdığından emin ol.</p>
+                                </div>
+                            </details>
+
+                            <details class="faq-item">
+                                <summary>Sosyal giriş (Google, GitHub, Microsoft, Xbox) çalışmıyor. <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+                                <div class="faq-body">
+                                    <p>Sosyal giriş sağlayıcıları yapılandırılmamışsa düğmeler “Sosyal giriş şu an kullanılamıyor” mesajı gösterir. Bu durumda kullanıcı adı ve parola ile giriş yapabilirsin. Sağlayıcı tarafında bir hata varsa bir süre sonra tekrar dene.</p>
+                                </div>
+                            </details>
+
+                            <details class="faq-item">
+                                <summary>Minecraft adımı nasıl değiştiririm? <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+                                <div class="faq-body">
+                                    <p>Giriş yaptıktan sonra profil alanından Java ve Bedrock oyuncu adlarını güncelleyebilirsin. Java adı 3-16 karakter olmalı; harf, rakam ve alt çizgi kullanılabilir. Bedrock adı 2-20 karakter olabilir.</p>
+                                </div>
+                            </details>
+
+                            <details class="faq-item">
+                                <summary>Hesabımı nasıl silerim? <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+                                <div class="faq-body">
+                                    <p>Hesap silme talebini kayıtlı e-posta adresinden <a href="mailto:ereny116011@gmail.com?subject=Turbolu%20hesap%20silme%20talebi">ereny116011@gmail.com</a> adresine gönder. Talebin doğrulanınca hesabın, sosyal giriş bağlantıların, bildirim aboneliğin ve şifre sıfırlama kayıtların silinir. Ayrıntılar: <a href="/gizlilik/#silme">Gizlilik Politikası</a>.</p>
+                                </div>
+                            </details>
+
+                            <details class="faq-item">
+                                <summary>Hesabım yasaklandı, ne yapabilirim? <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+                                <div class="faq-body">
+                                    <p>Yasak kararına itiraz etmek için <a href="/kurallar/#itiraz">ban itirazı</a> bölümündeki adımları izle. İtirazda kullanıcı adını, ceza tarihini ve olayı kısaca açıkla. Aynı ceza için farklı hesaplardan tekrarlanan itirazlar değerlendirilmez.</p>
+                                </div>
+                            </details>
+                        </div>
+                    </section>
+
+                    <section class="doc-section" id="market" data-faq-section>
+                        <h2>Market ve puan</h2>
+                        <div class="faq-list">
+                            <details class="faq-item">
+                                <summary>Puan nedir, nasıl kazanılır? <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+                                <div class="faq-body">
+                                    <p>Puan, markette ürün almak için kullanılan oyun içi bakiyedir. Gerçek para karşılığı yoktur. Puan kazanımı etkinliklere, kampanyalara ve yönetim tanımlamalarına göre değişir; güncel bakiyen market ve profil alanında görünür.</p>
+                                </div>
+                            </details>
+
+                            <details class="faq-item">
+                                <summary>Satın aldığım ürün ne zaman gelir? <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+                                <div class="faq-body">
+                                    <p>Satın alma işlemi bir <strong>talep</strong> oluşturur. Talep yönetim tarafından sırayla incelenir; onaylandığında ürün hesabına eklenir. Yoğunluk nedeniyle bu birkaç saat sürebilir. Talebin durumunu <em>Taleplerim</em> bölümünden takip edebilirsin.</p>
+                                </div>
+                            </details>
+
+                            <details class="faq-item">
+                                <summary>Talebim reddedildi, puanım ne olacak? <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+                                <div class="faq-body">
+                                    <p>Reddedilen talebin puanı otomatik olarak bakiyene iade edilir. İadenin görünmemesi durumunda kullanıcı adını, ürün adını ve talep tarihini destek ekibine bildir.</p>
+                                </div>
+                            </details>
+
+                            <details class="faq-item">
+                                <summary>Yanlış ürün aldım, iade alabilir miyim? <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+                                <div class="faq-body">
+                                    <p>Ürün henüz teslim edilmediyse destek ekibine başvur; talep iptal edilip puanın iade edilebilir. Teslim edilmiş dijital ürünlerde iade yapılmaz. Ayrıntılar için <a href="/kullanim-sartlari/#market">Kullanım Şartları</a>.</p>
+                                </div>
+                            </details>
+
+                            <details class="faq-item">
+                                <summary>Puanımı başka oyuncuya devredebilir miyim? <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+                                <div class="faq-body">
+                                    <p>Hayır. Puanlar ve market ürünleri hesapla ilişkilidir; nakde çevrilemez, başka hesaba aktarılamaz veya satılamaz.</p>
+                                </div>
+                            </details>
+                        </div>
+                    </section>
+
+                    <section class="doc-section" id="cocuk" data-faq-section>
+                        <h2>Çocuk hediyeleri</h2>
+                        <div class="faq-list">
+                            <details class="faq-item">
+                                <summary>Çocuk hediyelerini kimler görebilir? <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+                                <div class="faq-body">
+                                    <p>Hesap kurulumunda girilen doğum tarihine göre 13 yaş altında görünen hesaplara çocuk hediyeleri gösterilir. Doğum tarihi diğer oyunculara gösterilmez; yalnızca yaş aralığı hesaplanır.</p>
+                                </div>
+                            </details>
+
+                            <details class="faq-item">
+                                <summary>Çocuk hediyesi nasıl teslim edilir? <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+                                <div class="faq-body">
+                                    <p>Yayındaki hediyeler sunucu sayfalarındaki <em>Çocuk Hediyeleri</em> bölümünde listelenir. Teslimat, hediyenin türüne göre yönetim tarafından oyun içinde veya hesap üzerinden yapılır. Liste boşsa o anda yayında hediye yoktur.</p>
+                                </div>
+                            </details>
+
+                            <details class="faq-item">
+                                <summary>Veliyim, çocuğumun hesabı için ne yapabilirim? <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+                                <div class="faq-body">
+                                    <p>Çocuğunun hesabındaki verileri görmek, düzeltmek veya silmek için kayıtlı e-posta adresinden bize ulaş. Talebini doğruladıktan sonra hesabı ve ilişkili kayıtları sileriz. Ayrıntılar: <a href="/cocuk-gizliligi/">Çocuk Gizliliği ve Veli Bilgilendirmesi</a>.</p>
+                                </div>
+                            </details>
+                        </div>
+                    </section>
+
+                    <section class="doc-section" id="teknik" data-faq-section>
+                        <h2>Teknik</h2>
+                        <div class="faq-list">
+                            <details class="faq-item">
+                                <summary>Bildirimleri nasıl açarım? <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+                                <div class="faq-body">
+                                    <p>Tarayıcı bildirimleri destekliyorsa site içindeki bildirim düğmesinden izin isteyebilirsin. İzin vermezsen bildirim gönderilmez. Bildirimleri kapatmak için tarayıcının site ayarlarından Turbolu Studios iznini kaldır.</p>
+                                </div>
+                            </details>
+
+                            <details class="faq-item">
+                                <summary>Tema değişmiyor veya seçimim hatırlanmıyor. <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+                                <div class="faq-body">
+                                    <p>Tema tercihi tarayıcının yerel depolamasında (<code>localStorage</code>) tutulur. Gizli mod veya site verilerini engelleyen bir eklenti kullanıyorsan tercih kaydedilmeyebilir. Sayfayı yenileyip tekrar dene.</p>
+                                </div>
+                            </details>
+
+                            <details class="faq-item">
+                                <summary>Siteyi uygulama gibi kurabilir miyim? <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+                                <div class="faq-body">
+                                    <p>Java ve Bedrock sayfaları PWA olarak kurulabilir. Tarayıcı menüsünden <em>Ana ekrana ekle</em> veya <em>Uygulamayı yükle</em> seçeneğini kullan. Masaüstü için <a href="/turboluapp-pc/">TurboluApp PC</a> sayfasındaki kurulum dosyasını indirebilirsin.</p>
+                                </div>
+                            </details>
+
+                            <details class="faq-item">
+                                <summary>Sayfa bozuk görünüyor veya bir düğme çalışmıyor. <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+                                <div class="faq-body">
+                                    <p>Önce sayfayı sert yenile (Ctrl + F5), tarayıcıyı güncelle ve reklam engelleyiciyi geçici olarak kapat. Sorun sürüyorsa sayfa adresini, tarayıcı sürümünü ve konsoldaki hata mesajını bize gönder.</p>
+                                </div>
+                            </details>
+                        </div>
+                    </section>
+
+                    <p class="empty-note" id="aramaBos" hidden>Bu aramayla eşleşen bir soru bulunamadı. Farklı bir kelime dene veya bize e-posta gönder.</p>
+
+                    <section class="doc-section" id="iletisim" data-faq-section style="margin-top: 38px;">
+                        <h2>İletişim</h2>
+                        <p>
+                            Sorunu yukarıdaki sorularda bulamadıysan bize e-posta gönder. Mesajında
+                            kullanıcı adını, platformunu ve sorunun ne zaman başladığını belirt.
+                        </p>
+                        <div class="contact-list" style="margin-top: 14px;">
+                            <a href="mailto:ereny116011@gmail.com">
+                                <i class="fa-solid fa-envelope" aria-hidden="true"></i>
+                                <span>ereny116011@gmail.com</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square ext" aria-hidden="true"></i>
+                            </a>
+                            <a href="mailto:yilmaz6011@hotmail.com">
+                                <i class="fa-solid fa-envelope" aria-hidden="true"></i>
+                                <span>yilmaz6011@hotmail.com</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square ext" aria-hidden="true"></i>
+                            </a>
+                        </div>
+                        <div class="callout is-neutral">
+                            <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+                            <div><strong>Parolanı asla gönderme.</strong> Destek ekibi senden parola, doğrulama kodu veya ödeme bilgisi istemez.</div>
+                        </div>
+                        <p>
+                            Gizlilik ve kişisel veri talepleri için <a href="/kvkk/#basvuru">KVKK başvuru</a> bölümünü,
+                            yasak itirazları için <a href="/kurallar/#itiraz">ban itirazı</a> bölümünü kullan.
+                        </p>
+                    </section>
+
+                    <nav class="doc-footer-nav" aria-label="İlgili sayfalar">
+                        <a href="/kurallar/"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Sunucu kuralları</a>
+                        <a href="/galeri/">Galeri <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="wrap footer-grid">
+            <div class="footer-about">
+                <a class="footer-brandline" href="/">
+                    <img src="../mc/crpr.webp" alt="" width="22" height="22" loading="lazy" decoding="async">
+                    Turbolu Studios
+                </a>
+                <p>Java ve Bedrock Minecraft sunucuları, Turbolu Tıkla ve TurboluApp PC.</p>
+                <p>© <span data-yil>2026</span> Turbolu Studios · GNU GPL v3</p>
+            </div>
+            <nav class="footer-col" aria-label="Sunucular">
+                <h2>Sunucular</h2>
+                <ul>
+                    <li><a href="/mc/">TurboluMC Java</a></li>
+                    <li><a href="/bedrock/">Turbolu Bedrock</a></li>
+                    <li><a href="/tikla/">Turbolu Tıkla</a></li>
+                    <li><a href="/turboluapp-pc/">TurboluApp PC</a></li>
+                </ul>
+            </nav>
+            <nav class="footer-col" aria-label="Yardım ve yasal">
+                <h2>Yardım &amp; Yasal</h2>
+                <ul>
+                    <li><a href="/destek/">Destek &amp; SSS</a></li>
+                    <li><a href="/kurallar/">Sunucu kuralları</a></li>
+                    <li><a href="/gizlilik/">Gizlilik</a></li>
+                    <li><a href="/kullanim-sartlari/">Kullanım şartları</a></li>
+                    <li><a href="/kvkk/">KVKK aydınlatma</a></li>
+                    <li><a href="/cocuk-gizliligi/">Çocuk gizliliği</a></li>
+                </ul>
+            </nav>
+        </div>
+        <div class="wrap footer-bottom">
+            <span>© <span data-yil>2026</span> Turbolu Studios</span>
+            <span class="footer-sep" aria-hidden="true">·</span>
+            <span>GNU GPL v3</span>
+            <span class="footer-made">Türkiye'den, bir fincan kahveyle yapıldı.</span>
+        </div>
+    </footer>
+
+    <script src="../pages.js?v=1"></script>
+    <script src="/site-account.js?v=17"></script>
+</body>
+</html>

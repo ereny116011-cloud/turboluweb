@@ -1190,6 +1190,13 @@ export default {
         // Bildirim aboneliğini sil.
         await deleteKey(`notification_sub:${username}`);
 
+        // Kullanıcıya ait market taleplerini de temizle.
+        const requestKeys = await env.MC_DB.list({ prefix: 'purchase_request:' });
+        for (const k of requestKeys.keys) {
+          const req = await getJSON(k.name);
+          if (req && req.user === username) await deleteKey(k.name);
+        }
+
         // Kullanıcıya ait şifre sıfırlama kodlarını sil.
         const resetKeys = await env.MC_DB.list({ prefix: 'pwd_reset:' });
         for (const k of resetKeys.keys) {

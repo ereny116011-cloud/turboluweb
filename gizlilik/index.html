@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gizlilik Politikası — Turbolu Studios</title>
+    <meta name="description" content="Turbolu Studios gizlilik politikası: hangi verileri topladığımız, neden kullandığımız, kimlerle paylaştığımız ve hakların.">
+    <meta name="color-scheme" content="dark light">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+
+    <link rel="canonical" href="https://turboluweb.wasmer.app/gizlilik/">
+
+    <meta property="og:site_name" content="Turbolu Studios">
+    <meta property="og:title" content="Gizlilik Politikası — Turbolu Studios">
+    <meta property="og:description" content="Turbolu hesabı, sunucular ve site için gizlilik politikası.">
+    <meta property="og:url" content="https://turboluweb.wasmer.app/gizlilik/">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="https://turboluweb.wasmer.app/mc/crpr.webp">
+    <meta name="theme-color" content="#080b18">
+
+    <link rel="icon" href="../mc/crpr.webp" type="image/webp">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="preload" as="font" type="font/woff2" href="../fa/webfonts/fa-solid-900.woff2" crossorigin>
+    <link rel="stylesheet" href="../fa/css/fontawesome.min.css">
+    <link rel="stylesheet" href="../fa/css/solid.min.css">
+    <link rel="stylesheet" href="../style.css?v=17">
+    <link rel="stylesheet" href="../pages.css?v=1">
+
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('theme');
+                var prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+                var mod = saved === 'light' || saved === 'dark' ? saved : (prefersLight ? 'light' : 'dark');
+                if (mod === 'light') document.documentElement.classList.add('light');
+                document.documentElement.style.colorScheme = mod;
+            } catch (e) { /* gizli mod: varsayılan koyu tema */ }
+        })();
+    </script>
+    <link rel="stylesheet" href="../site-polish.css?v=18">
+</head>
+<body>
+
+    <a class="skip-link" href="#icerik">İçeriğe geç</a>
+
+    <header class="site-header">
+        <div class="wrap header-inner">
+            <a class="brand" href="/">
+                <img src="../mc/crpr.webp" alt="" width="28" height="28" fetchpriority="high" decoding="async">
+                <span>Turbolu Studios</span>
+            </a>
+
+            <nav class="site-nav" aria-label="Ana menü">
+                <a href="/"><i class="fa-solid fa-house" aria-hidden="true"></i>Ana Sayfa</a>
+                <a href="/mc/"><i class="fa-solid fa-cube" aria-hidden="true"></i>Java</a>
+                <a href="/bedrock/"><i class="fa-solid fa-layer-group" aria-hidden="true"></i>Bedrock</a>
+                <a href="/destek/"><i class="fa-solid fa-circle-question" aria-hidden="true"></i>Destek</a>
+                <a href="/kurallar/"><i class="fa-solid fa-scroll" aria-hidden="true"></i>Kurallar</a>
+                <a href="/galeri/"><i class="fa-solid fa-images" aria-hidden="true"></i>Galeri</a>
+            </nav>
+
+            <button id="themeToggle" type="button" class="icon-btn" aria-label="Tema değiştir" title="Tema değiştir">
+                <i class="fa-solid fa-moon" aria-hidden="true"></i>
+            </button>
+        </div>
+    </header>
+
+    <main id="icerik" class="page-main">
+        <div class="wrap">
+            <header class="page-hero">
+                <nav class="breadcrumb" aria-label="Sayfa yolu">
+                    <a href="/">Ana Sayfa</a>
+                    <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                    <span aria-current="page">Gizlilik Politikası</span>
+                </nav>
+                <p class="eyebrow"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i>Gizlilik</p>
+                <h1>Gizlilik Politikası</h1>
+                <p class="lead">
+                    Turbolu Studios olarak hangi verileri topladığımızı, neden kullandığımızı,
+                    kimlerle paylaştığımızı ve haklarını açıkça anlatıyoruz.
+                </p>
+                <p class="page-meta">
+                    <span><i class="fa-regular fa-calendar" aria-hidden="true"></i> Son güncelleme: 3 Aralık 2026</span>
+                    <span class="dot" aria-hidden="true">·</span>
+                    <span>Yürürlük: 3 Aralık 2026</span>
+                </p>
+            </header>
+
+            <div class="doc-layout">
+                <aside class="doc-nav" aria-label="Gizlilik başlıkları">
+                    <h2>İçindekiler</h2>
+                    <ul>
+                        <li><a href="#sorumlu">Veri sorumlusu</a></li>
+                        <li><a href="#veriler">Toplanan veriler</a></li>
+                        <li><a href="#amaclar">Kullanım amaçları</a></li>
+                        <li><a href="#hukuk">Hukuki sebepler</a></li>
+                        <li><a href="#paylasim">Paylaşım</a></li>
+                        <li><a href="#cerez">Çerez ve yerel depolama</a></li>
+                        <li><a href="#saklama">Saklama</a></li>
+                        <li><a href="#guvenlik">Güvenlik</a></li>
+                        <li><a href="#haklar">Hakların</a></li>
+                        <li><a href="#silme">Hesap silme</a></li>
+                        <li><a href="#cocuk">Çocuklar</a></li>
+                        <li><a href="#degisiklik">Değişiklikler</a></li>
+                    </ul>
+                    <div class="doc-nav-extra">
+                        <ul>
+                            <li><a href="/kvkk/">KVKK aydınlatma metni</a></li>
+                            <li><a href="/cocuk-gizliligi/">Çocuk gizliliği</a></li>
+                        </ul>
+                    </div>
+                </aside>
+
+                <div class="doc-body">
+                    <section class="doc-section" id="sorumlu">
+                        <h2>1. Veri sorumlusu</h2>
+                        <p>
+                            Bu site ve Turbolu hesap sistemi, bağımsız bir stüdyo olan <strong>Turbolu Studios</strong>
+                            tarafından işletilir. Kişisel verilerin işlenmesinden sorumlu taraf Turbolu Studios'tur.
+                        </p>
+                        <p>
+                            Gizlilikle ilgili soru ve talepler için:
+                            <a href="mailto:ereny116011@gmail.com?subject=Turbolu%20gizlilik%20talebi">ereny116011@gmail.com</a>.
+                        </p>
+                    </section>
+
+                    <section class="doc-section" id="veriler">
+                        <h2>2. Toplanan veriler</h2>
+                        <p>Aşağıdaki veriler, hizmeti sunmak için gerekli olduğu ölçüde işlenir:</p>
+
+                        <div class="doc-card">
+                            <h3>Hesap bilgileri</h3>
+                            <ul>
+                                <li>Kullanıcı adı, e-posta adresi ve parolanın tuzlanmış PBKDF2-SHA256 özeti (parolanın kendisi tutulmaz)</li>
+                                <li>Oturum token'ı, puan bakiyesi, platform tercihi, hesap oluşturma ve son giriş tarihi</li>
+                                <li>Yönetici hesapları için yetki bilgisi; yasaklama durumunda ceza türü, sebebi ve tarihi</li>
+                            </ul>
+                        </div>
+
+                        <div class="doc-card">
+                            <h3>Profil bilgileri</h3>
+                            <ul>
+                                <li>Java ve Bedrock Minecraft oyuncu adları</li>
+                                <li>Doğum tarihi (yalnızca 13 yaş altı hediye uygunluğunu hesaplamak için; diğer oyunculara gösterilmez)</li>
+                                <li>Profil görseli, durum metni, tema ve dil tercihi, hesap kurulum durumu</li>
+                            </ul>
+                        </div>
+
+                        <div class="doc-card">
+                            <h3>Kullanım ve işlem bilgileri</h3>
+                            <ul>
+                                <li>Market satın alma talepleri, ürün adı, fiyat, talep durumu ve tarih</li>
+                                <li>Çocuk hediyeleri için yaş uygunluğu; hediye listesinin görüntülenmesi</li>
+                                <li>Bildirim aboneliği (tarayıcı push uç noktası ve anahtarları)</li>
+                                <li>Şifre sıfırlama kodu ve son kullanma bilgisi</li>
+                            </ul>
+                        </div>
+
+                        <div class="doc-card">
+                            <h3>Sosyal giriş bilgileri</h3>
+                            <ul>
+                                <li>Sağlayıcı adı (GitHub, Google, Microsoft veya Xbox), sağlayıcıdaki kullanıcı kimliği ve bağlı Turbolu hesabı</li>
+                                <li>Sağlayıcı e-postayı doğrulanmış olarak döndürdüyse e-posta adresi</li>
+                            </ul>
+                        </div>
+
+                        <div class="doc-card">
+                            <h3>Teknik veriler</h3>
+                            <ul>
+                                <li>Giriş denemelerini sınırlamak için IP adresi ve deneme sayısı (15 dakika tutulur)</li>
+                                <li>Cloudflare'in isteklerle birlikte sunduğu ülke ve temel bağlantı bilgileri</li>
+                                <li>Sunucu ve site güvenliği için tutulan sınırlı hata/erişim kayıtları</li>
+                            </ul>
+                        </div>
+                    </section>
+
+                    <section class="doc-section" id="amaclar">
+                        <h2>3. Kullanım amaçları</h2>
+                        <ul>
+                            <li>Hesap oluşturma, giriş, oturum yönetimi ve parola sıfırlama</li>
+                            <li>Profil, Minecraft adları ve çocuk hediyesi uygunluğunu gösterme</li>
+                            <li>Market taleplerini oluşturma, sonuçlandırma ve puan iadesi</li>
+                            <li>Yasaklama, itiraz ve topluluk güvenliği süreçlerini yürütme</li>
+                            <li>Tarayıcı bildirimleri ve site tercihlerini hatırlama</li>
+                            <li>Kötüye kullanım, spam, bot ve yetkisiz erişim girişimlerini önleme</li>
+                            <li>Yasal yükümlülükleri yerine getirme ve talepleri yanıtlama</li>
+                        </ul>
+                        <div class="callout">
+                            <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                            <div>Verilerini reklam profili oluşturmak, satmak veya izinsiz pazarlama için kullanmıyoruz.</div>
+                        </div>
+                    </section>
+
+                    <section class="doc-section" id="hukuk">
+                        <h2>4. Hukuki sebepler</h2>
+                        <p>
+                            Kişisel veriler; sözleşmenin kurulması ve ifası, hukuki yükümlülüklerin yerine
+                            getirilmesi, güvenliğin sağlanmasına yönelik meşru menfaat ve gerektiğinde açık
+                            rıza hukuki sebeplerine dayanılarak işlenir. Doğum tarihi gibi özel nitelik
+                            taşımayan ancak çocuklara ilişkin veriler, yalnızca çocuk hediye uygunluğu ve
+                            veli taleplerinin yürütülmesi için kullanılır.
+                        </p>
+                    </section>
+
+                    <section class="doc-section" id="paylasim">
+                        <h2>5. Kimlerle paylaşıyoruz?</h2>
+                        <p>
+                            Verilerin tamamı satılmaz veya reklam amacıyla üçüncü taraflara verilmez.
+                            Hizmetin çalışması için aşağıdaki altyapı sağlayıcılarıyla sınırlı ölçüde
+                            paylaşılır:
+                        </p>
+                        <ul>
+                            <li><strong>Cloudflare</strong> — Worker API, veri tabanı ve güvenlik altyapısı</li>
+                            <li><strong>Wasmer</strong> — statik site barındırma</li>
+                            <li><strong>OpenMail</strong> — şifre sıfırlama e-postasının gönderimi</li>
+                            <li><strong>Google, GitHub, Microsoft / Xbox</strong> — yalnızca senin başlattığın sosyal giriş akışında kimlik doğrulama</li>
+                            <li><strong>Google Fonts</strong> — yazı tipleri; tarayıcın doğrudan Google sunucularına bağlanır</li>
+                            <li><strong>mcstatus.io ve mcsrvstat.us</strong> — sunucu durumu; tarayıcın bu servislere doğrudan istek gönderir</li>
+                        </ul>
+                        <p>
+                            Bu sağlayıcıların sunucuları yurt dışında bulunabilir. Aktarımlar, KVKK'nın
+                            öngördüğü şartlar ve sağlayıcıların veri işleme taahhütleri çerçevesinde yapılır.
+                            Yasal olarak yetkili mercilerin usulüne uygun talepleri saklıdır.
+                        </p>
+                    </section>
+
+                    <section class="doc-section" id="cerez">
+                        <h2>6. Çerezler ve yerel depolama</h2>
+                        <p>
+                            Sitede reklam veya analiz çerezi kullanılmaz. Tarayıcının yerel depolamasında
+                            (<code>localStorage</code>) şu bilgiler tutulur:
+                        </p>
+                        <ul>
+                            <li><code>token</code> — oturumunu açık tutan erişim anahtarı</li>
+                            <li>Kullanıcı adı ve temel hesap bilgileri</li>
+                            <li><code>theme</code> — açık/koyu tema tercihi</li>
+                            <li>Bildirim aboneliği ve site tercihleri (tarayıcı izin verirse)</li>
+                        </ul>
+                        <p>
+                            Bu bilgileri tarayıcı ayarlarından temizleyebilirsin. Token silindiğinde oturumun
+                            kapanır; hesabın ve sunucu kayıtların silinmez.
+                        </p>
+                        <div class="callout is-neutral">
+                            <i class="fa-solid fa-cookie-bite" aria-hidden="true"></i>
+                            <div>Google Fonts ve durum servisleri kendi gizlilik politikalarına tabidir; bu servislere yapılan isteklerde IP adresin onlara iletilir.</div>
+                        </div>
+                    </section>
+
+                    <section class="doc-section" id="saklama">
+                        <h2>7. Saklama süreleri</h2>
+                        <ul>
+                            <li><strong>Hesap ve profil:</strong> Hesabın açık olduğu sürece; silme talebinden sonra makul süre içinde silinir.</li>
+                            <li><strong>Market talepleri:</strong> Hesabınla ilişkili olduğu sürece; hesap silinince temizlenir.</li>
+                            <li><strong>Giriş denemeleri:</strong> Yaklaşık 15 dakika.</li>
+                            <li><strong>Şifre sıfırlama kodu:</strong> Kısa ömürlü; kullanıldığında veya süresi dolduğunda geçersiz olur.</li>
+                            <li><strong>Bildirim aboneliği:</strong> Abonelikten çıkana veya hesap silinene kadar.</li>
+                            <li><strong>Yasaklama kayıtları:</strong> Topluluk güvenliği ve itiraz süreçleri için hesap silinene kadar saklanabilir.</li>
+                        </ul>
+                    </section>
+
+                    <section class="doc-section" id="guvenlik">
+                        <h2>8. Güvenlik</h2>
+                        <p>
+                            Parolalar düz metin olarak tutulmaz; tuzlanmış PBKDF2-SHA256 özeti ile saklanır.
+                            Site ve API trafiği HTTPS üzerinden gider. Giriş denemeleri sınırlandırılır,
+                            yönetici işlemleri ayrı yetki kontrolünden geçer.
+                        </p>
+                        <p>
+                            Hiçbir sistem %100 güvenli değildir. Şüpheli bir erişim fark edersen parolanı
+                            değiştir ve bize bildir. Parolanı, doğrulama kodunu veya token'ını kimseyle
+                            paylaşma; yetkililer bunları istemez.
+                        </p>
+                    </section>
+
+                    <section class="doc-section" id="haklar">
+                        <h2>9. Hakların</h2>
+                        <p>Kişisel verilerinle ilgili olarak şunları talep edebilirsin:</p>
+                        <ul>
+                            <li>Hangi verilerin işlendiğini ve amacını öğrenme</li>
+                            <li>Yanlış veya eksik verilerin düzeltilmesini isteme</li>
+                            <li>Silinmesini veya yok edilmesini isteme</li>
+                            <li>İşlemenin sınırlandırılmasını ve itiraz etme</li>
+                            <li>Verilerin bir kopyasını isteme</li>
+                            <li>Zararın giderilmesini talep etme</li>
+                        </ul>
+                        <p>
+                            Talebini <a href="mailto:ereny116011@gmail.com?subject=Turbolu%20KVKK%20ba%C5%9Fvurusu">ereny116011@gmail.com</a>
+                            adresine, kayıtlı e-posta adresinden gönder. Kimliğini doğrulamak için hesap
+                            bilgilerini isteyebiliriz. Başvurular en geç 30 gün içinde yanıtlanır.
+                            Ayrıntılı süreç: <a href="/kvkk/#basvuru">KVKK Aydınlatma Metni</a>.
+                        </p>
+                    </section>
+
+                    <section class="doc-section" id="silme">
+                        <h2>10. Hesap silme</h2>
+                        <p>
+                            Hesabının silinmesini istiyorsan kayıtlı e-posta adresinden
+                            <a href="mailto:ereny116011@gmail.com?subject=Turbolu%20hesap%20silme%20talebi">ereny116011@gmail.com</a>
+                            adresine yaz. Talebin doğrulandığında:
+                        </p>
+                        <ul>
+                            <li>Hesap kaydın ve profil bilgilerin silinir.</li>
+                            <li>Sosyal giriş bağlantıların kaldırılır.</li>
+                            <li>Bildirim aboneliğin ve şifre sıfırlama kodların silinir.</li>
+                            <li>Market taleplerin hesabınla birlikte temizlenir.</li>
+                        </ul>
+                        <p>
+                            Yasaklama kayıtları, güvenlik ve itiraz süreçleri için sınırlı süre daha
+                            saklanabilir. Hesap silindikten sonra aynı kullanıcı adıyla yeniden kayıt
+                            olabilirsin; ancak eski puan ve ürünler geri gelmez.
+                        </p>
+                    </section>
+
+                    <section class="doc-section" id="cocuk">
+                        <h2>11. Çocuklar</h2>
+                        <p>
+                            13 yaş altındaki kullanıcılar için ayrı bir bilgilendirme sayfamız var.
+                            Çocuk hesaplarında doğum tarihi yalnızca yaş uygunluğu için kullanılır,
+                            reklam veya profilleme yapılmaz.
+                        </p>
+                        <p><a href="/cocuk-gizliligi/">Çocuk Gizliliği ve Veli Bilgilendirmesi</a></p>
+                    </section>
+
+                    <section class="doc-section" id="degisiklik">
+                        <h2>12. Değişiklikler ve iletişim</h2>
+                        <p>
+                            Bu politika, hizmetler veya mevzuat değiştiğinde güncellenebilir. Güncel sürüm
+                            bu sayfada yayınlanır; önemli değişiklikler duyurular bölümünde bildirilir.
+                        </p>
+                        <p>
+                            Sorular için <a href="/destek/#iletisim">Destek &amp; SSS</a> sayfasını veya
+                            <a href="mailto:ereny116011@gmail.com">ereny116011@gmail.com</a> adresini kullanabilirsin.
+                        </p>
+                    </section>
+
+                    <nav class="doc-footer-nav" aria-label="İlgili sayfalar">
+                        <a href="/kvkk/"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> KVKK aydınlatma</a>
+                        <a href="/kullanim-sartlari/">Kullanım Şartları <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="wrap footer-grid">
+            <div class="footer-about">
+                <a class="footer-brandline" href="/">
+                    <img src="../mc/crpr.webp" alt="" width="22" height="22" loading="lazy" decoding="async">
+                    Turbolu Studios
+                </a>
+                <p>Java ve Bedrock Minecraft sunucuları, Turbolu Tıkla ve TurboluApp PC.</p>
+                <p>© <span data-yil>2026</span> Turbolu Studios · GNU GPL v3</p>
+            </div>
+            <nav class="footer-col" aria-label="Sunucular">
+                <h2>Sunucular</h2>
+                <ul>
+                    <li><a href="/mc/">TurboluMC Java</a></li>
+                    <li><a href="/bedrock/">Turbolu Bedrock</a></li>
+                    <li><a href="/tikla/">Turbolu Tıkla</a></li>
+                    <li><a href="/turboluapp-pc/">TurboluApp PC</a></li>
+                </ul>
+            </nav>
+            <nav class="footer-col" aria-label="Yardım ve yasal">
+                <h2>Yardım &amp; Yasal</h2>
+                <ul>
+                    <li><a href="/destek/">Destek &amp; SSS</a></li>
+                    <li><a href="/kurallar/">Sunucu kuralları</a></li>
+                    <li><a href="/gizlilik/">Gizlilik</a></li>
+                    <li><a href="/kullanim-sartlari/">Kullanım şartları</a></li>
+                    <li><a href="/kvkk/">KVKK aydınlatma</a></li>
+                    <li><a href="/cocuk-gizliligi/">Çocuk gizliliği</a></li>
+                </ul>
+            </nav>
+        </div>
+        <div class="wrap footer-bottom">
+            <span>© <span data-yil>2026</span> Turbolu Studios</span>
+            <span class="footer-sep" aria-hidden="true">·</span>
+            <span>GNU GPL v3</span>
+            <span class="footer-made">Türkiye'den, bir fincan kahveyle yapıldı.</span>
+        </div>
+    </footer>
+
+    <script src="../pages.js?v=1"></script>
+    <script src="/site-account.js?v=17"></script>
+</body>
+</html>

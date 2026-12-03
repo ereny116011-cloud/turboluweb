@@ -208,13 +208,15 @@ p { text-wrap: pretty; }
   background: var(--surface-2);
 }
 
-.site-nav a[aria-current="location"] {
+.site-nav a[aria-current="location"],
+.site-nav a[aria-current="page"] {
   color: var(--accent);
   background: var(--accent-soft);
   box-shadow: inset 0 0 0 1px var(--accent-border);
 }
 
-.site-nav a[aria-current="location"] i { opacity: 1; }
+.site-nav a[aria-current="location"] i,
+.site-nav a[aria-current="page"] i { opacity: 1; }
 
 .icon-btn {
   width: 32px;
@@ -803,6 +805,87 @@ p { text-wrap: pretty; }
 .footer-sep { opacity: 0.5; }
 
 .footer-made { margin-left: auto; }
+
+/* Alt bilgi: bağlantı sütunları */
+.footer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.8fr) minmax(0, 0.8fr);
+  gap: 30px;
+  align-items: start;
+  padding-block: 34px 28px;
+}
+
+.footer-about p {
+  max-width: 38ch;
+  font-size: 0.84rem;
+  color: var(--text-dim);
+}
+
+.footer-about p + p { margin-top: 8px; }
+
+.footer-brandline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 0.95rem;
+  font-weight: 650;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.footer-brandline img { border-radius: 6px; }
+
+.footer-col h2 {
+  margin-bottom: 10px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.footer-col ul {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer-col a {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.footer-col a:hover { color: var(--accent); }
+
+.footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-block: 16px 20px;
+  border-top: 1px solid var(--border);
+  font-size: 0.78rem;
+  color: var(--text-dim);
+}
+
+.footer-bottom .footer-made { margin-left: auto; }
+
+@media (max-width: 860px) {
+  .footer-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .footer-about { grid-column: 1 / -1; }
+}
+
+@media (max-width: 520px) {
+  .footer-grid { grid-template-columns: 1fr; gap: 22px; }
+  .footer-bottom .footer-made { margin-left: 0; width: 100%; }
+}
 
 /* ---------- Duyurular ---------- */
 .duyuru-listesi { display: grid; gap: 8px; }
