@@ -330,7 +330,7 @@ p { text-wrap: pretty; }
   border-color: var(--border-strong);
 }
 
-/* ---------- Hero: creeper eskizi ---------- */
+/* ---------- Hero: creeper görseli ---------- */
 .hero-visual {
   min-width: 0;
   display: flex;
@@ -339,42 +339,8 @@ p { text-wrap: pretty; }
 }
 
 .creeper-art {
-  position: relative;
   width: min(100%, 400px);
-  aspect-ratio: 1 / 1;
-  transform: rotate(8deg);
-}
-
-.creeper-scribble {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  color: var(--accent);
-  overflow: visible;
-}
-
-.creeper-scribble path {
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.creeper-scribble .s-glow { stroke-width: 26; opacity: 0.08; }
-.creeper-scribble .s-fill { fill: currentColor; stroke: none; opacity: 0.1; }
-.creeper-scribble .s-line { stroke-width: 5; opacity: 0.3; }
-.creeper-scribble .s-line-2 { opacity: 0.18; }
-.creeper-scribble .s1 { stroke-width: 8; opacity: 0.5; }
-.creeper-scribble .s2 { stroke-width: 5; opacity: 0.35; }
-.creeper-scribble .s4 { stroke-width: 6; opacity: 0.45; }
-.creeper-scribble .s5 { stroke-width: 4; opacity: 0.38; }
-
-.creeper-face {
-  position: absolute;
-  inset: 18%;
-  width: 64%;
-  height: 64%;
+  height: auto;
   filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.35));
 }
 
@@ -793,7 +759,7 @@ p { text-wrap: pretty; }
 @media (max-width: 640px) {
   .wrap { padding-inline: 18px; }
   .hero { padding-block: 48px 40px; }
-  .creeper-art { width: min(100%, 300px); transform: rotate(6deg); }
+  .creeper-art { width: min(100%, 300px); }
   .lead { font-size: 1rem; }
   .section { padding-block: 44px; }
   .grid { grid-template-columns: 1fr; }
@@ -830,7 +796,7 @@ p { text-wrap: pretty; }
 /* Açık tema: gölgeler daha yumuşak, kenarlıklar net kalır. */
 .light .card { box-shadow: inset 0 1px 0 #fff; }
 .light .card:hover { box-shadow: 0 14px 28px rgba(15, 23, 42, 0.09), inset 0 1px 0 #fff; }
-.light .creeper-face { filter: drop-shadow(0 16px 26px rgba(15, 23, 42, 0.18)); }
+.light .creeper-art { filter: drop-shadow(0 16px 26px rgba(15, 23, 42, 0.18)); }
 .light .card-muted:hover { box-shadow: inset 0 1px 0 #fff; transform: none; }
 /* ---------- Topluluk bandı ---------- */
 .community-band {
