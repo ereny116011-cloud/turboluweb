@@ -619,7 +619,7 @@ export default {
         const hash = await hashPassword(password);
         const token = crypto.randomUUID();
         const user = {
-          username, password: hash, token, balance: 0,
+          username, password: hash, token, balance: 0, points: 0,
           icon: '', status: 'Online', theme: 'dark', language: 'tr', isAdmin: false,
           email: email,
           platform: platformValue(platform),
@@ -1062,11 +1062,66 @@ export default {
         return json({ success: true });
       }
 
+      // === TOPLULUK SIRALAMASI (herkese açık) ===
+      // Sıralama puanı market bakiyesinden ayrıdır; panelden elle verilir.
+      if (path === '/api/leaderboard' && method === 'GET') {
+        const hamLimit = url.searchParams.get('limit');
+        const istenen = hamLimit === null ? NaN : Number(hamLimit);
+        const limit = Number.isFinite(istenen) ? Math.min(50, Math.max(1, Math.trunc(istenen))) : 20;
+        const keys = await env.MC_DB.list({ prefix: 'user:' });
+        const list = [];
+        for (const k of keys.keys) {
+          const user = await getJSON(k.name);
+          if (!user || user.isAdmin) continue;
+          if (banActive(user)) continue;
+          const points = Number(user.points) || 0;
+          if (points <= 0) continue;
+          list.push({
+            username: user.username,
+            points,
+            icon: user.icon || ''
+          });
+        }
+        list.sort((a, b) => b.points - a.points || String(a.username).localeCompare(String(b.username), 'tr'));
+        return json(list.slice(0, limit));
+      }
+
       // === ADMIN İŞLEMLERİ ===
       async function requireAdmin(request) {
         const user = await getUser(request.headers.get('Authorization'));
         if (!user || !user.isAdmin) return null;
         return user;
+      }
+
+      // === SIRALAMA PUANI (yönetici) ===
+      // Puanlar etkinlik ve topluluk katkısı karşılığında elle verilir.
+      // Market bakiyesine dokunmaz; negatif miktar düzeltme için kullanılır.
+      if (path === '/api/admin/points' && method === 'POST') {
+        const admin = await requireAdmin(request);
+        if (!admin) return json({ error: 'Yetkisiz' }, 403);
+
+        const govde = (await request.json().catch(() => null)) || {};
+        const username = normalizeUsername(govde.username);
+        const miktar = Math.trunc(Number(govde.amount));
+        const neden = String(govde.reason || '').trim().slice(0, 200);
+        if (!username) return json({ error: 'Kullanıcı adı gerekli' }, 400);
+        if (!Number.isFinite(miktar) || miktar === 0) return json({ error: 'Geçerli bir puan miktarı gir.' }, 400);
+        if (Math.abs(miktar) > 100000) return json({ error: 'Tek seferde en fazla 100000 puan verilebilir.' }, 400);
+
+        const user = await getJSON(`user:${username}`);
+        if (!user) return json({ error: 'Kullanıcı bulunamadı' }, 404);
+
+        const yeniPuan = Math.max(0, (Number(user.points) || 0) + miktar);
+        user.points = yeniPuan;
+        await putJSON(`user:${user.username}`, user);
+
+        const kayitId = crypto.randomUUID();
+        await putJSON(`point_log:${kayitId}`, {
+          id: kayitId, user: user.username, amount: miktar, result: yeniPuan,
+          reason: neden, by: admin.username, date: new Date().toISOString()
+        });
+
+        return json({ success: true, username: user.username, points: yeniPuan });
       }
 
       // === KAYITLI HESAPLARI YÖNETME (yönetici) ===
@@ -1083,6 +1138,7 @@ export default {
             username: user.username,
             email: user.email || '',
             balance: Number(user.balance) || 0,
+            points: Number(user.points) || 0,
             isAdmin: Boolean(user.isAdmin),
             platform: user.platform || 'all',
             icon: user.icon || '',

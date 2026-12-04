@@ -918,3 +918,27 @@ ul, ol { list-style: none; }
 .light .feature-item:hover { box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08), inset 0 1px 0 #fff; }
 .light .btn-green:hover { box-shadow: 0 8px 22px rgba(22, 163, 74, 0.16); }
 .light .modal-content { box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18), inset 0 1px 0 #fff; }
+/* ========== CANLI OYUNCU ADLARI ========== */
+.server-player-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--glass-border);
+}
+
+.server-player-list[hidden] { display: none; }
+
+.server-player {
+  max-width: 100%;
+  padding: 3px 9px;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  background: var(--surface-3);
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

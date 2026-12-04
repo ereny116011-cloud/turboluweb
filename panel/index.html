@@ -389,6 +389,7 @@
             { id: 'hediyeler',   ad: 'Çocuk Hediyeleri', ikon: 'fa-gift' },
             { id: 'talepler',    ad: 'Talepler',    ikon: 'fa-clipboard-list' },
             { id: 'uyeler',      ad: 'Üyeler',      ikon: 'fa-users' },
+            { id: 'puanlar',     ad: 'Sıralama Puanı', ikon: 'fa-ranking-star' },
             { id: 'tikla',       ad: 'Tıkla Sürümü', ikon: 'fa-mobile-screen-button' },
             { id: 'sunucu-sürümü', ad: 'Sunucu Sürümü', ikon: 'fa-cube' }
         ];
@@ -408,7 +409,8 @@
             $('#icerik').innerHTML = '<div class="bos">Yükleniyor...</div>';
             ({ duyurular: duyurularCiz, haberler: haberlerCiz, kampanyalar: kampanyalarCiz,
                market: marketCiz, hediyeler: hediyelerCiz, talepler: taleplerCiz,
-               uyeler: uyelerCiz, tikla: tiklaCiz, 'sunucu-sürümü': sunucuSürümüCiz })[id]();
+               uyeler: uyelerCiz, puanlar: puanlarCiz, tikla: tiklaCiz,
+               'sunucu-sürümü': sunucuSürümüCiz })[id]();
         }
 
         async function tiklaCiz() {
@@ -835,7 +837,8 @@
                                 </h3>
                                 <div class="meta">
                                     <span class="rozet"><i class="fa-solid fa-envelope"></i> ${esc(u.email || 'E-posta yok')}</span>
-                                    <span class="rozet"><i class="fa-solid fa-coins"></i> ${esc(u.balance)} puan</span>
+                                    <span class="rozet"><i class="fa-solid fa-coins"></i> ${esc(u.balance)} bakiye</span>
+                                    <span class="rozet"><i class="fa-solid fa-star"></i> ${esc(u.points || 0)} sıralama puanı</span>
                                     <span class="rozet">${PLATFORM_AD[u.platform] || 'Tüm platformlar'}</span>
                                     ${u.lastLogin ? `<span class="rozet"><i class="fa-solid fa-clock"></i> Son giriş: ${tarih(u.lastLogin)}</span>` : ''}
                                 </div>
@@ -861,6 +864,113 @@
                     });
                 });
             }
+        }
+
+        /* ---------- Sıralama puanı ---------- */
+        async function puanlarCiz() {
+            let liste;
+            try {
+                liste = await api('/api/admin/users');
+            } catch (_) {
+                liste = null;
+            }
+
+            if (!Array.isArray(liste)) {
+                $('#icerik').innerHTML = '<div class="bos">Üye listesi alınamadı. Yetkin olduğundan emin ol.</div>';
+                return;
+            }
+
+            const uyeler = liste.filter(u => !u.isAdmin).slice().sort((a, b) => {
+                const fark = (Number(b.points) || 0) - (Number(a.points) || 0);
+                return fark || String(a.username).localeCompare(String(b.username), 'tr');
+            });
+            const puanlilar = uyeler.filter(u => (Number(u.points) || 0) > 0);
+
+            $('#icerik').innerHTML = `
+                <div class="bolum">
+                    <section class="card">
+                        <h2 class="bolum-baslik">Puan ver</h2>
+                        <form id="puanForm">
+                            <label for="puanUye">Kullanıcı adı</label>
+                            <input id="puanUye" list="puanUyeler" type="text" required autocomplete="off" placeholder="Oyuncu adı">
+                            <datalist id="puanUyeler">
+                                ${uyeler.map(u => `<option value="${esc(u.username)}"></option>`).join('')}
+                            </datalist>
+                            <label for="puanMiktar">Puan (eksi değer düşer)</label>
+                            <input id="puanMiktar" type="number" step="1" min="-100000" max="100000" required placeholder="10">
+                            <label for="puanNeden">Neden (isteğe bağlı)</label>
+                            <input id="puanNeden" type="text" maxlength="200" placeholder="Hafta sonu etkinliği birincisi">
+                            <button class="btn btn-primary" type="submit"><i class="fa-solid fa-star" aria-hidden="true"></i> Puanı kaydet</button>
+                        </form>
+                        <p class="yardim">Sıralama puanı market bakiyesinden ayrıdır. Burada verdiğin puanlar portalın topluluk sıralamasında görünür.</p>
+                    </section>
+                    <section>
+                        <h2 class="bolum-baslik">Sıralama (${puanlilar.length} puanlı hesap)</h2>
+                        <div class="liste">
+                            ${puanlilar.length ? puanlilar.map((u, i) => `
+                                <div class="oge">
+                                    <div class="oge-icerik">
+                                        <h3>
+                                            ${i + 1}. ${esc(u.username)}
+                                            ${u.banned ? '<span class="rozet rozet-kirmizi"><i class="fa-solid fa-ban"></i> Yasaklı</span>' : ''}
+                                        </h3>
+                                        <div class="meta">
+                                            <span class="rozet rozet-yesil"><i class="fa-solid fa-star"></i> ${esc(Number(u.points) || 0)} puan</span>
+                                            <span class="rozet"><i class="fa-solid fa-coins"></i> ${esc(u.balance || 0)} bakiye</span>
+                                        </div>
+                                    </div>
+                                    <div class="oge-aksiyon">
+                                        <button class="btn btn-ghost btn-sm" type="button" data-puan-artir="${esc(u.username)}">+10</button>
+                                    </div>
+                                </div>`).join('') : '<div class="bos">Henüz sıralama puanı verilmedi. Soldaki formdan ilk puanı vererek başla.</div>'}
+                        </div>
+                    </section>
+                </div>`;
+
+            const puanKaydet = async (username, amount, reason) => {
+                try {
+                    const d = await api('/api/admin/points', {
+                        method: 'POST',
+                        body: JSON.stringify({ username, amount, reason })
+                    });
+                    if (d.error) {
+                        bildir(d.error, true);
+                        return false;
+                    }
+                    bildir(d.username + ' → ' + d.points + ' puan', false);
+                    return true;
+                } catch (_) {
+                    bildir('Sunucuya ulaşılamadı; puan kaydedilemedi.', true);
+                    return false;
+                }
+            };
+
+            const form = $('#puanForm');
+            if (form) {
+                form.addEventListener('submit', async (event) => {
+                    event.preventDefault();
+                    const username = $('#puanUye').value.trim();
+                    const amount = Number($('#puanMiktar').value);
+                    const reason = $('#puanNeden').value.trim();
+                    if (!username || !Number.isFinite(amount) || amount === 0) {
+                        bildir('Kullanıcı adı ve sıfırdan farklı bir puan gir.', true);
+                        return;
+                    }
+                    const btn = form.querySelector('button[type="submit"]');
+                    if (btn) btn.disabled = true;
+                    if (await puanKaydet(username, amount, reason)) puanlarCiz();
+                    else if (btn) btn.disabled = false;
+                });
+            }
+
+            document.querySelectorAll('[data-puan-artir]').forEach((dugme) => {
+                dugme.addEventListener('click', async () => {
+                    const username = dugme.getAttribute('data-puan-artir');
+                    dugme.disabled = true;
+                    if (await puanKaydet(username, 10, 'Hızlı ödül')) puanlarCiz();
+                    else dugme.disabled = false;
+                });
+            });
         }
 
         function yasakModalAc(username) {

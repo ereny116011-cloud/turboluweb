@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sayfa bulunamadı — Turbolu Studios</title>
+    <meta name="description" content="Aradığın sayfa bulunamadı. Turbolu Studios ana sayfasına dönerek projelere ve sunuculara ulaşabilirsin.">
+    <meta name="robots" content="noindex, follow">
+    <meta name="color-scheme" content="dark light">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta name="theme-color" content="#080b18">
+
+    <link rel="icon" href="mc/crpr.webp" type="image/webp">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="preload" as="font" type="font/woff2" href="fa/webfonts/fa-solid-900.woff2" crossorigin>
+    <link rel="stylesheet" href="fa/css/fontawesome.min.css">
+    <link rel="stylesheet" href="fa/css/solid.min.css">
+    <link rel="stylesheet" href="style.css?v=19">
+    <link rel="stylesheet" href="pages.css?v=3">
+
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('theme');
+                var prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+                var mod = saved === 'light' || saved === 'dark' ? saved : (prefersLight ? 'light' : 'dark');
+                if (mod === 'light') document.documentElement.classList.add('light');
+                document.documentElement.style.colorScheme = mod;
+            } catch (e) { /* gizli mod: varsayılan koyu tema */ }
+        })();
+    </script>
+    <link rel="stylesheet" href="site-polish.css?v=18">
+</head>
+<body>
+
+    <a class="skip-link" href="#icerik">İçeriğe geç</a>
+
+    <header class="site-header">
+        <div class="wrap header-inner">
+            <a class="brand" href="/">
+                <img src="mc/crpr.webp" alt="" width="28" height="28" fetchpriority="high" decoding="async">
+                <span>Turbolu Studios</span>
+            </a>
+
+            <nav class="site-nav" aria-label="Ana menü">
+                <a href="/"><i class="fa-solid fa-house" aria-hidden="true"></i>Ana Sayfa</a>
+                <a href="/mc/"><i class="fa-solid fa-cube" aria-hidden="true"></i>Java</a>
+                <a href="/bedrock/"><i class="fa-solid fa-layer-group" aria-hidden="true"></i>Bedrock</a>
+                <a href="/destek/"><i class="fa-solid fa-circle-question" aria-hidden="true"></i>Destek</a>
+            </nav>
+
+            <button id="themeToggle" type="button" class="icon-btn" aria-label="Tema değiştir" title="Tema değiştir">
+                <i class="fa-solid fa-moon" aria-hidden="true"></i>
+            </button>
+        </div>
+    </header>
+
+    <main id="icerik" class="page-main">
+        <div class="wrap">
+            <section class="notfound">
+                <p class="notfound-code" aria-hidden="true">404</p>
+                <p class="eyebrow"><i class="fa-solid fa-compass" aria-hidden="true"></i>Kayıp sayfa</p>
+                <h1>Burası boş bir dünya.</h1>
+                <p class="lead">
+                    Aradığın sayfa taşınmış, adı değişmiş ya da hiç var olmamış olabilir.
+                    Aşağıdaki bağlantılardan devam edebilirsin.
+                </p>
+
+                <div class="notfound-actions">
+                    <a class="btn btn-primary" href="/">
+                        Ana sayfaya dön <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                    </a>
+                    <a class="btn btn-ghost" href="/destek/">
+                        <i class="fa-solid fa-circle-question" aria-hidden="true"></i> Destek &amp; SSS
+                    </a>
+                </div>
+
+                <div class="notfound-links">
+                    <a class="notfound-link" href="/mc/">
+                        <i class="fa-solid fa-cube" aria-hidden="true"></i>
+                        <span><strong>TurboluMC</strong><small>Java sunucusu ve oyuncu paneli</small></span>
+                    </a>
+                    <a class="notfound-link" href="/bedrock/">
+                        <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+                        <span><strong>Turbolu Bedrock</strong><small>Telefon ve konsoldan katıl</small></span>
+                    </a>
+                    <a class="notfound-link" href="/galeri/">
+                        <i class="fa-solid fa-images" aria-hidden="true"></i>
+                        <span><strong>Galeri</strong><small>Dünya kesitleri ve ekran görüntüleri</small></span>
+                    </a>
+                    <a class="notfound-link" href="/kurallar/">
+                        <i class="fa-solid fa-scroll" aria-hidden="true"></i>
+                        <span><strong>Sunucu kuralları</strong><small>Topluluk kurallarını oku</small></span>
+                    </a>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="wrap footer-grid">
+            <div class="footer-about">
+                <a class="footer-brandline" href="/">
+                    <img src="mc/crpr.webp" alt="" width="22" height="22" loading="lazy" decoding="async">
+                    Turbolu Studios
+                </a>
+                <p>Java ve Bedrock Minecraft sunucuları, Turbolu Tıkla ve TurboluApp PC.</p>
+                <p>© <span data-yil>2026</span> Turbolu Studios · GNU GPL v3</p>
+            </div>
+            <nav class="footer-col" aria-label="Sunucular">
+                <h2>Sunucular</h2>
+                <ul>
+                    <li><a href="/mc/">TurboluMC Java</a></li>
+                    <li><a href="/bedrock/">Turbolu Bedrock</a></li>
+                    <li><a href="/tikla/">Turbolu Tıkla</a></li>
+                    <li><a href="/turboluapp-pc/">TurboluApp PC</a></li>
+                </ul>
+            </nav>
+            <nav class="footer-col" aria-label="Yardım ve yasal">
+                <h2>Yardım &amp; Yasal</h2>
+                <ul>
+                    <li><a href="/destek/">Destek &amp; SSS</a></li>
+                    <li><a href="/#siralama">Sıralama</a></li>
+                    <li><a href="/#topluluk">Topluluk</a></li>
+                    <li><a href="/kurallar/">Sunucu kuralları</a></li>
+                    <li><a href="/galeri/">Galeri</a></li>
+                    <li><a href="/gizlilik/">Gizlilik</a></li>
+                    <li><a href="/kullanim-sartlari/">Kullanım şartları</a></li>
+                    <li><a href="/kvkk/">KVKK aydınlatma</a></li>
+                    <li><a href="/cocuk-gizliligi/">Çocuk gizliliği</a></li>
+                </ul>
+            </nav>
+        </div>
+        <div class="wrap footer-bottom">
+            <span>© <span data-yil>2026</span> Turbolu Studios</span>
+            <span class="footer-sep" aria-hidden="true">·</span>
+            <span>GNU GPL v3</span>
+            <span class="footer-made">Türkiye'den, bir fincan kahveyle yapıldı.</span>
+        </div>
+    </footer>
+
+    <script src="pages.js?v=3"></script>
+</body>
+</html>

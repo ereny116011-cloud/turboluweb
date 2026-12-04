@@ -27,7 +27,7 @@
     <link rel="preload" as="font" type="font/woff2" href="fa/webfonts/fa-solid-900.woff2" crossorigin>
     <link rel="stylesheet" href="fa/css/fontawesome.min.css">
     <link rel="stylesheet" href="fa/css/solid.min.css">
-    <link rel="stylesheet" href="style.css?v=17">
+    <link rel="stylesheet" href="style.css?v=19">
 
     <script type="application/ld+json">
     {
@@ -69,6 +69,8 @@
             <nav class="site-nav" aria-label="Ana menü">
                 <a href="#projeler"><i class="fa-solid fa-cube" aria-hidden="true"></i>Projeler</a>
                 <a href="#duyurular"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i>Duyurular</a>
+                <a href="#siralama"><i class="fa-solid fa-ranking-star" aria-hidden="true"></i>Sıralama</a>
+                <a href="#topluluk"><i class="fa-solid fa-comments" aria-hidden="true"></i>Topluluk</a>
                 <a href="#hakkimizda"><i class="fa-solid fa-circle-info" aria-hidden="true"></i>Hakkımızda</a>
                 <a href="#iletisim"><i class="fa-solid fa-envelope" aria-hidden="true"></i>İletişim</a>
                 <a href="/destek/"><i class="fa-solid fa-circle-question" aria-hidden="true"></i>Destek</a>
@@ -97,45 +99,26 @@
                         <i class="fa-solid fa-envelope" aria-hidden="true"></i> İletişim
                     </a>
                 </div>
-
-                <div class="status-strip" role="status" aria-live="polite">
-                    <span class="live-dot" id="durumNokta" aria-hidden="true"></span>
-                    <span id="durumMetin">Sunucu durumu kontrol ediliyor…</span>
-                    <span class="sep" aria-hidden="true">·</span>
-                    <button class="ip-btn" id="ipBtn" type="button" title="Sunucu adresini kopyala">
-                        <i class="fa-solid fa-server" aria-hidden="true"></i>
-                        <code id="ipMetin">turbolu.mcsh.gg</code>
-                        <span class="kopya" id="ipDurum">kopyala</span>
-                    </button>
-                </div>
             </div>
 
             <div class="hero-visual">
-                <a class="mac-window" href="/mc/">
-                    <div class="mac-bar">
-                        <span class="tl tl-red" aria-hidden="true"></span>
-                        <span class="tl tl-yellow" aria-hidden="true"></span>
-                        <span class="tl tl-green" aria-hidden="true"></span>
-                        <span class="mac-title">turbolu.studio</span>
-                    </div>
-                    <div class="mac-body">
-                        <div class="mac-preview">
-                            <div class="mac-kicker"><span class="live-dot" id="pencereNokta" aria-hidden="true"></span> canlı sunucu</div>
-                            <div class="mac-name">TurboluMC</div>
-                            <p>Java Edition · serbest dünya</p>
-                            <div class="mac-stats">
-                                <div><strong id="pencereOyuncu">—</strong><span>oyuncu</span></div>
-                                <div><strong>7/24</strong><span>topluluk</span></div>
-                                <div><strong>0 ₺</strong><span>katılım</span></div>
-                            </div>
-                        </div>
-                        <div class="mac-ip">
-                            <code>turbolu.mcsh.gg</code>
-                            <span class="mac-open">Panele git <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
-                        </div>
-                    </div>
-                </a>
-                <p class="hero-note">Sunucuya katılmak için adrese tıkla, kopyala ve oyuna yapıştır.<br>Açılmazsa alternatif: <code>51.195.5.85:10558</code></p>
+                <div class="creeper-art" aria-hidden="true">
+                    <svg class="creeper-scribble" viewBox="0 0 420 420" focusable="false">
+                        <path class="s-glow" d="M64 214 C46 116 152 50 258 62 C362 74 398 162 386 248 C374 338 278 388 186 374 C106 362 66 300 64 214 Z"></path>
+                        <path class="s-fill" d="M104 116 L336 94 L354 306 L118 328 Z"></path>
+                        <path class="s-line" d="M14 66 q28 -18 56 0 t56 0 t56 0 t56 0 t56 0 t56 0 t56 0"></path>
+                        <path class="s-line s-line-2" d="M22 108 q28 16 56 0 t56 0 t56 0 t56 0 t56 0 t56 0"></path>
+                        <path class="s-line" d="M10 148 q28 -16 56 0 t56 0 t56 0 t56 0 t56 0 t56 0 t56 0"></path>
+                        <path class="s-line s-line-2" d="M18 274 q28 18 56 0 t56 0 t56 0 t56 0 t56 0 t56 0 t56 0"></path>
+                        <path class="s-line" d="M12 316 q28 -18 56 0 t56 0 t56 0 t56 0 t56 0 t56 0 t56 0"></path>
+                        <path class="s-line s-line-2" d="M24 356 q28 16 56 0 t56 0 t56 0 t56 0 t56 0 t56 0"></path>
+                        <path class="s1" d="M62 214 C44 118 150 48 256 60 C360 72 398 160 386 246 C374 336 278 388 186 374 C106 362 66 304 62 214 Z"></path>
+                        <path class="s2" d="M100 232 C82 160 166 96 252 104 C338 112 362 184 344 254 C326 324 246 352 182 330 C130 312 108 278 100 232 Z"></path>
+                        <path class="s4" d="M54 306 l26 -20 M46 262 l30 -22 M348 96 l30 -24 M368 158 l28 -22 M74 140 l22 -14 M30 190 l24 -18 M360 220 l28 -24 M38 348 l26 -16"></path>
+                        <path class="s5" d="M52 364 l30 -26 l-22 10 l32 -16 l-24 8 l30 -18 M310 70 l28 -18 l-20 6 l30 -12 l-22 4 l28 -14 M318 350 l26 -20 l-20 6 l28 -12 l-22 6 l26 -16 M60 76 l24 -14 l-18 4 l26 -10 l-20 2"></path>
+                    </svg>
+                    <img class="creeper-face" src="mc/crpr.webp" alt="" width="256" height="256" loading="eager" decoding="async">
+                </div>
             </div>
         </section>
 
@@ -211,6 +194,23 @@
             </div>
         </section>
 
+        <section id="topluluk" class="wrap section">
+            <div class="community-band">
+                <div class="community-copy">
+                    <p class="eyebrow"><i class="fa-solid fa-comments" aria-hidden="true"></i>Topluluk</p>
+                    <h2>Sunucunun sohbeti oyunun dışında da sürüyor.</h2>
+                    <p>
+                        Etkinlik duyuruları, takım arkadaşı bulma ve günlük sohbet için topluluk kanalımız
+                        açılıyor. Davet bağlantısı hazır olduğunda burada olacak; o zamana kadar destek
+                        sayfasından bize ulaşabilirsin.
+                    </p>
+                </div>
+                <a class="btn btn-primary" id="toplulukBtn" href="/destek/">
+                    Destek üzerinden ulaş <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                </a>
+            </div>
+        </section>
+
         <section id="duyurular" class="wrap section">
             <div class="section-head">
                 <h2>Duyurular</h2>
@@ -219,6 +219,20 @@
             <div class="duyuru-listesi" id="duyuruListesi" aria-live="polite">
                 <div class="duyuru"><p>Yükleniyor…</p></div>
             </div>
+        </section>
+
+        <section id="siralama" class="wrap section">
+            <div class="section-head">
+                <h2>Topluluk sıralaması</h2>
+                <p>Etkinliklerde ve topluluk katkılarında kazanılan sıralama puanları</p>
+            </div>
+            <div class="rank-list" id="siralamaListesi" aria-live="polite">
+                <div class="rank-empty">Sıralama yükleniyor…</div>
+            </div>
+            <p class="rank-note">
+                Sıralama puanı market bakiyesinden ayrıdır; etkinlik ve katkı ödülü olarak yönetim
+                tarafından verilir.
+            </p>
         </section>
 
         <section id="hakkimizda" class="wrap section">
@@ -289,6 +303,8 @@
                 <h2>Yardım &amp; Yasal</h2>
                 <ul>
                     <li><a href="/destek/">Destek &amp; SSS</a></li>
+                    <li><a href="/#siralama">Sıralama</a></li>
+                    <li><a href="/#topluluk">Topluluk</a></li>
                     <li><a href="/kurallar/">Sunucu kuralları</a></li>
                     <li><a href="/galeri/">Galeri</a></li>
                     <li><a href="/gizlilik/">Gizlilik</a></li>
@@ -311,8 +327,8 @@
             'use strict';
 
             var API = 'https://shrill-salad-a498.ereny116011.workers.dev';
-            var SUNUCU = 'turbolu.mcsh.gg';
-            var DURUM_URL = 'https://api.mcstatus.io/v2/status/java/' + encodeURIComponent(SUNUCU);
+            /* Topluluk davet bağlantısı: adres hazır olduğunda buraya yaz. */
+            var TOPLULUK_URL = '';
 
             function $(id) { return document.getElementById(id); }
 
@@ -402,101 +418,6 @@
                 return d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
             }
 
-            /* ---- Canlı sunucu durumu ---- */
-            /* mcstatus.io ve mcsrvstat yanıtlarını tek biçime indirger. */
-            function durumBilgisi(ham) {
-                if (!ham || typeof ham.online !== 'boolean') return null;
-                var oyuncular = ham.players || {};
-                var surum = '';
-                if (ham.version && typeof ham.version === 'object') {
-                    surum = ham.version.name_clean || ham.version.name_raw || '';
-                } else if (typeof ham.version === 'string') {
-                    surum = ham.version;
-                }
-                return {
-                    online: ham.online,
-                    players: {
-                        online: Number(oyuncular.online) || 0,
-                        max: Number(oyuncular.max) || 0
-                    },
-                    version: surum
-                };
-            }
-
-            async function durumYukle() {
-                var nokta = $('durumNokta');
-                var metin = $('durumMetin');
-                var pencereNokta = $('pencereNokta');
-                var pencereOyuncu = $('pencereOyuncu');
-                if (!nokta || !metin) return;
-
-                var d = null;
-                var controller = new AbortController();
-                var zamanlayici = setTimeout(function () { controller.abort(); }, 7000);
-
-                try {
-                    var r = await fetch(DURUM_URL, { signal: controller.signal, cache: 'no-store' });
-                    if (r.ok) d = durumBilgisi(await r.json());
-                } catch (e) { d = null; }
-                clearTimeout(zamanlayici);
-
-                if (!d) {
-                    var fallbackController = new AbortController();
-                    var fallbackTimer = setTimeout(function () { fallbackController.abort(); }, 5000);
-                    try {
-                        var r2 = await fetch(API + '/api/status', { signal: fallbackController.signal, cache: 'no-store' });
-                        if (r2.ok) d = durumBilgisi(await r2.json());
-                    } catch (e) { /* yok say */ }
-                    finally { clearTimeout(fallbackTimer); }
-                }
-
-                if (d && d.online) {
-                    var o = (d.players && d.players.online) || 0;
-                    var m = (d.players && d.players.max) || 0;
-                    nokta.className = 'live-dot online';
-                    metin.textContent = o + ' oyuncu çevrimiçi' + (m ? ' / ' + m : '');
-                    if (pencereNokta) pencereNokta.className = 'live-dot online';
-                    if (pencereOyuncu) pencereOyuncu.textContent = o;
-                } else if (d && d.online === false) {
-                    nokta.className = 'live-dot offline';
-                    metin.textContent = 'Sunucu şu an çevrimdışı';
-                    if (pencereNokta) pencereNokta.className = 'live-dot offline';
-                    if (pencereOyuncu) pencereOyuncu.textContent = '0';
-                } else {
-                    nokta.className = 'live-dot';
-                    metin.textContent = 'Durum bilgisi alınamadı';
-                    if (pencereNokta) pencereNokta.className = 'live-dot';
-                    if (pencereOyuncu) pencereOyuncu.textContent = '—';
-                }
-            }
-            durumYukle();
-            setInterval(durumYukle, 60000);
-
-            /* ---- Sunucu adresini kopyala ---- */
-            var ipBtn = $('ipBtn');
-            if (ipBtn) {
-                ipBtn.addEventListener('click', async function () {
-                    var ipucu = $('ipDurum');
-                    try {
-                        await navigator.clipboard.writeText(SUNUCU);
-                    } catch (e) {
-                        var ta = document.createElement('textarea');
-                        ta.value = SUNUCU;
-                        ta.setAttribute('readonly', '');
-                        ta.style.position = 'fixed';
-                        ta.style.opacity = '0';
-                        document.body.appendChild(ta);
-                        ta.select();
-                        try { document.execCommand('copy'); } catch (err) { /* yok say */ }
-                        document.body.removeChild(ta);
-                    }
-                    if (!ipucu) return;
-                    ipucu.textContent = 'kopyalandı';
-                    ipucu.style.color = '#86efac';
-                    setTimeout(function () { ipucu.textContent = 'kopyala'; ipucu.style.color = ''; }, 1800);
-                });
-            }
-
             /* ---- Son duyurular ---- */
             async function duyurulariYukle() {
                 var kap = $('duyuruListesi');
@@ -522,6 +443,45 @@
                 }
             }
             duyurulariYukle();
+
+            /* ---- Topluluk bağlantısı ---- */
+            function toplulukHazirla() {
+                var btn = $('toplulukBtn');
+                if (!btn || !TOPLULUK_URL) return;
+                btn.href = TOPLULUK_URL;
+                btn.target = '_blank';
+                btn.rel = 'noopener';
+                btn.innerHTML = 'Topluluğa katıl <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>';
+            }
+            toplulukHazirla();
+
+            /* ---- Topluluk sıralaması ---- */
+            async function siralamaYukle() {
+                var kap = $('siralamaListesi');
+                if (!kap) return;
+                try {
+                    var r = await fetch(API + '/api/leaderboard?limit=10', { cache: 'no-store' });
+                    if (!r.ok) throw new Error('HTTP ' + r.status);
+                    var liste = await r.json();
+                    if (!Array.isArray(liste) || liste.length === 0) {
+                        kap.innerHTML = '<div class="rank-empty">Sıralama henüz boş. İlk puanlar etkinliklerle birlikte burada görünecek.</div>';
+                        return;
+                    }
+                    kap.innerHTML = liste.map(function (uye, i) {
+                        var ad = uye && uye.username ? String(uye.username) : '';
+                        if (!ad) return '';
+                        var puan = Number(uye.points) || 0;
+                        return '<div class="rank-row' + (i < 3 ? ' ilk-uc' : '') + '">' +
+                            '<span class="rank-no" aria-hidden="true">' + (i + 1) + '</span>' +
+                            '<span class="rank-name">' + esc(ad) + '</span>' +
+                            '<span class="rank-points">' + puan + '<span class="rank-unit">puan</span></span>' +
+                            '</div>';
+                    }).join('');
+                } catch (e) {
+                    kap.innerHTML = '<div class="rank-empty">Sıralama şu an yüklenemedi. Daha sonra tekrar dene.</div>';
+                }
+            }
+            siralamaYukle();
 
             /* ---- Tema ---- */
             var themeBtn = $('themeToggle');

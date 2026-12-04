@@ -541,6 +541,7 @@ async function renderStatus() {
           <span>oyuncu çevrimiçi</span>
         </div>
         <div class="player-bar" role="presentation"><span id="oyuncu-bar"></span></div>
+        <div class="server-player-list" id="oyuncu-listesi" hidden aria-live="polite"></div>
         <div class="server-foot">
           <div class="server-row">
             <span><i class="fa-solid fa-code-branch" aria-hidden="true"></i> Sürüm</span>
@@ -610,11 +611,19 @@ function durumBilgisi(ham) {
   } else if (typeof ham.version === 'string') {
     surum = ham.version;
   }
+  const ornek = Array.isArray(oyuncular.list) ? oyuncular.list : [];
+  const sample = ornek.map((o) => {
+    if (!o) return '';
+    const ad = o.name_clean || o.name || '';
+    return ad ? String(ad) : '';
+  }).filter(Boolean).slice(0, 12);
+
   return {
     online: ham.online,
     players: {
       online: Number(oyuncular.online) || 0,
-      max: Number(oyuncular.max) || 0
+      max: Number(oyuncular.max) || 0,
+      sample
     },
     version: surum
   };
@@ -626,7 +635,20 @@ async function updateStatus() {
   const surumEl = document.getElementById('sunucu-surum');
   const barEl = document.getElementById('oyuncu-bar');
   const guncellemeEl = document.getElementById('sunucu-guncelleme');
+  const listeEl = document.getElementById('oyuncu-listesi');
   if (!durumEl) return;
+
+  // Sunucu oyuncu adlarını paylaşıyorsa kısa bir çip listesi göster.
+  const oyuncuListesiYaz = (adlar) => {
+    if (!listeEl) return;
+    if (!Array.isArray(adlar) || adlar.length === 0) {
+      listeEl.hidden = true;
+      listeEl.textContent = '';
+      return;
+    }
+    listeEl.innerHTML = adlar.map((ad) => `<span class="server-player">${esc(String(ad))}</span>`).join('');
+    listeEl.hidden = false;
+  };
 
   const durumYaz = (sinif, metin) => {
     durumEl.className = 'server-state ' + sinif;
@@ -659,17 +681,20 @@ async function updateStatus() {
       if (oyuncuEl) oyuncuEl.textContent = `${online} / ${max}`;
       surumYaz(data.version);
       if (barEl) barEl.style.width = (typeof max === 'number' && max > 0 ? Math.min(100, (online / max) * 100) : 0) + '%';
+      oyuncuListesiYaz(data.players?.sample || []);
     } else {
       durumYaz('is-offline', 'Çevrimdışı');
       if (oyuncuEl) oyuncuEl.textContent = '— / —';
       surumYaz('');
       if (barEl) barEl.style.width = '0%';
+      oyuncuListesiYaz([]);
     }
   } catch (e) {
     durumYaz('is-offline', 'Durum alınamıyor');
     if (oyuncuEl) oyuncuEl.textContent = '— / —';
     surumYaz('');
     if (barEl) barEl.style.width = '0%';
+    oyuncuListesiYaz([]);
   } finally {
     clearTimeout(timeoutId);
     zamanYaz();

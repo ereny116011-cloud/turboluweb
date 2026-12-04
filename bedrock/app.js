@@ -776,6 +776,25 @@ function applyServerStatus(data) {
       bar.parentElement.setAttribute('aria-label', online ? `Oyuncu doluluk oranı: yüzde ${pct}` : 'Sunucu çevrimdışı');
     }
   }
+
+  // Sunucu oyuncu adlarını paylaşıyorsa kısa bir çip listesi göster.
+  const sample = online && Array.isArray(players.list)
+    ? players.list.map((p) => {
+        if (!p) return '';
+        if (typeof p === 'string') return p;
+        return p.name || p.name_clean || '';
+      }).filter(Boolean).slice(0, 12)
+    : [];
+  const listEl = document.getElementById('hero-player-list');
+  if (listEl) {
+    if (sample.length) {
+      listEl.innerHTML = sample.map((ad) => `<span class="server-player">${esc(String(ad))}</span>`).join('');
+      listEl.hidden = false;
+    } else {
+      listEl.hidden = true;
+      listEl.textContent = '';
+    }
+  }
   setStatusText('hero-panel-note', online
     ? (onlineCount === 0 ? 'Şu an kimse yok; ilk gelen sen ol!' : `Sunucuda şu an ${onlineCount} oyuncu var.`)
     : 'Sunucu şu an yanıt vermiyor. Bakımda olabilir; birazdan tekrar dene.');
@@ -798,6 +817,11 @@ function applyStatusError() {
   setStatusText('hero-status-time', new Date().toLocaleTimeString('tr-TR', {
     hour: '2-digit', minute: '2-digit'
   }));
+  const listEl = document.getElementById('hero-player-list');
+  if (listEl) {
+    listEl.hidden = true;
+    listEl.textContent = '';
+  }
 }
 
 async function updateStatus() {
@@ -889,6 +913,8 @@ async function renderStatus() {
         <div class="player-meter" role="img" aria-label="Oyuncu doluluk oranı">
           <span id="hero-player-bar"></span>
         </div>
+
+        <div class="server-player-list" id="hero-player-list" hidden aria-live="polite"></div>
 
         <div class="server-foot">
           <div class="server-row"><span><i class="fa-solid fa-cube" aria-hidden="true"></i> Sürüm</span><b id="hero-version">—</b></div>
