@@ -7,7 +7,7 @@
   const token = () => localStorage.getItem('token') || '';
   const style = document.createElement('link');
   style.rel = 'stylesheet';
-  style.href = '/site-account.css?v=9';
+  style.href = '/site-account.css?v=10';
   document.head.appendChild(style);
 
   const authStyle = document.createElement('link');
@@ -227,6 +227,126 @@
     }
   });
 
+  /* ------------------------------------------------------------------ */
+  /* Hesap ayarları: profil kapsülüne basınca açılır                    */
+  /* ------------------------------------------------------------------ */
+
+  const settingsDialog = document.createElement('dialog');
+  settingsDialog.className = 'site-account-dialog site-settings-dialog';
+  settingsDialog.setAttribute('aria-labelledby', 'site-settings-title');
+  settingsDialog.innerHTML = `
+    <form method="dialog" class="site-account-close-form"><button class="site-account-close" aria-label="Kapat">×</button></form>
+    <header class="site-settings-head">
+      <span class="site-settings-avatar"></span>
+      <div class="site-settings-id">
+        <p class="site-settings-kicker">Turbolu Hesabı</p>
+        <h2 id="site-settings-title">Hesap ayarları</h2>
+        <p class="site-settings-user"></p>
+      </div>
+    </header>
+    <dl class="site-settings-list">
+      <div><dt>E-posta</dt><dd data-field="email"></dd></div>
+      <div><dt>Java adı</dt><dd data-field="java"></dd></div>
+      <div><dt>Bedrock adı</dt><dd data-field="bedrock"></dd></div>
+      <div><dt>Hesap türü</dt><dd data-field="kind"></dd></div>
+    </dl>
+    <div class="site-settings-actions">
+      <a class="site-settings-link" href="/mc/">Oyuncu paneli</a>
+      <button class="site-settings-logout" type="button">Çıkış yap</button>
+    </div>
+    <section class="site-settings-danger">
+      <h3>Hesabı sil</h3>
+      <p>Hesabın, sıralama puanların, market taleplerin ve sosyal giriş bağlantıların kalıcı olarak silinir. Bu işlem geri alınamaz.</p>
+      <button class="site-settings-danger-open" type="button">Hesabımı sil</button>
+      <div class="site-settings-confirm" hidden>
+        <label for="site-settings-confirm-input">Onaylamak için kullanıcı adını yaz: <strong class="site-settings-confirm-name"></strong></label>
+        <input id="site-settings-confirm-input" autocomplete="off" autocapitalize="none" spellcheck="false">
+        <p class="site-account-error" role="status" aria-live="polite"></p>
+        <button class="site-settings-delete" type="button">Hesabı kalıcı olarak sil</button>
+      </div>
+    </section>`;
+  document.body.appendChild(settingsDialog);
+
+  function ayarlariDoldur(profile) {
+    const u = profile || {};
+    const avatarHost = settingsDialog.querySelector('.site-settings-avatar');
+    if (avatarHost) avatarHost.innerHTML = avatarMarkup(u);
+    const yaz = (alan, deger) => {
+      const el = settingsDialog.querySelector(`[data-field="${alan}"]`);
+      if (el) el.textContent = deger;
+    };
+    yaz('email', u.email || 'Tanımlı değil');
+    yaz('java', u.minecraftJava || 'Tanımlı değil');
+    yaz('bedrock', u.minecraftBedrock || 'Tanımlı değil');
+    yaz('kind', u.isAdmin ? 'Yönetici' : u.isChild ? 'Çocuk hesabı' : 'Standart hesap');
+    const ad = settingsDialog.querySelector('.site-settings-user');
+    if (ad) ad.textContent = u.username ? `@${u.username}` : '';
+    settingsDialog.querySelector('.site-settings-confirm-name').textContent = u.username || '';
+
+    // Silme onayı her açılışta sıfırlanır.
+    settingsDialog.querySelector('.site-settings-confirm').hidden = true;
+    settingsDialog.querySelector('.site-settings-danger-open').hidden = false;
+    settingsDialog.querySelector('.site-settings-danger-open').disabled = false;
+    const onayGirdi = settingsDialog.querySelector('#site-settings-confirm-input');
+    onayGirdi.value = '';
+    settingsDialog.querySelector('.site-settings-confirm .site-account-error').textContent = '';
+    const silBtn = settingsDialog.querySelector('.site-settings-delete');
+    silBtn.disabled = false;
+    silBtn.textContent = 'Hesabı kalıcı olarak sil';
+  }
+
+  function ayarlariAc() {
+    if (!currentUser) return;
+    ayarlariDoldur(currentUser);
+    if (!settingsDialog.open) settingsDialog.showModal();
+  }
+
+  settingsDialog.querySelector('.site-settings-danger-open').addEventListener('click', function () {
+    settingsDialog.querySelector('.site-settings-confirm').hidden = false;
+    this.hidden = true;
+    settingsDialog.querySelector('#site-settings-confirm-input').focus();
+  });
+
+  settingsDialog.querySelector('.site-settings-logout').addEventListener('click', function () {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    localStorage.removeItem('turboluSetupSkipped');
+    location.reload();
+  });
+
+  settingsDialog.querySelector('.site-settings-delete').addEventListener('click', async function () {
+    if (!currentUser) return;
+    const hata = settingsDialog.querySelector('.site-settings-confirm .site-account-error');
+    const girdi = settingsDialog.querySelector('#site-settings-confirm-input');
+    hata.textContent = '';
+    if (girdi.value.trim().toLowerCase() !== String(currentUser.username || '').toLowerCase()) {
+      hata.textContent = 'Kullanıcı adı eşleşmiyor.';
+      return;
+    }
+
+    const btn = this;
+    btn.disabled = true;
+    btn.textContent = 'Siliniyor…';
+    try {
+      const response = await fetch(`${API}/api/account/delete`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token()}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ confirm: girdi.value.trim() })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || data.error) throw new Error(data.error || 'Hesap silinemedi.');
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      localStorage.removeItem('turboluSetupSkipped');
+      settingsDialog.close();
+      location.reload();
+    } catch (err) {
+      hata.textContent = err.message || 'Hesap silinemedi.';
+      btn.disabled = false;
+      btn.textContent = 'Hesabı kalıcı olarak sil';
+    }
+  });
+
   const releaseDialog = document.createElement('dialog');
   releaseDialog.className = 'site-release-dialog';
   releaseDialog.setAttribute('aria-labelledby', 'site-release-title');
@@ -286,12 +406,36 @@
     setTimeout(() => dialog.querySelector('#site-account-username').focus(), 60);
   }
 
+  /* Profil görseli: yalnızca küçük base64 görsel veya izinli sağlayıcı adresi. */
+  function safeIconSrc(value) {
+    const icon = String(value == null ? '' : value).trim();
+    if (!icon) return '';
+    if (/^data:image\/(png|jpe?g|webp|gif);base64,/i.test(icon)) return icon;
+    try {
+      const parsed = new URL(icon);
+      if (parsed.protocol !== 'https:') return '';
+      const hosts = ['turboluweb.wasmer.app', 'shrill-salad-a498.ereny116011.workers.dev',
+        'avatars.githubusercontent.com', 'lh3.googleusercontent.com', 'graph.microsoft.com'];
+      return hosts.includes(parsed.hostname.toLowerCase()) ? parsed.href : '';
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function avatarMarkup(profile) {
+    const icon = safeIconSrc(profile && profile.icon);
+    if (icon) {
+      return `<span class="site-account-avatar has-image"><img src="${esc(icon)}" alt="" width="26" height="26" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>`;
+    }
+    const initial = esc((String((profile && profile.username) || '').trim().charAt(0) || '?').toUpperCase());
+    return `<span class="site-account-avatar" aria-hidden="true">${initial}</span>`;
+  }
+
   function renderAccount(profile) {
     currentUser = profile || null;
     const username = profile && profile.username;
-    const initial = esc((String(username || '').trim().charAt(0) || '?').toUpperCase());
     widget.innerHTML = username
-      ? `<span class="site-account-user"><span class="site-account-avatar" aria-hidden="true">${initial}</span><span class="site-account-name">${esc(username)}</span></span>${profile.isAdmin ? '<a class="site-account-admin" href="/panel/">Yönetim</a>' : ''}<button class="site-account-logout" type="button">Çıkış</button>`
+      ? `<button class="site-account-user" type="button" aria-haspopup="dialog" aria-label="Hesap ayarları">${avatarMarkup(profile)}<span class="site-account-name">${esc(username)}</span></button>${profile.isAdmin ? '<a class="site-account-admin" href="/panel/">Yönetim</a>' : ''}<button class="site-account-logout" type="button">Çıkış</button>`
       : '<button class="site-account-open" type="button" data-account-mode="login">Giriş yap</button><button class="site-account-open" type="button" data-account-mode="register">Kaydol</button>';
     const logout = widget.querySelector('.site-account-logout');
     if (logout) logout.addEventListener('click', () => {
@@ -300,6 +444,8 @@
       localStorage.removeItem('turboluSetupSkipped');
       location.reload();
     });
+    const kullanici = widget.querySelector('.site-account-user');
+    if (kullanici) kullanici.addEventListener('click', ayarlariAc);
     widget.querySelectorAll('.site-account-open').forEach(open => open.addEventListener('click', () => {
       openDialog(open.dataset.accountMode);
     }));

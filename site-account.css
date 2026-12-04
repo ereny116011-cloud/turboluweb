@@ -17,12 +17,17 @@
   background: var(--surface-2, #171b22);
 }
 .site-account-name { color: var(--text, #eef1f5); }
-.site-account-user {
+.site-account .site-account-user {
   display: inline-flex; align-items: center; gap: 8px;
   padding: 3px 12px 3px 3px;
   border: 1px solid var(--border, #2f3742);
   border-radius: 999px;
-  font-size: .82rem; font-weight: 500; white-space: nowrap;
+  background: transparent;
+  font: inherit; font-size: .82rem; font-weight: 500; white-space: nowrap;
+}
+.site-account .site-account-user:hover {
+  border-color: var(--border-strong, #4a5563);
+  background: var(--surface-2, #171b22);
 }
 .site-account-avatar {
   display: grid; place-items: center;
@@ -32,6 +37,8 @@
   color: var(--accent, #4ade80);
   font-size: .78rem; font-weight: 700; line-height: 1;
 }
+.site-account-avatar.has-image { padding: 0; background: none; overflow: hidden; }
+.site-account-avatar img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 .site-account .site-account-open { padding: 9px 15px; font-weight: 500; }
 .site-account .site-account-open[data-account-mode="register"] {
   background: var(--accent, #4ade80);
@@ -57,6 +64,7 @@
 }
 
 .site-account-dialog, .site-release-dialog {
+  box-sizing: border-box;
   width: min(92vw, 440px);
   max-height: min(85vh, 760px);
   overflow: auto;
@@ -76,6 +84,7 @@
   display: block; width: 100%; padding: 11px 13px;
   border: 1px solid var(--border, #2f3742); border-radius: 10px;
   color: var(--text, #fff); background: var(--bg, #0a0c10); font: inherit;
+  box-sizing: border-box;
 }
 .site-account-dialog input:focus { outline: none; border-color: var(--accent, #4ade80); }
 .site-account-hint, .site-release-kicker, .site-release-version { color: var(--text-muted, #a3acb9); }
@@ -96,6 +105,59 @@
 .site-account-switch:hover, .site-account-forgot:hover { color: var(--text, #eef1f5); }
 .site-account-forgot { font-size: .85rem; }
 .site-account-error { min-height: 1.4em; margin: 8px 0 0; color: #ff8585; font-size: .85rem; }
+
+/* Hesap ayarları penceresi */
+.site-settings-dialog { width: min(92vw, 470px); }
+.site-settings-head {
+  display: flex; align-items: center; gap: 14px;
+  margin: 0 26px 18px 0;
+}
+.site-settings-avatar .site-account-avatar { width: 46px; height: 46px; font-size: 1.15rem; }
+.site-settings-id h2 { margin: 2px 0 2px; }
+.site-settings-kicker {
+  margin: 0; color: var(--text-muted, #a3acb9);
+  font-size: .72rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+}
+.site-settings-user { margin: 0; color: var(--text-muted, #a3acb9); font-size: .9rem; }
+.site-settings-list { margin: 0 0 18px; border-top: 1px solid var(--border, #2f3742); }
+.site-settings-list > div {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
+  padding: 10px 2px; border-bottom: 1px solid var(--border, #2f3742);
+}
+.site-settings-list dt { margin: 0; color: var(--text-muted, #a3acb9); font-size: .85rem; }
+.site-settings-list dd { margin: 0; font-size: .9rem; text-align: right; word-break: break-word; }
+.site-settings-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
+.site-settings-actions .site-settings-link,
+.site-settings-actions .site-settings-logout {
+  flex: 1 1 auto; min-width: 140px; padding: 10px 14px;
+  border: 1px solid var(--border, #2f3742); border-radius: 10px;
+  color: var(--text, #eef1f5); background: transparent;
+  text-align: center; text-decoration: none; font: 500 13px Inter, sans-serif; cursor: pointer;
+}
+.site-settings-actions .site-settings-link:hover,
+.site-settings-actions .site-settings-logout:hover {
+  border-color: var(--border-strong, #4a5563); background: var(--surface-2, #171b22);
+}
+.site-settings-danger {
+  padding: 16px; border: 1px solid rgba(239, 68, 68, .35); border-radius: 12px;
+  background: rgba(239, 68, 68, .06);
+}
+.site-settings-danger h3 { margin: 0 0 6px; font-size: .98rem; color: var(--danger, #ef4444); }
+.site-settings-danger p { margin: 0 0 12px; color: var(--text-muted, #a3acb9); font-size: .85rem; line-height: 1.55; }
+.site-settings-danger-open, .site-settings-delete {
+  width: 100%; padding: 11px;
+  border: 1px solid rgba(239, 68, 68, .5); border-radius: 10px;
+  background: transparent; color: var(--danger, #ef4444);
+  font: 600 13px Inter, sans-serif; cursor: pointer;
+}
+.site-settings-danger-open:hover { background: rgba(239, 68, 68, .1); }
+.site-settings-delete { border-color: transparent; background: var(--danger, #ef4444); color: #fff; }
+.site-settings-delete:hover { filter: brightness(.95); }
+.site-settings-delete:disabled { opacity: .6; cursor: default; }
+.site-settings-confirm { margin-top: 4px; }
+.site-settings-confirm label { margin: 0 0 8px; line-height: 1.5; }
+.site-settings-confirm label strong { color: var(--text, #eef1f5); }
+.site-settings-confirm .site-account-error { margin-top: 6px; }
 
 /* Hesap kurulumu penceresi */
 .site-setup-dialog { width: min(92vw, 480px); }

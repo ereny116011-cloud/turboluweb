@@ -746,6 +746,56 @@ export default {
         return json({ success: true, setupCompleted: Boolean(user.setupCompleted), isChild: isChildUser(user) });
       }
 
+      /* Hesap kaydını ve ona bağlı kayıtları siler. Yönetici silme ucu ve
+         kullanıcının kendi hesabını silme ucu bu yardımcıyı kullanır. */
+      async function hesapKaydiniSil(user) {
+        const username = user.username;
+        await deleteKey(`user:${username}`);
+        await tokenIndexSil(user.token);
+
+        // Sosyal giriş bağlantıları (değerler JSON olarak saklanır).
+        const oauthKeys = await env.MC_DB.list({ prefix: 'oauth:' });
+        for (const k of oauthKeys.keys) {
+          const linked = await getJSON(k.name);
+          if (linked === username) await deleteKey(k.name);
+        }
+
+        await deleteKey(`notification_sub:${username}`);
+
+        // Kullanıcıya ait market talepleri.
+        const requestKeys = await env.MC_DB.list({ prefix: 'purchase_request:' });
+        for (const k of requestKeys.keys) {
+          const req = await getJSON(k.name);
+          if (req && req.user === username) await deleteKey(k.name);
+        }
+
+        // Kullanıcıya ait şifre sıfırlama kodları.
+        const resetKeys = await env.MC_DB.list({ prefix: 'pwd_reset:' });
+        for (const k of resetKeys.keys) {
+          const reset = await getJSON(k.name);
+          if (reset && reset.userId === username) await deleteKey(k.name);
+        }
+      }
+
+      // === Hesabı sil (kullanıcı kendi hesabını siler) ===
+      if (path === '/api/account/delete' && method === 'POST') {
+        const user = await getUser(request.headers.get('Authorization'));
+        if (!user) return json({ error: 'Yetkisiz' }, 401);
+        if (user.isAdmin) {
+          return json({ error: 'Yönetici hesabı buradan silinemez.' }, 400);
+        }
+
+        const govde = (await request.json().catch(() => null)) || {};
+        const onay = normalizeUsername(govde.confirm);
+        if (!onay) return json({ error: 'Onay için kullanıcı adını yaz.' }, 400);
+        if (onay.toLowerCase() !== String(user.username).toLowerCase()) {
+          return json({ error: 'Kullanıcı adı eşleşmiyor.' }, 400);
+        }
+
+        await hesapKaydiniSil(user);
+        return json({ success: true, message: 'Hesabın kalıcı olarak silindi.' });
+      }
+
       // === Şifre değiştir ===
       if (path === '/api/password' && method === 'PUT') {
         const user = await getUser(request.headers.get('Authorization'));
@@ -1233,32 +1283,7 @@ export default {
         if (!user) return json({ error: 'Kullanıcı bulunamadı' }, 404);
         if (user.isAdmin) return json({ error: 'Yönetici hesapları silinemez.' }, 400);
 
-        await deleteKey(`user:${username}`);
-        await tokenIndexSil(user.token);
-
-        // Sosyal giriş bağlantılarını da temizle.
-        const oauthKeys = await env.MC_DB.list({ prefix: 'oauth:' });
-        for (const k of oauthKeys.keys) {
-          const linked = await env.MC_DB.get(k.name);
-          if (linked === username) await deleteKey(k.name);
-        }
-
-        // Bildirim aboneliğini sil.
-        await deleteKey(`notification_sub:${username}`);
-
-        // Kullanıcıya ait market taleplerini de temizle.
-        const requestKeys = await env.MC_DB.list({ prefix: 'purchase_request:' });
-        for (const k of requestKeys.keys) {
-          const req = await getJSON(k.name);
-          if (req && req.user === username) await deleteKey(k.name);
-        }
-
-        // Kullanıcıya ait şifre sıfırlama kodlarını sil.
-        const resetKeys = await env.MC_DB.list({ prefix: 'pwd_reset:' });
-        for (const k of resetKeys.keys) {
-          const reset = await getJSON(k.name);
-          if (reset && reset.userId === username) await deleteKey(k.name);
-        }
+        await hesapKaydiniSil(user);
 
         return json({ success: true, message: `${username} hesabı silindi.` });
       }

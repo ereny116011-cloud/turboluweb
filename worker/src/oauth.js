@@ -579,6 +579,12 @@ export async function oauthIsle(request, env, url, yardimcilar) {
             user.email = profile.email;
             changed = true;
           }
+          /* Profil görseli boşsa sağlayıcının avatarı yazılır. Kullanıcının
+             kendi yüklediği görsel varsa üzerine yazılmaz. */
+          if (!user.icon && profile.avatar) {
+            user.icon = profile.avatar;
+            changed = true;
+          }
           if (profile.verified && profile.email && user.email &&
               String(user.email).toLowerCase() === String(profile.email).toLowerCase() &&
               user.emailVerified !== true) {
