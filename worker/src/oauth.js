@@ -61,7 +61,7 @@ const OAUTH_STATE_TTL = 10 * 60;   // saniye
 const OAUTH_CODE_TTL = 120;        // saniye
 
 export async function oauthIsle(request, env, url, yardimcilar) {
-  const { json, getJSON, putJSON, deleteKey, hashPassword, issueSession, tokenIndexEkle } = yardimcilar;
+  const { json, getJSON, putJSON, deleteKey, hashPassword, issueSession, tokenIndexEkle, listAllKeys, rateLimited, sha256Hex, clientIp } = yardimcilar;
   const path = url.pathname;
   const method = request.method;
 
@@ -173,18 +173,25 @@ export async function oauthIsle(request, env, url, yardimcilar) {
   const findUserByEmail = async (email) => {
     if (!email) return null;
     const wanted = String(email).toLowerCase();
-    const list = await env.MC_DB.list({ prefix: 'user:' });
-    for (const key of list.keys) {
-      const user = await getJSON(key.name);
-      // Yalnızca e-postası doğrulanmış hesaplarla birleştir. Aksi halde
-      // profilinden e-postasını değiştiren biri başka hesabı ele geçirebilir.
-      if (user && user.emailVerified === true && user.email &&
-          String(user.email).toLowerCase() === wanted) {
-        return user;
-      }
+    // Yalnızca e-postası doğrulanmış hesaplarla birleştir. Aksi halde
+    // profilinden e-postasını değiştiren biri başka hesabı ele geçirebilir.
+    const uygun = (user) => user && user.emailVerified === true && user.email &&
+      String(user.email).toLowerCase() === wanted;
+    const indexed = await getJSON(`email:${await sha256Hex(wanted)}`);
+    if (indexed && indexed.username) {
+      const user = await getJSON(`user:${indexed.username}`);
+      if (uygun(user)) return user;
+    }
+    const keys = await listAllKeys('user:');
+    for (const key of keys) {
+      const user = await getJSON(key);
+      if (uygun(user)) return user;
     }
     return null;
   };
+
+  const base64Url = (bytes) => btoa(String.fromCharCode(...bytes))
+    .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
   const fetchJson = async (target, options) => {
     const response = await fetch(target, options);
@@ -392,6 +399,9 @@ export async function oauthIsle(request, env, url, yardimcilar) {
     const startMatch = path.match(/^\/api\/auth\/oauth\/(github|google|microsoft|xbox)\/start$/);
     if (startMatch && method === 'GET') {
       const provider = startMatch[1];
+      if (await rateLimited(`oauth_start_rl:${clientIp()}`, 30, 3600)) {
+        return json({ error: 'Çok fazla deneme. Lütfen daha sonra tekrar dene.' }, 429);
+      }
       if (!isConfigured(provider)) {
         return json({ error: 'Bu giriş yöntemi henüz etkin değil.' }, 404);
       }
@@ -403,9 +413,16 @@ export async function oauthIsle(request, env, url, yardimcilar) {
 
       const cfg = providerConfigs()[provider];
       const state = `${crypto.randomUUID().replace(/-/g, '')}${crypto.randomUUID().replace(/-/g, '')}`;
-      await putExpiring(`oauth_state:${state}`, {
+      /* PKCE: kod ele geçirilse bile doğrulayıcı olmadan kullanılamaz.
+         State anahtarı KV'de özetiyle saklanır. */
+      const codeVerifier = base64Url(crypto.getRandomValues(new Uint8Array(32)));
+      const challengeDigest = await crypto.subtle.digest(
+        'SHA-256', new TextEncoder().encode(codeVerifier));
+      const codeChallenge = base64Url(new Uint8Array(challengeDigest));
+      await putExpiring(`oauth_state:${await sha256Hex(state)}`, {
         provider,
         redirectUri,
+        codeVerifier,
         expiry: Date.now() + OAUTH_STATE_TTL * 1000
       }, OAUTH_STATE_TTL);
 
@@ -423,6 +440,8 @@ export async function oauthIsle(request, env, url, yardimcilar) {
       authorize.searchParams.set('response_type', 'code');
       authorize.searchParams.set('scope', cfg.scope);
       authorize.searchParams.set('state', state);
+      authorize.searchParams.set('code_challenge', codeChallenge);
+      authorize.searchParams.set('code_challenge_method', 'S256');
       if (provider === 'google') authorize.searchParams.set('access_type', 'online');
       if (provider === 'microsoft' || provider === 'xbox') {
         authorize.searchParams.set('response_mode', 'query');
@@ -436,10 +455,9 @@ export async function oauthIsle(request, env, url, yardimcilar) {
     if (callbackMatch && method === 'GET') {
       const provider = callbackMatch[1];
       const state = url.searchParams.get('state') || '';
-      const stateKey = `oauth_state:${state}`;
-      const saved = state && /^[A-Za-z0-9]{20,120}$/.test(state)
-        ? await getJSON(stateKey)
-        : null;
+      const stateKey = /^[A-Za-z0-9]{20,120}$/.test(state)
+        ? `oauth_state:${await sha256Hex(state)}` : '';
+      const saved = stateKey ? await getJSON(stateKey) : null;
 
       if (saved) await deleteKey(stateKey);
 
@@ -468,6 +486,7 @@ export async function oauthIsle(request, env, url, yardimcilar) {
           ? saved.redirectUri
           : `${url.origin}/api/auth/oauth/${provider}/callback`;
         body.set('redirect_uri', callbackUri);
+        if (saved.codeVerifier) body.set('code_verifier', saved.codeVerifier);
         if (provider !== 'github') body.set('grant_type', 'authorization_code');
 
         const tokenResult = await fetchJson(cfg.token, {
@@ -517,9 +536,15 @@ export async function oauthIsle(request, env, url, yardimcilar) {
 
         if (!user) {
           const base = sanitizeUsername(profile.name || profile.email.split('@')[0] || provider);
+          /* Büyük/küçük harf farkıyla taklit ad açılamaz. */
+          const existingKeys = await listAllKeys('user:');
+          const taken = new Set();
+          for (const k of existingKeys) {
+            taken.add(k.slice('user:'.length).toLocaleLowerCase('tr-TR'));
+          }
           let username = base;
           let suffix = 1;
-          while (await env.MC_DB.get(`user:${username}`)) {
+          while (taken.has(username.toLocaleLowerCase('tr-TR'))) {
             suffix += 1;
             username = `${base}${suffix}`;
           }
@@ -527,7 +552,7 @@ export async function oauthIsle(request, env, url, yardimcilar) {
           user = {
             username,
             password: await hashPassword(crypto.randomUUID()),
-            token: crypto.randomUUID(),
+            passwordSet: false,
             balance: 0,
             icon: profile.avatar || '',
             status: 'Online',
@@ -542,6 +567,10 @@ export async function oauthIsle(request, env, url, yardimcilar) {
             createdAt: new Date().toISOString()
           };
           await putJSON(`user:${user.username}`, user);
+          if (user.email) {
+            await putJSON(`email:${await sha256Hex(String(user.email).toLowerCase())}`,
+              { username: user.username });
+          }
           // Oturum, tek kullanımlık kod değişiminde açılır.
         } else {
           let changed = false;
@@ -567,10 +596,6 @@ export async function oauthIsle(request, env, url, yardimcilar) {
             }
           }
 
-          if (!user.token) {
-            user.token = crypto.randomUUID();
-            changed = true;
-          }
           /* Google yönetici hesabıyla giriş yapıldıysa yetki tazelenir.
              Yetki yalnızca yükseltilir; başka bir sağlayıcıyla giriş
              yönetici yetkisini düşürmez. */
@@ -598,7 +623,7 @@ export async function oauthIsle(request, env, url, yardimcilar) {
             await putJSON(`user:${user.username}`, user);
             /* Kullanıcı adı değiştiyse oturum dizinleri yeni adı göstersin. */
             for (const s of (Array.isArray(user.sessions) ? user.sessions : [])) {
-              await tokenIndexEkle(s.token, user.username, s.expiry);
+              await tokenIndexEkle(s.tokenHash, user.username, s.expiry);
             }
           }
         }
@@ -606,7 +631,7 @@ export async function oauthIsle(request, env, url, yardimcilar) {
         await putJSON(linkKey, user.username);
 
         const loginCode = `${crypto.randomUUID().replace(/-/g, '')}${crypto.randomUUID().replace(/-/g, '')}`;
-        await putExpiring(`oauth_code:${loginCode}`, {
+        await putExpiring(`oauth_code:${await sha256Hex(loginCode)}`, {
           username: user.username,
           provider,
           expiry: Date.now() + OAUTH_CODE_TTL * 1000
@@ -620,14 +645,18 @@ export async function oauthIsle(request, env, url, yardimcilar) {
 
     /* === Tek kullanımlık kodu site token'ına çevir === */
     if (path === '/api/auth/oauth/exchange' && method === 'POST') {
+      if (await rateLimited(`oauth_exchange_rl:${clientIp()}`, 30, 3600)) {
+        return json({ error: 'Çok fazla deneme. Lütfen daha sonra tekrar dene.' }, 429);
+      }
       const payload = await request.json().catch(() => ({}));
       const code = String(payload.code || '');
-      if (!code) return json({ error: 'Giriş kodu gerekli.' }, 400);
+      if (!code || code.length > 200) return json({ error: 'Giriş kodu gerekli.' }, 400);
 
-      const stored = await getJSON(`oauth_code:${code}`);
+      const codeKey = `oauth_code:${await sha256Hex(code)}`;
+      const stored = await getJSON(codeKey);
       if (!stored) return json({ error: 'Giriş kodu geçersiz veya kullanılmış.' }, 400);
 
-      await deleteKey(`oauth_code:${code}`);
+      await deleteKey(codeKey);
       if (Date.now() > stored.expiry) {
         return json({ error: 'Giriş kodunun süresi doldu.' }, 400);
       }
@@ -639,7 +668,7 @@ export async function oauthIsle(request, env, url, yardimcilar) {
         (user.banType === 'permanent' || (Number(user.banUntil) || 0) > Date.now());
       if (banAktif) return json({ error: 'Bu hesap yasaklandı.' }, 403);
 
-      const sessionToken = await issueSession(user);
+      const sessionToken = await issueSession(user, payload.remember !== false);
       return json({
         token: sessionToken,
         username: user.username,

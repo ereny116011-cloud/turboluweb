@@ -354,3 +354,145 @@ dialog.auth-modal .auth-card input[type="date"] { color-scheme: dark; }
   border-color: var(--accent-border, rgba(34, 197, 94, 0.45));
   background: var(--surface-3, var(--surface-hi, var(--surface-soft, #1c242e)));
 }
+/* ---------- Beni hatırla anahtarı ---------- */
+.remember-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0 2px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  color: var(--text, #eef1f5);
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.remember-row small { color: var(--text-muted, #a3acb9); font-size: 0.78rem; }
+.remember-row .remember-switch {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  margin: 0;
+}
+.remember-track {
+  position: relative;
+  flex: 0 0 auto;
+  width: 42px;
+  height: 24px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong, #4a5563);
+  background: var(--surface-2, rgba(255, 255, 255, 0.08));
+  transition: background 0.18s, border-color 0.18s;
+}
+.remember-track::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--text-muted, #a3acb9);
+  transition: transform 0.18s, background 0.18s;
+}
+.remember-switch:checked + .remember-track {
+  background: var(--accent, #22c55e);
+  border-color: var(--accent, #22c55e);
+}
+.remember-switch:checked + .remember-track::after {
+  transform: translateX(18px);
+  background: #fff;
+}
+.remember-switch:focus-visible + .remember-track {
+  outline: 2px solid var(--accent, #22c55e);
+  outline-offset: 2px;
+}
+
+/* ---------- Kompakt giriş ekranı: kaydırma olmadan tek ekrana sığar ---------- */
+.auth-page {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+.auth-panel {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  padding: clamp(14px, 2.6vh, 30px) clamp(18px, 4vw, 48px);
+}
+.auth-brand img { width: 30px; height: 30px; }
+.auth-form-wrap {
+  width: min(100%, 380px);
+  margin: auto;
+  padding: 0;
+}
+.auth-kicker { margin-bottom: 6px; }
+.auth-head h1,
+.auth-head h2,
+.auth-head .auth-title,
+dialog.auth-modal h2 {
+  font-size: clamp(1.35rem, 3.4vh, 1.9rem);
+}
+.auth-head p,
+dialog.auth-modal .site-account-hint {
+  margin-top: 6px;
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+.auth-form-wrap .auth-card,
+dialog.auth-modal .auth-form-wrap .auth-card { margin-top: 16px; }
+.auth-card input:not([type="submit"]):not([type="button"]):not([type="checkbox"]):not([type="radio"]) {
+  min-height: 42px;
+  padding-top: 9px;
+  padding-bottom: 9px;
+  margin-bottom: 10px;
+}
+dialog.auth-modal .auth-card label { margin: 10px 0 5px; }
+.auth-card .btn-green,
+.auth-card .site-account-submit {
+  margin-top: 10px;
+  min-height: 43px;
+}
+.auth-card [data-oauth-mount] { margin-top: 12px; }
+.auth-card .oauth-divider { margin-bottom: 8px; }
+.auth-card .oauth-btn { min-height: 38px; padding: 7px 10px; }
+.auth-card .oauth-status { min-height: 0; margin-top: 6px; }
+.auth-links { margin-top: 12px; font-size: 0.85rem; }
+dialog.auth-modal { overflow: hidden; }
+dialog.auth-modal .auth-page,
+dialog.auth-modal .auth-panel { min-height: 0; height: 100dvh; }
+#modal.auth-full { overflow: hidden; }
+#modal.auth-full .modal-content {
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+#modal.auth-full .auth-page { min-height: 0; height: 100dvh; }
+
+@media (max-width: 980px) {
+  .auth-form-wrap { padding: clamp(16px, 4vw, 26px); }
+  dialog.auth-modal .auth-panel,
+  #modal.auth-full .auth-panel { padding-top: 58px; }
+}
+
+@media (max-height: 720px) {
+  .auth-head p,
+  dialog.auth-modal .site-account-hint { display: none; }
+  .auth-kicker { margin-bottom: 4px; }
+  .auth-visual-copy { display: none; }
+  .auth-form-wrap .auth-card { margin-top: 12px; }
+}
+
+@media (max-height: 560px) {
+  .auth-kicker { display: none; }
+  .auth-brand span { display: none; }
+  .auth-brand img { width: 26px; height: 26px; }
+  .auth-card input:not([type="submit"]):not([type="button"]):not([type="checkbox"]):not([type="radio"]) {
+    min-height: 38px;
+    margin-bottom: 8px;
+  }
+  .auth-card .oauth-btn { min-height: 34px; }
+  .remember-row { margin-top: 8px; }
+}

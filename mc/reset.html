@@ -206,7 +206,7 @@
         }
     </style>
     <link rel="stylesheet" href="../site-polish.css?v=18">
-    <link rel="stylesheet" href="../auth.css?v=3">
+    <link rel="stylesheet" href="../auth.css?v=4">
 </head>
 <body>
     <div class="auth-page">
@@ -229,7 +229,7 @@
                         <div class="reset-field">
                             <label for="newPassword">Yeni parola</label>
                             <div class="pw-wrap">
-                                <input id="newPassword" type="password" placeholder="En az 6 karakter"
+                                <input id="newPassword" type="password" placeholder="En az 8 karakter"
                                        autocomplete="new-password" required>
                                 <button type="button" class="pw-toggle" data-target="newPassword" aria-label="Parolayı göster">
                                     <i class="fa-solid fa-eye" aria-hidden="true"></i>
@@ -358,8 +358,8 @@
                 const newPassword = newInput.value;
                 const confirmPassword = confirmInput.value;
 
-                if (newPassword.length < 6) {
-                    return showStatus('Parola en az 6 karakter olmalı.', 'err');
+                if (newPassword.length < 8) {
+                    return showStatus('Parola en az 8 karakter olmalı.', 'err');
                 }
                 if (newPassword !== confirmPassword) {
                     return showStatus('Girdiğin parolalar birbiriyle uyuşmuyor.', 'err');
@@ -404,6 +404,6 @@
         }
     </script>
     <script src="../auth-visual.js?v=3"></script>
-    <script src="/site-account.js?v=19"></script>
+    <script src="/site-account.js?v=20"></script>
 </body>
 </html>

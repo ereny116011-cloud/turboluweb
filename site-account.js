@@ -4,7 +4,28 @@
   const API = 'https://shrill-salad-a498.ereny116011.workers.dev';
   const GATEWAY = window.TURBOLU_GATEWAY_URL || API;
   const RELEASES_ENABLED = window.TURBOLU_RELEASES_ENABLED === true;
-  const token = () => localStorage.getItem('token') || '';
+  const token = () => {
+    try {
+      return localStorage.getItem('token') || sessionStorage.getItem('token') || '';
+    } catch (_) { return ''; }
+  };
+  const tokenKaydet = (yeniToken, hatirla) => {
+    try {
+      if (hatirla) {
+        localStorage.setItem('token', yeniToken);
+        sessionStorage.removeItem('token');
+      } else {
+        sessionStorage.setItem('token', yeniToken);
+        tokenTemizle();
+      }
+    } catch (_) { /* yoksay */ }
+  };
+  const tokenTemizle = () => {
+    try {
+      tokenTemizle();
+      sessionStorage.removeItem('token');
+    } catch (_) { /* yoksay */ }
+  };
   const style = document.createElement('link');
   style.rel = 'stylesheet';
   style.href = '/site-account.css?v=10';
@@ -12,7 +33,7 @@
 
   const authStyle = document.createElement('link');
   authStyle.rel = 'stylesheet';
-  authStyle.href = '/auth.css?v=3';
+  authStyle.href = '/auth.css?v=4';
   document.head.appendChild(authStyle);
 
   if (!window.TurboluAuthVisual) {
@@ -58,6 +79,7 @@
                      inputmode="email" autocapitalize="none" spellcheck="false" hidden>
               <label for="site-account-password">Parola</label>
               <input id="site-account-password" name="password" type="password" autocomplete="current-password" required>
+              <label class="remember-row" id="site-account-remember-row"><input type="checkbox" id="site-account-remember" class="remember-switch" checked><span class="remember-track" aria-hidden="true"></span><span>Beni hatırla <small>30 gün açık kalsın</small></span></label>
               <p class="site-account-error" role="status" aria-live="polite"></p>
               <button class="site-account-submit" type="submit">Giriş yap</button>
             </form>
@@ -82,7 +104,7 @@
     const existing = document.querySelector('script[data-turbolu-oauth]');
     if (existing) return;
     const script = document.createElement('script');
-    script.src = '/oauth.js?v=3';
+    script.src = '/oauth.js?v=4';
     script.dataset.turboluOauth = '1';
     script.onload = () => { if (window.TurboluOAuth) window.TurboluOAuth.mountAll(dialog); };
     document.head.appendChild(script);
@@ -319,8 +341,9 @@
 
   settingsDialog.querySelector('.site-settings-logout').addEventListener('click', async function () {
     await sunucudaCikis();
-    localStorage.removeItem('token');
+    tokenTemizle();
     localStorage.removeItem('user');
+    try { sessionStorage.removeItem('user'); } catch (_) { /* yoksay */ }
     localStorage.removeItem('turboluSetupSkipped');
     location.reload();
   });
@@ -342,12 +365,16 @@
       const response = await fetch(`${API}/api/account/delete`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${token()}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ confirm: girdi.value.trim() })
+        body: JSON.stringify({
+          confirm: girdi.value.trim(),
+          password: settingsDialog.querySelector('#site-settings-delete-password')?.value || ''
+        })
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok || data.error) throw new Error(data.error || 'Hesap silinemedi.');
-      localStorage.removeItem('token');
+      tokenTemizle();
       localStorage.removeItem('user');
+    try { sessionStorage.removeItem('user'); } catch (_) { /* yoksay */ }
       localStorage.removeItem('turboluSetupSkipped');
       settingsDialog.close();
       location.reload();
@@ -387,8 +414,9 @@
       const response = await fetch(`${API}/api/profile`, { headers: { Authorization: `Bearer ${token()}` } });
       if (response.status === 401 || response.status === 403) {
         // Geçersiz/eski oturum: kullanıcıyı temizle ki giriş düğmeleri görünsün.
-        localStorage.removeItem('token');
+        tokenTemizle();
         localStorage.removeItem('user');
+    try { sessionStorage.removeItem('user'); } catch (_) { /* yoksay */ }
         return null;
       }
       if (!response.ok) return null;
@@ -404,6 +432,8 @@
     dialog.querySelector('#site-account-email').hidden = !registerMode;
     dialog.querySelector('#site-account-email').required = registerMode;
     dialog.querySelector('#site-account-password').autocomplete = registerMode ? 'new-password' : 'current-password';
+    const rememberRow = dialog.querySelector('#site-account-remember-row');
+    if (rememberRow) rememberRow.hidden = registerMode;
   }
 
   function openDialog(mode) {
@@ -451,8 +481,9 @@
     const logout = widget.querySelector('.site-account-logout');
     if (logout) logout.addEventListener('click', async () => {
       await sunucudaCikis();
-      localStorage.removeItem('token');
+      tokenTemizle();
       localStorage.removeItem('user');
+    try { sessionStorage.removeItem('user'); } catch (_) { /* yoksay */ }
       localStorage.removeItem('turboluSetupSkipped');
       location.reload();
     });
@@ -495,13 +526,20 @@
       const response = await fetch(`${API}/api/${mode}`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(registerMode
-          ? { username, password, email, platform: 'all' }
-          : { username, password })
+          ? { username, password, email, platform: 'all', remember: true }
+          : { username, password, remember: dialog.querySelector('#site-account-remember')?.checked !== false })
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok || data.error) throw new Error(data.error || 'İşlem tamamlanamadı.');
-      localStorage.setItem('token', data.token);
-      localStorage.setItem('user', JSON.stringify(data));
+      const hatirla = registerMode ||
+        dialog.querySelector('#site-account-remember')?.checked !== false;
+      tokenKaydet(data.token, hatirla);
+      const { token: _token, ...kullaniciBilgisi } = data;
+      try {
+        (hatirla ? localStorage : sessionStorage)
+          .setItem('user', JSON.stringify(kullaniciBilgisi));
+        (hatirla ? sessionStorage : localStorage).removeItem('user');
+      } catch (_) { /* yoksay */ }
       dialog.close();
       location.reload();
     } catch (err) {

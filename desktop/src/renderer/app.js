@@ -899,16 +899,19 @@ async function startSocialLogin(provider, scope) {
       throw new Error((result && result.error) || 'Sosyal giriş tamamlanamadı.');
     }
 
+    const rememberEl = (scope && scope.querySelector('.remember-switch')) ||
+      document.querySelector('.remember-switch');
+    const remember = !rememberEl || rememberEl.checked;
     const exchange = await api('/api/auth/oauth/exchange', {
       method: 'POST',
-      body: { code: result.code },
+      body: { code: result.code, remember },
       auth: false
     });
     if (!exchange.ok || !exchange.data || !exchange.data.token) {
       throw new Error(apiError(exchange, 'Sosyal giriş tamamlanamadı.'));
     }
 
-    await finishLogin(exchange.data, (OAUTH_META[provider] || {}).label || 'oyuncu');
+    await finishLogin(exchange.data, (OAUTH_META[provider] || {}).label || 'oyuncu', { remember });
   } catch (error) {
     const message = error && error.message ? error.message : 'Sosyal giriş tamamlanamadı.';
     if (errorEl) errorEl.textContent = message;
@@ -932,7 +935,7 @@ function bindSocialButtons(scope) {
 
 async function finishLogin(data, fallbackName, options = {}) {
   state.token = data.token;
-  await window.turbolu.auth.save(state.token);
+  await window.turbolu.auth.save(state.token, options.remember !== false);
   await loadProfile();
 
   if (!state.user) {
@@ -1012,6 +1015,7 @@ function welcomeMarkup() {
             <label for="welcomePassword">Parola</label>
             <input class="input" id="welcomePassword" name="password" type="password" autocomplete="current-password" placeholder="Parolan" required>
           </div>
+          <label class="remember-row"><input type="checkbox" id="welcomeRemember" class="remember-switch" checked><span class="remember-track" aria-hidden="true"></span><span>Beni hatırla <small>30 gün açık kalsın</small></span></label>
           <p class="form-error" id="welcomeError" role="alert"></p>
           <button class="btn btn-primary btn-block welcome-submit" type="submit" id="welcomeLoginSubmit">Giriş yap</button>
           <button class="welcome-forgot" type="button" id="welcomeForgot">Parolanı mı unuttun?</button>
@@ -1028,7 +1032,7 @@ function welcomeMarkup() {
           </div>
           <div class="welcome-field">
             <label for="welcomeRegPassword">Parola</label>
-            <input class="input" id="welcomeRegPassword" name="password" type="password" autocomplete="new-password" placeholder="En az 6 karakter" required>
+            <input class="input" id="welcomeRegPassword" name="password" type="password" autocomplete="new-password" placeholder="En az 8 karakter" required>
           </div>
           <div class="welcome-field">
             <label for="welcomeRegPlatform">Platform</label>
@@ -1131,7 +1135,8 @@ function bindWelcome() {
     submit.disabled = true;
     submit.innerHTML = '<span class="spinner" aria-hidden="true"></span> Giriş yapılıyor…';
 
-    const response = await api('/api/login', { method: 'POST', body: { username, password }, auth: false });
+    const remember = $('#welcomeRemember')?.checked !== false;
+    const response = await api('/api/login', { method: 'POST', body: { username, password, remember }, auth: false });
 
     state.busy = false;
     submit.disabled = false;
@@ -1142,7 +1147,7 @@ function bindWelcome() {
       return;
     }
 
-    await finishLogin(response.data, username);
+    await finishLogin(response.data, username, { remember });
   });
 
   registerForm.addEventListener('submit', async (event) => {
@@ -1164,8 +1169,8 @@ function bindWelcome() {
       errorEl.textContent = 'Geçerli bir e-posta adresi gir.';
       return;
     }
-    if (password.length < 6) {
-      errorEl.textContent = 'Parola en az 6 karakter olmalı.';
+    if (password.length < 8) {
+      errorEl.textContent = 'Parola en az 8 karakter olmalı.';
       return;
     }
 
@@ -1412,6 +1417,7 @@ function authCard() {
             <label for="loginPassword">Parola</label>
             <input class="input" id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="Parolan" required>
           </div>
+          <label class="remember-row"><input type="checkbox" id="loginRemember" class="remember-switch" checked><span class="remember-track" aria-hidden="true"></span><span>Beni hatırla <small>30 gün açık kalsın</small></span></label>
           <p class="form-error" id="loginError" role="alert"></p>
           <button class="btn btn-primary btn-block" type="submit" id="loginSubmit">Giriş yap</button>
           <p class="form-hint">Şifreni mi unuttun? Sıfırlama bağlantısını web sitesinden isteyebilirsin.</p>
@@ -1428,7 +1434,7 @@ function authCard() {
           </div>
           <div class="field">
             <label for="regPassword">Parola</label>
-            <input class="input" id="regPassword" name="password" type="password" autocomplete="new-password" placeholder="En az 6 karakter" required>
+            <input class="input" id="regPassword" name="password" type="password" autocomplete="new-password" placeholder="En az 8 karakter" required>
           </div>
           <div class="field">
             <label for="regPlatform">Platform</label>
@@ -1486,7 +1492,8 @@ function bindAuthCard() {
     submit.disabled = true;
     submit.textContent = 'Giriş yapılıyor…';
 
-    const response = await api('/api/login', { method: 'POST', body: { username, password }, auth: false });
+    const remember = $('#loginRemember')?.checked !== false;
+    const response = await api('/api/login', { method: 'POST', body: { username, password, remember }, auth: false });
 
     state.busy = false;
     submit.disabled = false;
@@ -1497,7 +1504,7 @@ function bindAuthCard() {
       return;
     }
 
-    await finishLogin(response.data, username);
+    await finishLogin(response.data, username, { remember });
   });
 
   registerForm.addEventListener('submit', async (event) => {
@@ -1519,8 +1526,8 @@ function bindAuthCard() {
       errorEl.textContent = 'Geçerli bir e-posta adresi gir.';
       return;
     }
-    if (password.length < 6) {
-      errorEl.textContent = 'Parola en az 6 karakter olmalı.';
+    if (password.length < 8) {
+      errorEl.textContent = 'Parola en az 8 karakter olmalı.';
       return;
     }
 

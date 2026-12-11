@@ -32,7 +32,7 @@
       var kutu = document.getElementById('profileInfo');
 
       function token() {
-        try { return localStorage.getItem('token'); } catch (e) { return null; }
+        try { return localStorage.getItem('token') || sessionStorage.getItem('token'); } catch (e) { return null; }
       }
 
       function satir(etiket, deger) {
@@ -74,6 +74,6 @@
       yukle();
     })();
   </script>
-    <script src="/site-account.js?v=19"></script>
+    <script src="/site-account.js?v=20"></script>
 </body>
 </html>

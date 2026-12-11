@@ -38,7 +38,7 @@ window.turbolu = {
 
   auth: {
     load: () => invoke('auth_load'),
-    save: (token) => invoke('auth_save', { token }),
+    save: (token, remember) => invoke('auth_save', { token, remember: remember !== false }),
     clear: () => invoke('auth_clear')
   },
 

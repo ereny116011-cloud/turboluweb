@@ -57,9 +57,9 @@
             </div>
         </main>
     </div>
-    <script src="../app.js?v=12"></script>
+    <script src="../app.js?v=13"></script>
     <script>
-        let profilToken = localStorage.getItem('token');
+        let profilToken = localStorage.getItem('token') || sessionStorage.getItem('token');
         if (!profilToken) window.location.href = '../giris.html';
 
         async function loadProfile() {
@@ -105,7 +105,8 @@
             const data = await res.json();
             if (data.success && data.token) {
                 profilToken = data.token;
-                localStorage.setItem('token', data.token);
+                if (localStorage.getItem('token')) localStorage.setItem('token', data.token);
+                else sessionStorage.setItem('token', data.token);
             }
             alert(data.success ? 'Şifre değiştirildi' : (data.error || 'Şifre değiştirilemedi.'));
         }
@@ -128,6 +129,6 @@
             reader.readAsDataURL(file);
         }
     </script>
-    <script src="/site-account.js?v=19"></script>
+    <script src="/site-account.js?v=20"></script>
 </body>
 </html>

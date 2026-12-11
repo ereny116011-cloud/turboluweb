@@ -94,11 +94,20 @@ sürüm notları, duyurular, haberler, kampanyalar, ürünler ve kullanıcılar.
   profil alanlarıyla yönetici yetkisi alınamaz. Yetki yalnızca yükseltilir.
 - Çıkışta önce `POST /api/logout` ile oturum sunucuda iptal edilir, sonra
   `token` ve kullanıcı bilgileri temizlenir.
-- Her giriş 30 gün ömürlü ayrı bir oturum token'ı üretir. Worker, token'ı
-  süreli `token:{token}` anahtarında kullanıcı adına eşler; yetkilendirme
-  yalnızca bu dizinden yapılır (kullanıcı taraması yapılmaz). Parola değişimi
-  ve sıfırlama tüm oturumları iptal eder; parola değişimi yanıtındaki yeni
-  `token` istemcide saklanmalıdır. Süresi olmayan eski token'lar geçersizdir.
+- Girişte "Beni hatırla" anahtarı vardır: açıkken oturum 30 gün geçerli ve
+  token `localStorage`'da; kapalıyken oturum 12 saat geçerli ve token
+  yalnızca `sessionStorage`'da (sekme kapanınca silinir) tutulur. İstemci
+  giriş isteğinde `remember` alanı gönderir; token okurken iki depoya da
+  bakar, çıkışta ikisini de temizler. Panelde anahtar varsayılan kapalıdır.
+- Her giriş ayrı bir oturum token'ı üretir. Worker, token'ın SHA-256
+  özetini süreli `token:{özet}` anahtarında kullanıcı adına eşler;
+  yetkilendirme yalnızca bu dizinden yapılır (kullanıcı taraması yapılmaz).
+  Parola değişimi ve sıfırlama tüm oturumları iptal eder; parola değişimi
+  yanıtındaki yeni `token` istemcide saklanmalıdır.
+- Parolalar PBKDF2-HMAC-SHA256 600.000 turla özetlenir (en az 8 karakter);
+  eski özetler girişte yükseltilir.
+- Satın alma, talep tamamlama/reddetme ve puan verme `TurboluLock`
+  Durable Object'i içinde sıraya girer (çift harcama/iade önlemi).
 - API CORS'u yalnızca site adresine ve yerel geliştirmeye açıktır.
 
 ### Hesap kurulumu ve çocuk hediyeleri

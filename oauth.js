@@ -128,6 +128,12 @@
           buttons.forEach(b => { b.disabled = b.title === MESSAGES.notReady; });
           return;
         }
+        try {
+          const rememberEl = host.closest('.auth-card')?.querySelector('.remember-switch') ||
+            document.querySelector('.remember-switch');
+          sessionStorage.setItem('turboluRemember',
+            rememberEl && !rememberEl.checked ? '0' : '1');
+        } catch (_) { /* yoksay */ }
         location.href = startUrl(provider);
       });
     });
@@ -160,21 +166,37 @@
     }
 
     const code = params.get('code');
-    const directToken = params.get('token');
     try {
-      let token = directToken;
-      if (!token && code) {
+      let token = null;
+      if (code) {
         const response = await fetch(`${API}/api/auth/oauth/exchange`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ code })
+          body: JSON.stringify({
+            code,
+            remember: (() => {
+              try { return sessionStorage.getItem('turboluRemember') !== '0'; }
+              catch (_) { return true; }
+            })()
+          })
         });
         const data = await response.json().catch(() => ({}));
         if (!response.ok || !data.token) throw new Error(data.error || MESSAGES.failed);
         token = data.token;
       }
       if (!token) throw new Error(MESSAGES.failed);
-      localStorage.setItem('token', token);
+      let hatirla = true;
+      try {
+        hatirla = sessionStorage.getItem('turboluRemember') !== '0';
+        sessionStorage.removeItem('turboluRemember');
+        if (hatirla) {
+          localStorage.setItem('token', token);
+          sessionStorage.removeItem('token');
+        } else {
+          sessionStorage.setItem('token', token);
+          localStorage.removeItem('token');
+        }
+      } catch (_) { /* yoksay */ }
       clean();
       location.reload();
     } catch (error) {

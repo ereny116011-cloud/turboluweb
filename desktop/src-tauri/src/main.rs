@@ -214,6 +214,7 @@ fn auth_save(
     app: tauri::AppHandle,
     state: State<'_, AppState>,
     token: String,
+    remember: Option<bool>,
 ) -> Result<bool, String> {
     let value = token.trim().to_string();
     if value.is_empty() || value.len() > 200 || !value.chars().all(|c| c.is_ascii_alphanumeric() || c == '.' || c == '_' || c == '-')
@@ -224,7 +225,13 @@ fn auth_save(
     let mut session = state.session.lock().map_err(|_| "Oturum kilitlenemedi.".to_string())?;
     session.set(&value);
     if let Some(dir) = app.path().app_data_dir().ok() {
-        session.persist(&dir);
+        if remember == Some(false) {
+            // "Beni hatırla" kapalı: oturum yalnızca bu çalışma boyunca
+            // bellekte tutulur, kalıcı kayıt silinir.
+            Session::default().persist(&dir);
+        } else {
+            session.persist(&dir);
+        }
     }
     Ok(true)
 }

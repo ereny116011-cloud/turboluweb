@@ -1675,3 +1675,17 @@ body.welcome-open { overflow: hidden; }
     transition-duration: .01ms !important;
   }
 }
+
+/* Beni hatırla anahtarı */
+.remember-row { display:flex; align-items:center; gap:10px; margin:12px 0 2px; cursor:pointer;
+  font-size:.9rem; user-select:none; }
+.remember-row small { opacity:.65; font-size:.78rem; }
+.remember-switch { position:absolute; opacity:0; width:0; height:0; margin:0; }
+.remember-track { position:relative; flex:0 0 auto; width:42px; height:24px; border-radius:999px;
+  border:1px solid var(--border-strong, #4a5563); background:rgba(255,255,255,.08);
+  transition:background .18s, border-color .18s; }
+.remember-track::after { content:""; position:absolute; top:2px; left:2px; width:18px; height:18px;
+  border-radius:50%; background:#a3acb9; transition:transform .18s, background .18s; }
+.remember-switch:checked + .remember-track { background:var(--accent, #22c55e); border-color:var(--accent, #22c55e); }
+.remember-switch:checked + .remember-track::after { transform:translateX(18px); background:#fff; }
+.remember-switch:focus-visible + .remember-track { outline:2px solid var(--accent, #22c55e); outline-offset:2px; }

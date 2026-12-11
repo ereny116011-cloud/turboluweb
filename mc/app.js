@@ -110,7 +110,28 @@ const translations = {
 
 let currentLang = localStorage.getItem('lang') || 'tr';
 let currentUser = null;
-let token = localStorage.getItem('token') || null;
+let token = localStorage.getItem('token') || sessionStorage.getItem('token') || null;
+
+/* "Beni hatırla" açıksa token 30 gün localStorage'da, kapalıysa yalnızca
+   sekme ömrü boyunca sessionStorage'da tutulur. */
+function tokenKaydet(yeniToken, hatirla = true) {
+  token = yeniToken;
+  try {
+    if (hatirla) {
+      localStorage.setItem('token', yeniToken);
+      sessionStorage.removeItem('token');
+    } else {
+      sessionStorage.setItem('token', yeniToken);
+      localStorage.removeItem('token');
+    }
+  } catch (_) { /* yoksay */ }
+}
+function tokenTemizle() {
+  try {
+    localStorage.removeItem('token');
+    sessionStorage.removeItem('token');
+  } catch (_) { /* yoksay */ }
+}
 let statusInterval = null;
 let aktifBolum = 'status';
 let notificationPreferences;
@@ -1218,6 +1239,7 @@ function openAuthModal(mode) {
                    inputmode="email" autocapitalize="none" spellcheck="false" enterkeyhint="next">` : ''}
             <input id="authPassword" type="password" placeholder="Parola"
                    autocomplete="${isRegister ? 'new-password' : 'current-password'}" enterkeyhint="done">
+            ${isRegister ? '' : `<label class="remember-row"><input type="checkbox" id="authRemember" class="remember-switch" checked><span class="remember-track" aria-hidden="true"></span><span>Beni hatırla <small>30 gün açık kalsın</small></span></label>`}
             <p id="authError" class="auth-error" role="alert" aria-live="polite"></p>
             <button class="btn-green" id="authSubmit" type="button">${isRegister ? 'Kaydol' : 'Giriş Yap'}</button>
             <div data-oauth-mount></div>
@@ -1373,8 +1395,8 @@ async function handleAuth(mode) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(mode === 'register'
-        ? { username, password, email }
-        : { username, password })
+        ? { username, password, email, remember: true }
+        : { username, password, remember: document.getElementById('authRemember')?.checked !== false })
     });
     const data = await res.json().catch(() => ({}));
 
@@ -1383,7 +1405,8 @@ async function handleAuth(mode) {
       return;
     }
 
-    localStorage.setItem('token', data.token);
+    tokenKaydet(data.token, mode === 'register' ||
+      document.getElementById('authRemember')?.checked !== false);
     token = data.token;
     currentUser = { username: data.username, balance: data.balance, isAdmin: data.isAdmin };
     closeModal();
@@ -1534,7 +1557,7 @@ async function changePassword() {
   const data = await res.json().catch(() => ({}));
   if (data.success) {
     /* Parola değişimi eski oturumları iptal eder; yeni token saklanır. */
-    if (data.token) { token = data.token; localStorage.setItem('token', data.token); }
+    if (data.token) tokenKaydet(data.token, Boolean(localStorage.getItem('token')));
     showToast('Şifre güncellendi.');
     const o = document.getElementById('oldPass');
     const n = document.getElementById('newPass');
@@ -1592,7 +1615,7 @@ function closeModal() {
 }
 function logout() {
   const eskiToken = token;
-  localStorage.removeItem('token');
+  tokenTemizle();
   localStorage.removeItem('notificationsEnabled');
   token = null;
   currentUser = null;

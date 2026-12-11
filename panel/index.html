@@ -255,6 +255,17 @@
         #toast.goster { transform: translateX(-50%) translateY(0); }
         #toast.hata { border-color: var(--danger); color: var(--danger); }
 
+
+        .remember-switch { position:absolute; opacity:0; width:0; height:0; margin:0; }
+        .remember-track { position:relative; flex:0 0 auto; width:42px; height:24px; border-radius:999px;
+            border:1px solid var(--border-strong, #4a5563); background:rgba(255,255,255,.08);
+            transition:background .18s, border-color .18s; }
+        .remember-track::after { content:""; position:absolute; top:2px; left:2px; width:18px; height:18px;
+            border-radius:50%; background:#a3acb9; transition:transform .18s, background .18s; }
+        .remember-switch:checked + .remember-track { background:#22c55e; border-color:#22c55e; }
+        .remember-switch:checked + .remember-track::after { transform:translateX(18px); background:#fff; }
+        .remember-switch:focus-visible + .remember-track { outline:2px solid #22c55e; outline-offset:2px; }
+
         @media (max-width: 860px) {
             .bolum { grid-template-columns: 1fr; }
             #giris { margin: 40px auto; }
@@ -289,6 +300,11 @@
             <input type="text" id="kadi" autocomplete="username" placeholder="TurboluMC">
             <label for="sifre">Parola</label>
             <input type="password" id="sifre" autocomplete="current-password" placeholder="••••••••">
+            <label class="remember-row" style="display:flex;align-items:center;gap:10px;margin:14px 0;cursor:pointer;font-size:.9rem;">
+                <input type="checkbox" id="beniHatirla" class="remember-switch">
+                <span class="remember-track" aria-hidden="true"></span>
+                <span>Beni hatırla <small style="opacity:.65">30 gün açık kalsın</small></span>
+            </label>
             <button class="btn btn-primary" id="girisBtn" style="width:100%; justify-content:center;">
                 <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i> Giriş yap
             </button>
@@ -306,7 +322,7 @@
 
     <script>
         const API = 'https://shrill-salad-a498.ereny116011.workers.dev';
-        let token = localStorage.getItem('token');
+        let token = localStorage.getItem('token') || sessionStorage.getItem('token');
 
         const $ = (s) => document.querySelector(s);
 
@@ -348,13 +364,19 @@
             try {
                 const d = await api('/api/login', {
                     method: 'POST',
-                    body: JSON.stringify({ username, password })
+                    body: JSON.stringify({ username, password, remember: $('#beniHatirla').checked })
                 });
                 if (d.error) { bildir(d.error, true); }
                 else if (!d.isAdmin) { bildir('Bu hesap yönetici değil', true); }
                 else {
                     token = d.token;
-                    localStorage.setItem('token', token);
+                    if ($('#beniHatirla').checked) {
+                        localStorage.setItem('token', token);
+                        sessionStorage.removeItem('token');
+                    } else {
+                        sessionStorage.setItem('token', token);
+                        localStorage.removeItem('token'); sessionStorage.removeItem('token');
+                    }
                     paneliAc(d.username);
                     return;
                 }
@@ -368,7 +390,7 @@
 
         async function cikisYap() {
             const eskiToken = token;
-            localStorage.removeItem('token');
+            localStorage.removeItem('token'); sessionStorage.removeItem('token');
             token = null;
             if (eskiToken) {
                 try {
@@ -1169,12 +1191,12 @@
             try {
                 const p = await api('/api/profile');
                 if (p && p.isAdmin) paneliAc(p.username);
-                else { localStorage.removeItem('token'); token = null; }
+                else { localStorage.removeItem('token'); sessionStorage.removeItem('token'); token = null; }
             } catch (e) {
-                localStorage.removeItem('token'); token = null;
+                localStorage.removeItem('token'); sessionStorage.removeItem('token'); token = null;
             }
         })();
     </script>
-    <script src="/site-account.js?v=19"></script>
+    <script src="/site-account.js?v=20"></script>
 </body>
 </html>
