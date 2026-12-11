@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Taleplerim - TurboluMC</title>
     <meta name="robots" content="noindex, nofollow">
     <link rel="icon" href="../crpr.png" type="image/png">
@@ -30,7 +30,7 @@
             <div id="requests">Yükleniyor...</div>
         </main>
     </div>
-    <script src="../app.js"></script>
+    <script src="../app.js?v=11"></script>
     <script>
         function escHtml(v) {
             return v == null ? '' : String(v)
@@ -40,10 +40,19 @@
         async function loadRequests() {
             const token = localStorage.getItem('token');
             if (!token) { window.location.href='../giris.html'; return; }
-            const res = await fetch('https://shrill-salad-a498.ereny116011.workers.dev/api/inventory', {
-                headers: { 'Authorization': 'Bearer ' + token }
-            });
-            const reqs = await res.json();
+            let reqs;
+            try {
+                const res = await fetch('https://shrill-salad-a498.ereny116011.workers.dev/api/inventory', {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                if (res.status === 401) { window.location.href = '../giris.html'; return; }
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                reqs = await res.json();
+                if (!Array.isArray(reqs)) throw new Error('Geçersiz yanıt');
+            } catch (e) {
+                document.getElementById('requests').innerHTML = '<p>Taleplerin şu an yüklenemedi. Daha sonra tekrar dene.</p>';
+                return;
+            }
             document.getElementById('requests').innerHTML = reqs.length === 0 ? '<p>Henüz talebiniz yok.</p>' : reqs.map(r => `
                 <div style="padding:10px; background:rgba(0,0,0,0.3); border-radius:8px; margin:5px 0; display:flex; justify-content:space-between;">
                     <div><b>${escHtml(r.item)}</b> (${escHtml(r.price)} puan)<br><small>${escHtml(new Date(r.date).toLocaleString())}</small></div>

@@ -194,7 +194,7 @@ function temaUygula(mod) {
 function initTheme() {
   const saved = localStorage.getItem('theme');
   const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
-  let mod = 'light';
+  let mod = prefersLight ? 'light' : 'dark';
   if (saved === 'light' || saved === 'dark') mod = saved;
   const root = document.documentElement;
   root.classList.remove('light', 'wallpaper');
@@ -465,6 +465,7 @@ function showContent(section) {
 function openManageModal() {
   const modal = document.getElementById('modal');
   const body = document.getElementById('modalBody');
+  if (!modal || !body) return;
   modal.classList.remove('auth-full');
   body.innerHTML = `
     <div class="menu-panel">
@@ -662,7 +663,7 @@ async function updateStatus() {
   const surumYaz = (deger) => {
     if (!surumEl) return;
     const temiz = String(deger || '').replace(/^[•\s]+/, '').trim();
-    surumEl.textContent = temiz && !/offline|çevrimdışı/i.test(temiz) ? temiz : '—';
+    surumEl.textContent = temiz && /\d/.test(temiz) && !/offline|çevrimdışı/i.test(temiz) ? temiz : '—';
   };
 
   let timeoutId;
@@ -1188,6 +1189,10 @@ async function submitAdmin(type) {
 function openAuthModal(mode) {
   const modal = document.getElementById('modal');
   const body = document.getElementById('modalBody');
+  if (!modal || !body) {
+    window.location.href = mode === 'register' ? '/kayit.html' : '/mc/giris.html';
+    return;
+  }
   const isRegister = mode === 'register';
   modal.classList.add('auth-full');
   body.innerHTML = `
@@ -1249,6 +1254,10 @@ function openAuthModal(mode) {
 function openForgotPasswordModal() {
   const modal = document.getElementById('modal');
   const body = document.getElementById('modalBody');
+  if (!modal || !body) {
+    window.location.href = '/sifremi-unuttum.html';
+    return;
+  }
   modal.classList.add('auth-full');
   body.innerHTML = `
     <div class="auth-page">
@@ -1573,6 +1582,7 @@ async function saveProfileSettings() {
 
 function closeModal() {
   const modal = document.getElementById('modal');
+  if (!modal) return;
   modal.classList.add('hidden');
   modal.classList.remove('auth-full');
   const body = document.getElementById('modalBody');

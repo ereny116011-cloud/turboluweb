@@ -2,7 +2,8 @@
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="TurboluMC kampanyaları: güncel fırsatlar, ödüller ve etkinlikler.">
     <title>Kampanyalar - TurboluMC</title>
     <link rel="icon" href="../crpr.png" type="image/png">
     <link rel="stylesheet" href="../style.css?v=14">
@@ -29,7 +30,7 @@
             <div id="campaigns">Yükleniyor...</div>
         </main>
     </div>
-    <script src="../app.js"></script>
+    <script src="../app.js?v=11"></script>
     <script>
         // API'den gelen metni HTML'e güvenle basmak için (XSS koruması)
         function escHtml(v) {
@@ -38,8 +39,16 @@
                 .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
         }
         async function loadCampaigns() {
-            const res = await fetch('https://shrill-salad-a498.ereny116011.workers.dev/api/campaigns');
-            const campaigns = await res.json();
+            let campaigns;
+            try {
+                const res = await fetch('https://shrill-salad-a498.ereny116011.workers.dev/api/campaigns');
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                campaigns = await res.json();
+                if (!Array.isArray(campaigns)) throw new Error('Geçersiz yanıt');
+            } catch (e) {
+                document.getElementById('campaigns').innerHTML = '<p>İçerik şu an yüklenemedi. Daha sonra tekrar dene.</p>';
+                return;
+            }
             const now = new Date();
             document.getElementById('campaigns').innerHTML = campaigns.length === 0 ? '<p>Kampanya yok.</p>' : campaigns.map(c => {
                 const expired = c.endDate && new Date(c.endDate) < now;

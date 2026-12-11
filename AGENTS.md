@@ -51,7 +51,7 @@ Sayfaları doğrudan `file://` ile açma; `fetch`, Clipboard API, service worker
 | `turboluapp-pc/` | TurboluApp PC kurulum ve indirme sayfası. |
 | `panel/index.html` | İçerik yönetim paneli: duyuru, haber, kampanya, ürün, çocuk hediyesi ve talepler. |
 | `desktop/` | TurboluApp PC: Rust (Tauri 2) tabanlı masaüstü uygulaması (Windows, Linux, macOS). Kendi arayüzüyle Worker API'sini kullanır; siteyi gömmez. |
-| `desktop/download/` | Kurulum dosyası (`TurboluApp-Setup-1.0.0.exe`) ve `SHA256SUMS.txt`; siteden indirilir. |
+| `desktop/download/` | Kurulum dosyası (`TurboluApp-Setup-1.0.1.exe`) ve `SHA256SUMS.txt`; siteden indirilir. |
 | `worker/` | Worker entegrasyon belgeleri. `worker/OAUTH-INTEGRATION.md` sosyal giriş sözleşmesini anlatır. Worker kaynak kodu eklenirse `worker/src/` altında tutulur; sırlar ve gerçek client secret değerleri commit edilmez. |
 | `fa/` | Font Awesome 6 vendor dosyaları. Mümkünse düzenleme; CDN'e geri dönme. |
 | `img/` | Ortak görseller. Big Sur duvar kağıdı `bigsur-wallpaper.webp`; eski SVG dosyaları tarihseldir. |
@@ -345,7 +345,7 @@ Diğer notlar:
 - Volume tek bölgede (`fr-roub1`) çalışır; `app.yaml` kökte ve `main` dalında
   olmalıdır.
 - TurboluApp PC kurulum dosyası da siteden sunulur:
-  - `/desktop/download/TurboluApp-Setup-1.0.0.exe`
+  - `/desktop/download/TurboluApp-Setup-1.0.1.exe`
   - `/desktop/download/SHA256SUMS.txt`
 - Kurulum dosyasını `desktop/src-tauri/target/release/bundle/` altından
   `desktop/download/` klasörüne kopyala; sayfadaki sağlama toplamını da güncelle.

@@ -18,7 +18,7 @@ paket yöneticisi veya build aracı yoktur.
 
 ## TurboluApp PC
 
-Turbolu Studios'un Electron tabanlı masaüstü uygulaması. Siteyi gömmez; kendi
+Turbolu Studios'un Rust (Tauri 2) tabanlı masaüstü uygulaması. Siteyi gömmez; kendi
 arayüzüyle doğrudan Worker API'sini kullanır.
 
 Desteklenen platformlar: Windows (kurulum + portable), Linux (AppImage + deb),
@@ -51,7 +51,7 @@ açma; `fetch`, Clipboard API ve service worker bu şekilde çalışmaz.
 | `bedrock/` | Turbolu Bedrock SPA'sı |
 | `tikla/` | Turbolu Tıkla tanıtım sitesi ve APK |
 | `panel/` | İçerik yönetim paneli |
-| `desktop/` | TurboluApp PC (Electron) |
+| `desktop/` | TurboluApp PC (Tauri) |
 | `worker/` | Worker entegrasyon belgeleri |
 | `fa/`, `img/` | Yerel Font Awesome ve görseller |
 

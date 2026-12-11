@@ -2,7 +2,8 @@
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="TurboluMC marketi: puanlarınla sunucu içi ayrıcalıklar ve ürünler.">
     <title>Market - TurboluMC</title>
     <link rel="icon" href="../crpr.png" type="image/png">
     <link rel="stylesheet" href="../style.css?v=14">
@@ -29,7 +30,7 @@
             <div id="items">Yükleniyor...</div>
         </main>
     </div>
-    <script src="../app.js"></script>
+    <script src="../app.js?v=11"></script>
     <script>
         // API'den gelen metni HTML'e güvenle basmak için (XSS koruması)
         function escHtml(v) {
@@ -42,8 +43,16 @@
             return String(v == null ? '' : v).replace(/[^a-zA-Z0-9_-]/g, '');
         }
         async function loadItems() {
-            const res = await fetch('https://shrill-salad-a498.ereny116011.workers.dev/api/items');
-            const items = await res.json();
+            let items;
+            try {
+                const res = await fetch('https://shrill-salad-a498.ereny116011.workers.dev/api/items');
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                items = await res.json();
+                if (!Array.isArray(items)) throw new Error('Geçersiz yanıt');
+            } catch (e) {
+                document.getElementById('items').innerHTML = '<p>Market şu an yüklenemedi. Daha sonra tekrar dene.</p>';
+                return;
+            }
             document.getElementById('items').innerHTML = items.length === 0 ? '<p>Henüz ürün yok.</p>' : items.map(i => `
                 <div style="display:flex; justify-content:space-between; align-items:center; padding:10px; background:rgba(0,0,0,0.3); border-radius:8px; margin:8px 0;">
                     <div><b>${escHtml(i.name)}</b><br><small>${escHtml(i.price)} puan</small></div>
@@ -54,13 +63,19 @@
         async function buy(itemId) {
             const token = localStorage.getItem('token');
             if (!token) { alert('Önce giriş yapın'); window.location.href='../giris.html'; return; }
-            const res = await fetch('https://shrill-salad-a498.ereny116011.workers.dev/api/buy', {
-                method: 'POST',
-                headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
-                body: JSON.stringify({ itemId })
-            });
-            const data = await res.json();
-            alert(data.message || data.error || '<i class="fa-solid fa-circle-check"></i> Talep alındı');
+            let res;
+            try {
+                res = await fetch('https://shrill-salad-a498.ereny116011.workers.dev/api/buy', {
+                    method: 'POST',
+                    headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ itemId })
+                });
+            } catch (e) {
+                alert('Sunucuya ulaşılamadı. İnternet bağlantını kontrol et.');
+                return;
+            }
+            const data = await res.json().catch(() => ({}));
+            alert(data.message || data.error || 'Talep alındı');
             loadItems();
         }
         loadItems();

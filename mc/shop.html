@@ -9,6 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../fa/css/fontawesome.min.css">
+    <link rel="stylesheet" href="../fa/css/solid.min.css">
     <link rel="stylesheet" href="style.css?v=14">
     <link rel="stylesheet" href="../site-polish.css?v=18">
 </head>
@@ -64,12 +66,17 @@
 
       async function buyItem(itemId) {
         if (!token()) { alert('Önce giriş yap!'); window.location.href = 'giris.html'; return; }
-        var res = await fetch(API + '/api/buy', {
-          method: 'POST',
-          headers: { 'Authorization': 'Bearer ' + token(), 'Content-Type': 'application/json' },
-          body: JSON.stringify({ itemId: itemId })
-        });
-        var data = await res.json();
+        var data;
+        try {
+          var res = await fetch(API + '/api/buy', {
+            method: 'POST',
+            headers: { 'Authorization': 'Bearer ' + token(), 'Content-Type': 'application/json' },
+            body: JSON.stringify({ itemId: itemId })
+          });
+          data = await res.json().catch(function () { return {}; });
+        } catch (e) {
+          return alert('Sunucuya ulaşılamadı. İnternet bağlantını kontrol et.');
+        }
         if (data.error) return alert(data.error);
         alert('Satın alındı!');
         loadItems();

@@ -20,6 +20,7 @@
     <link rel="preload" as="font" type="woff2" href="../fa/webfonts/fa-solid-900.woff2" crossorigin>
     <link rel="stylesheet" href="../fa/css/fontawesome.min.css">
     <link rel="stylesheet" href="../fa/css/solid.min.css">
+    <link rel="stylesheet" href="../fa/css/brands.min.css">
     <link rel="stylesheet" href="../style.css?v=20">
     <link rel="stylesheet" href="../site-polish.css?v=18">
     <link rel="stylesheet" href="../turboluapp/style.css?v=1">
@@ -66,7 +67,7 @@
                     </a>
                     <a class="btn btn-ghost" href="#kurulum">Nasıl kurulur?</a>
                 </div>
-                <p class="app-note" id="downloadNote">Sürüm 1.0.0 · Windows 10/11 (x64) · Kurulum dosyası 2,3 MB</p>
+                <p class="app-note" id="downloadNote">Sürüm 1.0.1 · Windows 10/11 (x64) · Kurulum dosyası 2,3 MB</p>
             </div>
 
             <aside class="app-info-card" aria-label="TurboluApp PC yayın bilgisi">
@@ -91,7 +92,7 @@
                     <a class="btn btn-primary btn-block platform-btn" data-href="windows" href="/desktop/download/TurboluApp-Setup-1.0.1.exe" download>
                         <i class="fa-solid fa-download" aria-hidden="true"></i> İndir
                     </a>
-                    <span class="platform-size" data-size="windows"></span>
+                    <span class="platform-size" data-size="windows">2,3 MB</span>
                 </article>
 
                 <article class="platform-card" data-os="linux">
@@ -263,9 +264,8 @@
             function hazirla(v) {
                 if (!v) return;
 
-                if (v.windows) {
-                    bagla('windows', v.windows);
-                }
+                // Windows kurulumu sitedeki güncel dosyadır; eski GitHub
+                // sürümüyle ezme. Yayın bilgisi Linux/macOS için kullanılır.
                 if (v.linux) {
                     bagla('linux', v.linux);
                 }
@@ -279,14 +279,14 @@
                     .then(function (metin) {
                         var satir = metin.split('\n').filter(function (s) { return s.indexOf('.exe') !== -1; })[0];
                         var kutu = document.getElementById('checksumValue');
-                        if (satir && kutu) kutu.textContent = satir.trim();
+                        if (satir && kutu) kutu.textContent = satir.trim().split(/\s+/)[0];
                     })
                     .catch(function () { /* Özet alınamazsa kutu boş kalır. */ });
 
                 // Ana düğme: işletim sistemine göre uygun paketi gösterir.
                 var isWindows = /Win/i.test(navigator.platform || navigator.userAgent);
                 var isMac = /Mac/i.test(navigator.platform || navigator.userAgent);
-                var secili = isWindows ? v.windows : (isMac ? v.macos : v.linux);
+                var secili = isWindows ? null : (isMac ? v.macos : v.linux);
                 var anaDugme = document.getElementById('downloadMain');
                 var anaMetin = document.getElementById('downloadMainText');
                 var not = document.getElementById('downloadNote');
@@ -300,23 +300,31 @@
                     }
                 }
 
-                // Sürüm bilgisi gelmediyse kullanıcıyı yönlendir.
-                if (!v.windows && !v.linux && !v.macos) {
-                    var kart = document.querySelector('[data-os="linux"] .platform-btn');
-                    var kartMac = document.querySelector('[data-os="macos"] .platform-btn');
-                    [kart, kartMac].forEach(function (d) {
-                        if (!d) return;
-                        d.href = v.sayfa || '#';
-                        d.classList.add('is-disabled');
-                        d.setAttribute('aria-disabled', 'true');
-                    });
-                }
+                // Paketi olmayan platformun düğmesi ölü '#' bağlantısı
+                // olarak kalmasın; kullanıcıyı sürümler sayfasına yönlendir.
+                [['linux', v.linux], ['macos', v.macos]].forEach(function (cift) {
+                    if (cift[1]) return;
+                    var d = document.querySelector('[data-os="' + cift[0] + '"] .platform-btn');
+                    if (!d) return;
+                    d.href = v.sayfa || 'https://github.com/ereny116011-cloud/turboluweb/releases';
+                    d.classList.add('is-disabled');
+                    d.setAttribute('aria-disabled', 'true');
+                });
             }
 
             fetch(API + '/api/desktop/releases')
                 .then(function (r) { return r.ok ? r.json() : null; })
                 .then(hazirla)
-                .catch(function () { /* Bağlantı yoksa varsayılan Windows bağlantısı kalır. */ });
+                .catch(function () {
+                    // Bağlantı yoksa varsayılan Windows bağlantısı kalır;
+                    // diğer platformlar sürümler sayfasına gider.
+                    document.querySelectorAll('[data-os="linux"] .platform-btn, [data-os="macos"] .platform-btn')
+                        .forEach(function (d) {
+                            d.href = 'https://github.com/ereny116011-cloud/turboluweb/releases';
+                            d.classList.add('is-disabled');
+                            d.setAttribute('aria-disabled', 'true');
+                        });
+                });
         })();
     </script>
     <script src="/site-account.js?v=18"></script>

@@ -7,7 +7,7 @@ APK ve virüs tarama görseli doğrudan siteden sunuluyor:
 
 Aynı şekilde TurboluApp PC kurulum dosyası da siteden sunuluyor:
 
-- `https://turboluweb.wasmer.app/desktop/download/TurboluApp-Setup-1.0.0.exe`
+- `https://turboluweb.wasmer.app/desktop/download/TurboluApp-Setup-1.0.1.exe`
 - `https://turboluweb.wasmer.app/desktop/download/SHA256SUMS.txt`
 
 ## Durum
@@ -16,7 +16,7 @@ Aynı şekilde TurboluApp PC kurulum dosyası da siteden sunuluyor:
 | --- | --- | --- |
 | `turbolutikla.apk` (26 MB) | Volume `tikla-apk` → `/opt/static_app/tikla/apk` | Volume'a taşınıyor |
 | `virus_test_sonucu.png` | Aynı volume | Volume'a taşınıyor |
-| `TurboluApp-Setup-1.0.0.exe` (2,3 MB) | Repoda (`desktop/download/`) | Repoda kalıyor |
+| `TurboluApp-Setup-1.0.1.exe` (2,3 MB) | Repoda (`desktop/download/`) | Repoda kalıyor |
 
 Volume tek bir bölgeye sabitlenmiş uygulamalarda çalışır. Canlı site
 `fr-roub1` bölgesinden sunulduğu için uygulama bu bölgeye sabitlenmiş olmalı

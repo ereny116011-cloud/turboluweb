@@ -1,1 +1,1 @@
-393d73eb3c592f9a0d804483b2fa5cd00f2b42245307c37bbd8dfa6810605f3a  TurboluApp_1.0.1_x64-setup.exe
+393d73eb3c592f9a0d804483b2fa5cd00f2b42245307c37bbd8dfa6810605f3a  TurboluApp-Setup-1.0.1.exe

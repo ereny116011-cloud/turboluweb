@@ -1,0 +1,8 @@
+# Yerel Worker durumu ve günlükler repoya / canlı siteye girmemeli
+worker/.wrangler/
+worker/_tail*.log
+*.log
+.env
+.env.*
+!.env.example
+node_modules/

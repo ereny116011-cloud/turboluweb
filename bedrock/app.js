@@ -1216,6 +1216,10 @@ async function submitAdmin(type) {
 function openAuthModal(mode) {
   const modal = document.getElementById('modal');
   const body = document.getElementById('modalBody');
+  if (!modal || !body) {
+    window.location.href = mode === 'register' ? '/kayit.html' : '/mc/giris.html';
+    return;
+  }
   const isRegister = mode === 'register';
   modal.classList.add('auth-full');
   body.innerHTML = `
@@ -1277,6 +1281,10 @@ function openAuthModal(mode) {
 function openForgotPasswordModal() {
   const modal = document.getElementById('modal');
   const body = document.getElementById('modalBody');
+  if (!modal || !body) {
+    window.location.href = '/sifremi-unuttum.html';
+    return;
+  }
   modal.classList.add('auth-full');
   body.innerHTML = `
     <div class="auth-page">
@@ -1533,6 +1541,7 @@ async function saveProfileSettings() {
 
 function closeModal() {
   const modal = document.getElementById('modal');
+  if (!modal) return;
   modal.classList.add('hidden');
   modal.classList.remove('auth-full');
   const body = document.getElementById('modalBody');

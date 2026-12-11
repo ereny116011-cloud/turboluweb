@@ -2,7 +2,8 @@
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="TurboluMC haberleri: etkinlikler, güncellemeler ve topluluk haberleri.">
     <title>Haberler - TurboluMC</title>
     <link rel="icon" href="../crpr.png" type="image/png">
     <link rel="stylesheet" href="../style.css?v=14">
@@ -29,7 +30,7 @@
             <div id="news">Yükleniyor...</div>
         </main>
     </div>
-    <script src="../app.js"></script>
+    <script src="../app.js?v=11"></script>
     <script>
         // API'den gelen metni HTML'e güvenle basmak için (XSS koruması)
         function escHtml(v) {
@@ -38,8 +39,16 @@
                 .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
         }
         async function loadNews() {
-            const res = await fetch('https://shrill-salad-a498.ereny116011.workers.dev/api/news');
-            const news = await res.json();
+            let news;
+            try {
+                const res = await fetch('https://shrill-salad-a498.ereny116011.workers.dev/api/news');
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                news = await res.json();
+                if (!Array.isArray(news)) throw new Error('Geçersiz yanıt');
+            } catch (e) {
+                document.getElementById('news').innerHTML = '<p>İçerik şu an yüklenemedi. Daha sonra tekrar dene.</p>';
+                return;
+            }
             document.getElementById('news').innerHTML = news.length === 0 ? '<p>Henüz haber yok.</p>' : news.map(n => `
                 <div class="news-item"><h3>${escHtml(n.title)}</h3><p>${escHtml(n.content)}</p><small>${new Date(n.date).toLocaleString()}</small></div>
             `).join('');

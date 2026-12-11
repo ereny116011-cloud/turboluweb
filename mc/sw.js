@@ -14,8 +14,8 @@ self.addEventListener('push', (event) => {
   const data = event.data ? event.data.json() : {};
   const options = {
     body: data.body || 'Yeni bildirim',
-    icon: data.icon || '/icon.png',
-    badge: data.badge || '/badge.png',
+    icon: data.icon || '/mc/crpr.png',
+    badge: data.badge || '/mc/crpr.png',
     tag: data.tag || 'default',
     data: { url: safeUrl(data.url) },
     vibrate: [200, 100, 200],
