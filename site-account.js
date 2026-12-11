@@ -33,7 +33,7 @@
 
   const authStyle = document.createElement('link');
   authStyle.rel = 'stylesheet';
-  authStyle.href = '/auth.css?v=5';
+  authStyle.href = '/auth.css?v=6';
   document.head.appendChild(authStyle);
 
   if (!window.TurboluAuthVisual) {
