@@ -33,13 +33,14 @@ body::before {
   z-index: -2;
   pointer-events: none;
   background:
-    radial-gradient(38% 34% at 30% 32%, rgba(74, 222, 128, 0.20), transparent 70%),
-    radial-gradient(32% 38% at 70% 22%, rgba(45, 212, 191, 0.16), transparent 72%),
-    radial-gradient(30% 30% at 54% 78%, rgba(74, 222, 128, 0.10), transparent 70%);
-  filter: blur(90px) saturate(1.15);
-  opacity: 0.55;
-  animation: arkaPlanAkis 32s ease-in-out infinite alternate;
-  will-change: transform, opacity;
+    radial-gradient(38% 34% at 30% 32%, rgba(74, 222, 128, 0.16), transparent 70%),
+    radial-gradient(32% 38% at 70% 22%, rgba(45, 212, 191, 0.12), transparent 72%),
+    radial-gradient(30% 30% at 54% 78%, rgba(74, 222, 128, 0.08), transparent 70%);
+  /* 90px bulanıklık dev katmanı her karede pahalıydı; degrade zaten yumuşak. */
+  filter: blur(56px);
+  opacity: 0.42;
+  animation: arkaPlanAkis 48s ease-in-out infinite alternate;
+  will-change: transform;
 }
 
 /* Film greni: düz renklerin bantlanmasını kırar, yüzeyi canlandırır. */
@@ -57,9 +58,9 @@ body::after {
 .light body {
   background-color: var(--bg, #f5f7f9);
   background-image:
-    radial-gradient(1050px 600px at 70% -10%, rgba(22, 163, 74, 0.12), transparent 62%),
-    radial-gradient(860px 620px at 4% 6%, rgba(13, 148, 136, 0.08), transparent 66%),
-    radial-gradient(900px 720px at 52% 118%, rgba(22, 163, 74, 0.07), transparent 62%),
+    radial-gradient(1050px 600px at 70% -10%, rgba(22, 163, 74, 0.06), transparent 62%),
+    radial-gradient(860px 620px at 4% 6%, rgba(13, 148, 136, 0.04), transparent 66%),
+    radial-gradient(900px 720px at 52% 118%, rgba(22, 163, 74, 0.035), transparent 62%),
     radial-gradient(circle at 50% 42%, transparent 50%, rgba(15, 23, 42, 0.06) 100%),
     linear-gradient(rgba(16, 24, 40, 0.016) 1px, transparent 1px),
     linear-gradient(90deg, rgba(16, 24, 40, 0.016) 1px, transparent 1px);
@@ -70,18 +71,21 @@ body::after {
 
 .light body::before {
   background:
-    radial-gradient(38% 34% at 30% 32%, rgba(22, 163, 74, 0.18), transparent 70%),
-    radial-gradient(32% 38% at 70% 22%, rgba(13, 148, 136, 0.13), transparent 72%),
-    radial-gradient(30% 30% at 54% 78%, rgba(22, 163, 74, 0.09), transparent 70%);
-  opacity: 0.30;
+    radial-gradient(38% 34% at 30% 32%, rgba(22, 163, 74, 0.09), transparent 70%),
+    radial-gradient(32% 38% at 70% 22%, rgba(13, 148, 136, 0.07), transparent 72%),
+    radial-gradient(30% 30% at 54% 78%, rgba(22, 163, 74, 0.045), transparent 70%);
+  opacity: 0.16;
 }
 
 .light body::after { opacity: 0.028; }
 
 @keyframes arkaPlanAkis {
-  0%   { transform: translate3d(-2%, -1.5%, 0) scale(1) rotate(0.001deg); opacity: 0.48; }
-  50%  { transform: translate3d(1.5%, 1%, 0) scale(1.05) rotate(0.001deg); opacity: 0.62; }
-  100% { transform: translate3d(3.5%, 2.5%, 0) scale(1.09) rotate(0.001deg); opacity: 0.52; }
+  0%   { transform: translate3d(-2%, -1.5%, 0) scale(1) rotate(0.001deg); }
+  50%  { transform: translate3d(1.5%, 1%, 0) scale(1.05) rotate(0.001deg); }
+  100% { transform: translate3d(3.5%, 2.5%, 0) scale(1.09) rotate(0.001deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  body::before { animation: none; }
 }
 
 /* Site geneli buhar perdesi: giriş ekranındaki ışık efektinin sakin hali.
@@ -92,7 +96,7 @@ body::after {
   z-index: -2;
   overflow: hidden;
   pointer-events: none;
-  opacity: 0.52;
+  opacity: 0.42;
   -webkit-mask-image: radial-gradient(125% 105% at 50% 28%, #000 26%, transparent 88%);
   mask-image: radial-gradient(125% 105% at 50% 28%, #000 26%, transparent 88%);
 }
@@ -102,9 +106,10 @@ body::after {
   display: block;
   width: 120%;
   height: 120%;
-  filter: blur(52px) saturate(1.1);
+  /* Bulanıklık filtresi kaldırıldı: büyütme zaten yumuşatıyor, filtre
+     tam ekran yüzeyde takılmanın ana kaynağıydı. */
 }
-.light .site-vapor { opacity: 0.3; }
+.light .site-vapor { opacity: 0.16; }
 
 /* Sayfalar arası yumuşak çapraz geçiş (destekleyen tarayıcılarda). */
 @view-transition { navigation: auto; }

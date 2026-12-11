@@ -115,17 +115,18 @@
   isolation: isolate;
   border-left: 1px solid var(--border-strong, #4a5563);
   background:
-    radial-gradient(120% 90% at 72% -10%, rgba(74, 222, 128, 0.18), transparent 60%),
-    radial-gradient(90% 90% at 18% 108%, rgba(45, 212, 191, 0.14), transparent 66%),
+    radial-gradient(120% 90% at 72% -10%, rgba(74, 222, 128, 0.13), transparent 60%),
+    radial-gradient(90% 90% at 18% 108%, rgba(45, 212, 191, 0.10), transparent 66%),
     #05080b;
 }
 .auth-visual canvas {
   position: absolute;
-  inset: -8%;
+  inset: -6%;
   display: block;
-  width: 116%;
-  height: 116%;
-  filter: blur(24px) saturate(1.2);
+  width: 112%;
+  height: 112%;
+  /* Bulanıklık filtresi yok: tamponun büyütülmesi zaten yumuşak; filtre
+     her karede büyük yüzeyi yeniden hesaplatıp takılma yapıyordu. */
 }
 .auth-visual::after {
   content: "";
@@ -163,13 +164,17 @@
 .light .auth-visual {
   border-left-color: var(--border-strong);
   background:
-    radial-gradient(120% 90% at 72% -10%, rgba(22, 163, 74, 0.16), transparent 60%),
-    radial-gradient(90% 90% at 18% 108%, rgba(13, 148, 136, 0.12), transparent 66%),
+    radial-gradient(120% 90% at 72% -10%, rgba(22, 163, 74, 0.07), transparent 60%),
+    radial-gradient(90% 90% at 18% 108%, rgba(13, 148, 136, 0.05), transparent 66%),
     #f2f7f3;
 }
 .light .auth-visual::after {
-  background: radial-gradient(120% 100% at 50% 46%, transparent 48%, rgba(15, 23, 42, 0.10) 100%);
+  /* Beyaz perde: aydınlıkta ışık göz almasın. */
+  background:
+    radial-gradient(120% 100% at 50% 46%, transparent 34%, rgba(242, 247, 243, 0.42) 100%),
+    linear-gradient(rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.16));
 }
+.light .auth-visual canvas { opacity: 0.75; }
 .light .auth-visual-copy { color: #10231a; }
 .light .auth-panel { background: var(--auth-bg); }
 
@@ -181,8 +186,9 @@
     inset: 0;
     z-index: 0;
     border-left: 0;
-    opacity: 0.6;
+    opacity: 0.38;
   }
+  .light .auth-visual { opacity: 0.22; }
   .auth-visual::after {
     background: radial-gradient(120% 100% at 50% 38%, transparent 26%, var(--auth-bg) 94%);
   }
@@ -214,7 +220,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .auth-visual canvas { filter: blur(24px) saturate(1.1); }
+  .auth-visual canvas { opacity: 0.85; }
 }
 
 /* ---------- Modal / diyalog içinde tam ekran giriş ---------- */
