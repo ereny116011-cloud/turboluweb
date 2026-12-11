@@ -22,7 +22,7 @@
   /* Aydınlık temada ışık patlamasın diye renkler daha derin ve alfa düşük. */
   var paletler = {
     koyu: { dusuk: [22, 110, 66], orta: [52, 220, 190], yuksek: [150, 235, 195], guc: 1 },
-    acik: { dusuk: [18, 104, 62], orta: [20, 170, 150], yuksek: [94, 234, 172], guc: 0.52 }
+    acik: { dusuk: [16, 92, 54], orta: [10, 150, 110], yuksek: [52, 211, 153], guc: 0.72 }
   };
 
   var hareket = window.matchMedia('(prefers-reduced-motion: reduce)');

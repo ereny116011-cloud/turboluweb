@@ -171,10 +171,9 @@
 .light .auth-visual::after {
   /* Beyaz perde: aydınlıkta ışık göz almasın. */
   background:
-    radial-gradient(120% 100% at 50% 46%, transparent 40%, rgba(242, 247, 243, 0.25) 100%),
-    linear-gradient(rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.06));
+    radial-gradient(120% 100% at 50% 46%, transparent 46%, rgba(232, 243, 236, 0.12) 100%);
 }
-.light .auth-visual canvas { opacity: 0.9; }
+.light .auth-visual canvas { opacity: 1; }
 .light .auth-visual-copy { color: #10231a; }
 .light .auth-visual-kicker { color: rgba(21, 101, 52, 0.85); }
 .light .auth-panel { background: var(--auth-bg); }
