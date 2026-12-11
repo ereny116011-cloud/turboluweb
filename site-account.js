@@ -33,12 +33,12 @@
 
   const authStyle = document.createElement('link');
   authStyle.rel = 'stylesheet';
-  authStyle.href = '/auth.css?v=6';
+  authStyle.href = '/auth.css?v=7';
   document.head.appendChild(authStyle);
 
   if (!window.TurboluAuthVisual) {
     const visual = document.createElement('script');
-    visual.src = '/auth-visual.js?v=4';
+    visual.src = '/auth-visual.js?v=5';
     document.head.appendChild(visual);
   }
 

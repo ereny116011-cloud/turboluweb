@@ -21,8 +21,8 @@
 
   /* Aydınlık temada ışık patlamasın diye renkler daha derin ve alfa düşük. */
   var paletler = {
-    koyu: { dusuk: [18, 88, 54], orta: [42, 196, 178], yuksek: [186, 240, 212], guc: 0.92 },
-    acik: { dusuk: [20, 96, 58], orta: [15, 140, 128], yuksek: [126, 224, 178], guc: 0.34 }
+    koyu: { dusuk: [22, 110, 66], orta: [52, 220, 190], yuksek: [150, 235, 195], guc: 1 },
+    acik: { dusuk: [18, 104, 62], orta: [20, 170, 150], yuksek: [94, 234, 172], guc: 0.52 }
   };
 
   var hareket = window.matchMedia('(prefers-reduced-motion: reduce)');

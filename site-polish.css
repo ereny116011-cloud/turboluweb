@@ -38,7 +38,7 @@ body::before {
     radial-gradient(30% 30% at 54% 78%, rgba(74, 222, 128, 0.08), transparent 70%);
   /* 90px bulanıklık dev katmanı her karede pahalıydı; degrade zaten yumuşak. */
   filter: blur(56px);
-  opacity: 0.42;
+  opacity: 0.5;
   animation: arkaPlanAkis 48s ease-in-out infinite alternate;
   will-change: transform;
 }
@@ -74,7 +74,7 @@ body::after {
     radial-gradient(38% 34% at 30% 32%, rgba(22, 163, 74, 0.09), transparent 70%),
     radial-gradient(32% 38% at 70% 22%, rgba(13, 148, 136, 0.07), transparent 72%),
     radial-gradient(30% 30% at 54% 78%, rgba(22, 163, 74, 0.045), transparent 70%);
-  opacity: 0.16;
+  opacity: 0.22;
 }
 
 .light body::after { opacity: 0.028; }
@@ -96,7 +96,7 @@ body::after {
   z-index: -2;
   overflow: hidden;
   pointer-events: none;
-  opacity: 0.42;
+  opacity: 0.5;
   -webkit-mask-image: radial-gradient(125% 105% at 50% 28%, #000 26%, transparent 88%);
   mask-image: radial-gradient(125% 105% at 50% 28%, #000 26%, transparent 88%);
 }
@@ -109,7 +109,7 @@ body::after {
   /* Bulanıklık filtresi kaldırıldı: büyütme zaten yumuşatıyor, filtre
      tam ekran yüzeyde takılmanın ana kaynağıydı. */
 }
-.light .site-vapor { opacity: 0.16; }
+.light .site-vapor { opacity: 0.24; }
 
 /* Sayfalar arası yumuşak çapraz geçiş (destekleyen tarayıcılarda). */
 @view-transition { navigation: auto; }
