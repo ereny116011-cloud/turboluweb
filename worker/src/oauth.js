@@ -61,7 +61,7 @@ const OAUTH_STATE_TTL = 10 * 60;   // saniye
 const OAUTH_CODE_TTL = 120;        // saniye
 
 export async function oauthIsle(request, env, url, yardimcilar) {
-  const { json, getJSON, putJSON, deleteKey, hashPassword } = yardimcilar;
+  const { json, getJSON, putJSON, deleteKey, hashPassword, issueSession, tokenIndexEkle } = yardimcilar;
   const path = url.pathname;
   const method = request.method;
 
@@ -323,9 +323,12 @@ export async function oauthIsle(request, env, url, yardimcilar) {
     return {
       id: String(kaynak.sub || kaynak.oid || ''),
       email: verifiedEmail || fallbackEmail,
-      // Yalnızca `email` claim'i doğrulanmış sayılır; UPN/adres ile hesap
-      // birleştirme yapılmaz.
-      verified: Boolean(verifiedEmail),
+      // E-posta yalnızca sağlayıcı açıkça doğruladığını söylerse
+      // (email_verified / xms_edov) doğrulanmış sayılır; aksi hâlde
+      // hesap birleştirmede kullanılmaz.
+      verified: Boolean(verifiedEmail) && (
+        kaynak.email_verified === true || kaynak.email_verified === 'true' ||
+        kaynak.xms_edov === true || kaynak.xms_edov === 'true'),
       name,
       avatar
     };
@@ -531,6 +534,7 @@ export async function oauthIsle(request, env, url, yardimcilar) {
             theme: 'dark',
             language: 'tr',
             isAdmin: adminMi,
+            sessions: [],
             email: profile.email || '',
             emailVerified: Boolean(profile.verified),
             platform: 'all',
@@ -538,8 +542,7 @@ export async function oauthIsle(request, env, url, yardimcilar) {
             createdAt: new Date().toISOString()
           };
           await putJSON(`user:${user.username}`, user);
-          // Token dizini: yeni hesap hemen yetkilendirilebilsin.
-          await putJSON(`token:${user.token}`, { username: user.username });
+          // Oturum, tek kullanımlık kod değişiminde açılır.
         } else {
           let changed = false;
 
@@ -591,11 +594,14 @@ export async function oauthIsle(request, env, url, yardimcilar) {
             user.emailVerified = true;
             changed = true;
           }
-          if (changed) await putJSON(`user:${user.username}`, user);
+          if (changed) {
+            await putJSON(`user:${user.username}`, user);
+            /* Kullanıcı adı değiştiyse oturum dizinleri yeni adı göstersin. */
+            for (const s of (Array.isArray(user.sessions) ? user.sessions : [])) {
+              await tokenIndexEkle(s.token, user.username, s.expiry);
+            }
+          }
         }
-
-        // Token dizini her durumda tazelenir.
-        await putJSON(`token:${user.token}`, { username: user.username });
 
         await putJSON(linkKey, user.username);
 
@@ -627,14 +633,15 @@ export async function oauthIsle(request, env, url, yardimcilar) {
       }
 
       const user = await getJSON(`user:${stored.username}`);
-      if (!user || !user.token) return json({ error: 'Kullanıcı bulunamadı.' }, 400);
+      if (!user) return json({ error: 'Kullanıcı bulunamadı.' }, 400);
 
       const banAktif = user.banned &&
         (user.banType === 'permanent' || (Number(user.banUntil) || 0) > Date.now());
       if (banAktif) return json({ error: 'Bu hesap yasaklandı.' }, 403);
 
+      const sessionToken = await issueSession(user);
       return json({
-        token: user.token,
+        token: sessionToken,
         username: user.username,
         balance: user.balance,
         isAdmin: Boolean(user.isAdmin)

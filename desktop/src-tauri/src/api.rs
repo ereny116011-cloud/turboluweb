@@ -22,6 +22,7 @@ const MAX_REQUEST_BYTES: usize = 3 * 1024 * 1024;
 fn api_routes() -> RouteTable {
     let mut routes = HashMap::new();
     routes.insert("/api/login", &["POST"][..]);
+    routes.insert("/api/logout", &["POST"][..]);
     routes.insert("/api/register", &["POST"][..]);
     routes.insert("/api/auth/oauth/providers", &["GET"][..]);
     routes.insert("/api/auth/oauth/exchange", &["POST"][..]);

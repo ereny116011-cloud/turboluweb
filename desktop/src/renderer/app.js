@@ -271,6 +271,12 @@ async function loadProfile() {
 }
 
 async function clearSession() {
+  /* Oturum sunucuda da iptal edilir (401 sonrası çağrıda zararsızdır). */
+  if (state.token) {
+    try {
+      await window.turbolu.api({ path: '/api/logout', method: 'POST' });
+    } catch (_) { /* yoksay */ }
+  }
   state.token = '';
   state.user = null;
   try { await window.turbolu.auth.clear(); } catch (_) { /* yoksay */ }

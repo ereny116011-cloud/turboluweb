@@ -1005,7 +1005,7 @@ async function deleteNews(id) {
 async function renderManageItems() {
   if (!currentUser?.isAdmin) return;
   const content = document.getElementById('content');
-  const items = await apiGet(`${API}/api/items`) || [];
+  const items = await apiGet(`${API}/api/items`, { 'Authorization': `Bearer ${token}` }) || [];
   const liste = Array.isArray(items) ? items : [];
   content.innerHTML = `
     <div class="page narrow">
@@ -1533,6 +1533,8 @@ async function changePassword() {
   });
   const data = await res.json().catch(() => ({}));
   if (data.success) {
+    /* Parola değişimi eski oturumları iptal eder; yeni token saklanır. */
+    if (data.token) { token = data.token; localStorage.setItem('token', data.token); }
     showToast('Şifre güncellendi.');
     const o = document.getElementById('oldPass');
     const n = document.getElementById('newPass');
@@ -1589,10 +1591,22 @@ function closeModal() {
   if (body) body.innerHTML = '';
 }
 function logout() {
+  const eskiToken = token;
   localStorage.removeItem('token');
   localStorage.removeItem('notificationsEnabled');
   token = null;
   currentUser = null;
-  location.reload();
+  /* Oturum sunucuda da iptal edilir; istek başarısız olsa bile çıkış yapılır. */
+  const bitir = () => location.reload();
+  if (eskiToken) {
+    fetch(`${API}/api/logout`, {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${eskiToken}` },
+      keepalive: true
+    }).then(bitir, bitir);
+    setTimeout(bitir, 1500);
+  } else {
+    bitir();
+  }
 }
 function setLang(lang) { currentLang = lang; localStorage.setItem('lang', lang); renderUI(); }

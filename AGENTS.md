@@ -92,10 +92,14 @@ sürüm notları, duyurular, haberler, kampanyalar, ürünler ve kullanıcılar.
   belirtilen e-postayla **Google** girişi yapıldığında verilir. Google'ın
   doğruladığı e-posta şartı aranır; istemciden gelen ad, e-posta veya
   profil alanlarıyla yönetici yetkisi alınamaz. Yetki yalnızca yükseltilir.
-- Çıkışta `token` ve kullanıcı bilgileri temizlenir.
-- Worker, token'ı `token:{token}` anahtarında kullanıcı adına eşler. KV `list()`
-  çağrısı önbellekli olduğu için yeni kaydedilen hesap listede hemen görünmez;
-  bu dizin yeni hesabın anında yetkilendirilmesini sağlar.
+- Çıkışta önce `POST /api/logout` ile oturum sunucuda iptal edilir, sonra
+  `token` ve kullanıcı bilgileri temizlenir.
+- Her giriş 30 gün ömürlü ayrı bir oturum token'ı üretir. Worker, token'ı
+  süreli `token:{token}` anahtarında kullanıcı adına eşler; yetkilendirme
+  yalnızca bu dizinden yapılır (kullanıcı taraması yapılmaz). Parola değişimi
+  ve sıfırlama tüm oturumları iptal eder; parola değişimi yanıtındaki yeni
+  `token` istemcide saklanmalıdır. Süresi olmayan eski token'lar geçersizdir.
+- API CORS'u yalnızca site adresine ve yerel geliştirmeye açıktır.
 
 ### Hesap kurulumu ve çocuk hediyeleri
 
@@ -200,13 +204,14 @@ sistemi değildir; Microsoft hesabı ve Xbox Live kapsamlarıyla çalışır.
 | Uç | Yöntem | Açıklama |
 | --- | --- | --- |
 | `/api/login`, `/api/register` | POST | Giriş / kayıt |
+| `/api/logout` | POST | Oturumu sunucuda iptal eder |
 | `/api/forgot-password` | POST | Şifre sıfırlama isteği |
 | `/api/auth/oauth/providers` | GET | Etkin sosyal giriş sağlayıcıları (`github`, `google`, `microsoft`, `xbox`) |
 | `/api/auth/oauth/{provider}/start` | GET | Sağlayıcı yönlendirmesi (`?redirect_uri=`) |
 | `/api/auth/oauth/{provider}/callback` | GET | Sağlayıcı geri dönüşü (`?oauth=success&code=` veya `?oauth=error&message=`) |
 | `/api/auth/oauth/exchange` | POST | Tek kullanımlık kodu site token'ına çevirir |
 | `/api/profile` | GET / PUT | Profil okuma / güncelleme |
-| `/api/password` | POST / PUT | Şifre değiştirme |
+| `/api/password` | PUT | Şifre değiştirme (yanıtta yeni oturum `token`'ı döner) |
 | `/api/items` | GET | Market ürünleri (`?platform=`) |
 | `/api/buy` | POST | Ürün satın alma |
 | `/api/inventory` | GET | Kullanıcının talepleri |

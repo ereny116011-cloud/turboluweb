@@ -206,22 +206,70 @@ function sifreSifirlamaMaili({ username, email, resetLink }) {
 
 import { oauthIsle } from './oauth.js';
 
+/* Isolate ömrü boyunca yaşayan önbellek ve kilitler.
+   Herkese açık listeler kısa süre önbelleğe alınır; böylece ucuz isteklerle
+   KV'nin tekrar tekrar taranması (kaynak tüketme) engellenir. */
+const publicCache = new Map();
+const PUBLIC_CACHE_MS = 15000;
+const keyLocks = new Map();
+let adminChecked = false;
+let statusCache = null;
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const path = url.pathname;
     const method = request.method;
 
+    /* CORS yalnızca kendi sitemize ve yerel geliştirmeye açık.
+       Origin başlığı olmayan istemciler (masaüstü uygulama, curl) CORS'a
+       tabi değildir; yabancı bir site tarayıcıdan API'yi çağıramaz. */
+    const origin = request.headers.get('Origin') || '';
+    const allowedOrigins = new Set([
+      'https://turboluweb.wasmer.app',
+      'http://localhost:8080', 'http://localhost:8765',
+      'http://127.0.0.1:8080', 'http://127.0.0.1:8765',
+      url.origin,
+      ...String(env.OAUTH_ALLOWED_ORIGINS || '').split(',').map((o) => o.trim()).filter(Boolean)
+    ]);
     const corsHeaders = {
-      'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'GET,POST,PUT,DELETE,OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+      'Vary': 'Origin',
+      'X-Content-Type-Options': 'nosniff',
+      'X-Frame-Options': 'DENY',
+      'Referrer-Policy': 'no-referrer',
+      'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
+      'Strict-Transport-Security': 'max-age=31536000; includeSubDomains'
     };
-    if (method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
+    if (origin && allowedOrigins.has(origin)) {
+      corsHeaders['Access-Control-Allow-Origin'] = origin;
+      corsHeaders['Access-Control-Allow-Methods'] = 'GET,POST,PUT,DELETE,OPTIONS';
+      corsHeaders['Access-Control-Allow-Headers'] = 'Content-Type, Authorization';
+      corsHeaders['Access-Control-Max-Age'] = '86400';
+    }
+    if (method === 'OPTIONS') {
+      if (origin && !allowedOrigins.has(origin)) {
+        return new Response(null, { status: 403, headers: corsHeaders });
+      }
+      return new Response(null, { headers: corsHeaders });
+    }
 
-    const json = (data, status = 200) => new Response(JSON.stringify(data), {
-      status, headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-    });
+    const json = (data, status = 200) => {
+      /* Başarılı yönetici değişikliği herkese açık önbelleği düşürür. */
+      if (status < 300 && method !== 'GET' && path.startsWith('/api/admin/')) {
+        publicCache.clear();
+      }
+      return new Response(JSON.stringify(data), {
+        status,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
+      });
+    };
+
+    /* Aşırı büyük gövdeler ayrıştırılmadan reddedilir (en büyük meşru gövde
+       ~400 KB'lık profil görselidir). */
+    const contentLength = Number(request.headers.get('Content-Length') || 0);
+    if (Number.isFinite(contentLength) && contentLength > 1000000) {
+      return json({ error: 'İstek çok büyük.' }, 413);
+    }
 
     const getJSON = async (key) => {
       const raw = await env.MC_DB.get(key);
@@ -236,15 +284,21 @@ export default {
     const putJSON = (key, value) => env.MC_DB.put(key, JSON.stringify(value));
     const deleteKey = async (key) => env.MC_DB.delete(key);
 
-    /* Token -> kullanıcı adı dizini.
-       KV list() çağrısı önbellekli olduğu için yeni kaydedilen kullanıcı
-       bir süre listede görünmez. Dizini tutmak, yeni hesabın hemen
-       yetkilendirilebilmesini sağlar. */
+    /* Oturumlar: her giriş ayrı, 30 gün ömürlü bir token üretir.
+       Token -> kullanıcı dizini KV'de süreli tutulur; çıkış, parola
+       değişimi ve sıfırlama ilgili oturumları sunucuda iptal eder.
+       Süresi olmayan eski token'lar artık kabul edilmez (bir kez yeniden
+       giriş gerekir). */
+    const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+    const SESSION_TTL_SEC = Math.floor(SESSION_TTL_MS / 1000);
+    const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     const tokenIndexKey = (token) => `token:${token}`;
 
-    async function tokenIndexEkle(token, username) {
+    async function tokenIndexEkle(token, username, expiry) {
       if (!token || !username) return;
-      await putJSON(tokenIndexKey(token), { username });
+      await env.MC_DB.put(tokenIndexKey(token),
+        JSON.stringify({ username, expiry: expiry || Date.now() + SESSION_TTL_MS }),
+        { expirationTtl: SESSION_TTL_SEC });
     }
 
     async function tokenIndexSil(token) {
@@ -252,34 +306,115 @@ export default {
       await deleteKey(tokenIndexKey(token));
     }
 
+    function pruneSessions(user) {
+      const now = Date.now();
+      user.sessions = (Array.isArray(user.sessions) ? user.sessions : [])
+        .filter((s) => s && UUID_RE.test(String(s.token || '')) && Number(s.expiry) > now);
+      return user.sessions;
+    }
+
+    /* Yeni oturum açar ve kullanıcıyı kaydeder. En fazla 10 oturum tutulur;
+       taşan en eski oturum iptal edilir. */
+    async function issueSession(user) {
+      const token = crypto.randomUUID();
+      const expiry = Date.now() + SESSION_TTL_MS;
+      pruneSessions(user);
+      user.sessions.push({ token, expiry });
+      while (user.sessions.length > 10) {
+        const eski = user.sessions.shift();
+        await tokenIndexSil(eski.token);
+      }
+      user.token = token;
+      user.tokenExpiresAt = expiry;
+      await putJSON(`user:${user.username}`, user);
+      await tokenIndexEkle(token, user.username, expiry);
+      return token;
+    }
+
+    async function revokeSession(user, token) {
+      pruneSessions(user);
+      user.sessions = user.sessions.filter((s) => s.token !== token);
+      await tokenIndexSil(token);
+      if (user.token === token) {
+        user.token = crypto.randomUUID();
+        delete user.tokenExpiresAt;
+      }
+      await putJSON(`user:${user.username}`, user);
+    }
+
+    async function revokeAllSessions(user) {
+      pruneSessions(user);
+      for (const s of user.sessions) await tokenIndexSil(s.token);
+      if (user.token) await tokenIndexSil(user.token);
+      user.sessions = [];
+      user.token = crypto.randomUUID();
+      delete user.tokenExpiresAt;
+      await putJSON(`user:${user.username}`, user);
+    }
+
+    function authToken(auth) {
+      const match = /^Bearer\s+(\S+)$/i.exec(String(auth || '').trim());
+      return match && UUID_RE.test(match[1]) ? match[1] : null;
+    }
+
     async function getUser(auth) {
-      if (!auth) return null;
-      const token = auth.replace('Bearer ', '').trim();
+      const token = authToken(auth);
       if (!token) return null;
 
-      // Hızlı yol: token dizininden kullanıcıya git.
+      /* Yalnızca dizin üzerinden bakılır. Eskiden dizinde bulunamayan
+         (sahte) her token tüm kullanıcı kayıtlarını taratıyordu; bu,
+         ucuz isteklerle KV kotasını tüketmeye açıktı. */
       const index = await getJSON(tokenIndexKey(token));
-      if (index && index.username) {
-        const user = await getJSON(`user:${index.username}`);
-        if (user && user.token === token) {
-          await clearExpiredBan(user);
-          if (banActive(user)) return null;
-          return user;
-        }
-      }
+      if (!index || !index.username || Number(index.expiry) <= Date.now()) return null;
+      const user = await getJSON(`user:${index.username}`);
+      if (!user) return null;
+      const session = pruneSessions(user).find((s) => s.token === token);
+      const legacy = user.token === token && Number(user.tokenExpiresAt) > Date.now();
+      if (!session && !legacy) return null;
+      await clearExpiredBan(user);
+      if (banActive(user)) return null;
+      return user;
+    }
 
-      // Yedek yol: eski kayıtlar için tüm kullanıcıları tara.
-      const list = await env.MC_DB.list({ prefix: 'user:' });
-      for (const k of list.keys) {
-        const user = await getJSON(k.name);
-        if (user && user.token === token) {
-          await tokenIndexEkle(token, user.username);
-          await clearExpiredBan(user);
-          if (banActive(user)) return null;
-          return user;
-        }
+    /* Basit hız sınırı (KV tabanlı, en iyi çaba). */
+    async function rateLimited(key, limit, ttlSec) {
+      const count = Number(await env.MC_DB.get(key) || 0);
+      if (Number.isFinite(count) && count >= limit) return true;
+      await env.MC_DB.put(key, String((Number.isFinite(count) ? count : 0) + 1),
+        { expirationTtl: ttlSec });
+      return false;
+    }
+
+    const clientIp = () => request.headers.get('CF-Connecting-IP') || 'bilinmiyor';
+
+    async function sha256Hex(text) {
+      const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    /* Herkese açık listeler için kısa ömürlü isolate önbelleği. */
+    async function cachedPublic(key, loader) {
+      const hit = publicCache.get(key);
+      if (hit && Date.now() - hit.time < PUBLIC_CACHE_MS) return hit.data;
+      const data = await loader();
+      publicCache.set(key, { time: Date.now(), data });
+      return data;
+    }
+
+    /* Aynı anahtar için işlemleri bu isolate içinde sıraya sokar
+       (bakiye/talep yarış durumlarına karşı). */
+    async function withLock(key, fn) {
+      const previous = keyLocks.get(key) || Promise.resolve();
+      let release;
+      const current = new Promise((resolve) => { release = resolve; });
+      keyLocks.set(key, previous.then(() => current));
+      await previous;
+      try {
+        return await fn();
+      } finally {
+        release();
+        if (keyLocks.get(key) === current) keyLocks.delete(key);
       }
-      return null;
     }
 
     /* Yasak (ban) yardımcıları */
@@ -313,6 +448,7 @@ export default {
     }
 
     async function verifyPassword(password, stored) {
+      if (typeof stored !== 'string' || !stored.includes(':')) return false;
       const [saltStr, hash] = stored.split(':');
       const salt = new Uint8Array(saltStr.split(',').map(Number));
       const enc = new TextEncoder().encode(password);
@@ -321,7 +457,12 @@ export default {
         { name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' }, key, 256
       );
       const computed = Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2,'0')).join('');
-      return computed === hash;
+      if (!hash || computed.length !== hash.length) return false;
+      let fark = 0;
+      for (let i = 0; i < computed.length; i += 1) {
+        fark |= computed.charCodeAt(i) ^ hash.charCodeAt(i);
+      }
+      return fark === 0;
     }
 
     // E-POSTA GÖNDERİMİ — üç yol var, sırayla denenir:
@@ -562,16 +703,16 @@ export default {
     //
     // Secret tanımlı değilse admin hesabı hiç OLUŞTURULMAZ. Böylece kodu okuyan
     // biri varsayılan bir parolayla giriş yapamaz.
-    if (!(await env.MC_DB.get('user:TurboluMC'))) {
-      if (env.ADMIN_PASSWORD) {
+    if (!adminChecked) {
+      adminChecked = true;
+      if (!(await env.MC_DB.get('user:TurboluMC')) && env.ADMIN_PASSWORD) {
         const hash = await hashPassword(env.ADMIN_PASSWORD);
-        const token = crypto.randomUUID();
         await putJSON('user:TurboluMC', {
-          username: 'TurboluMC', password: hash, token, balance: 999999,
+          username: 'TurboluMC', password: hash, token: crypto.randomUUID(),
+          sessions: [], balance: 999999,
           icon: '', status: 'Online', theme: 'dark', language: 'tr', isAdmin: true,
-          email: 'ereny116011@gmail.com'
+          email: 'ereny116011@gmail.com', emailVerified: true
         });
-        await env.MC_DB.put('admin_id', token);
       }
     }
 
@@ -579,7 +720,7 @@ export default {
       // === Sosyal giriş (GitHub, Google, Microsoft, Xbox) ===
       // Route'lar worker/src/oauth.js içinde tanımlıdır.
       const oauthYanit = await oauthIsle(request, env, url,
-        { json, getJSON, putJSON, deleteKey, hashPassword });
+        { json, getJSON, putJSON, deleteKey, hashPassword, issueSession, tokenIndexEkle });
       if (oauthYanit) return oauthYanit;
 
       // === Şifre sıfırlama sayfası (GET) ===
@@ -596,14 +737,17 @@ export default {
         );
       }
 
-      if (path === '/api/country') {
+      if (path === '/api/country' && method === 'GET') {
         const country = request.cf?.country || 'XX';
         return json({ country, tr: country === 'TR' });
       }
 
       // === Kayıt ===
       if (path === '/api/register' && method === 'POST') {
-        const body = await request.json();
+        if (await rateLimited(`register_rl:${clientIp()}`, 5, 3600)) {
+          return json({ error: 'Çok fazla kayıt denemesi. Lütfen daha sonra tekrar dene.' }, 429);
+        }
+        const body = (await request.json().catch(() => null)) || {};
         const username = normalizeUsername(body.username);
         const password = String(body.password || '');
         const email = String(body.email || '').trim().toLowerCase();
@@ -616,31 +760,40 @@ export default {
         const epostaHatasi = emailError(email);
         if (epostaHatasi) return json({ error: epostaHatasi }, 400);
         if (await env.MC_DB.get(`user:${username}`)) return json({ error: 'Bu kullanıcı adı alınmış' }, 409);
+        /* Aynı e-postayla ikinci hesap açılamaz (şifre sıfırlama ve sosyal
+           giriş birleştirmede belirsizlik yaratıyordu). */
+        const existingKeys = await env.MC_DB.list({ prefix: 'user:' });
+        for (const k of existingKeys.keys) {
+          const existing = await getJSON(k.name);
+          if (existing && existing.email &&
+              String(existing.email).toLowerCase() === email) {
+            return json({ error: 'Bu e-posta zaten kayıtlı' }, 409);
+          }
+        }
         const hash = await hashPassword(password);
-        const token = crypto.randomUUID();
         const user = {
-          username, password: hash, token, balance: 0, points: 0,
+          username, password: hash, token: crypto.randomUUID(), sessions: [],
+          balance: 0, points: 0,
           icon: '', status: 'Online', theme: 'dark', language: 'tr', isAdmin: false,
-          email: email,
+          email: email, emailVerified: false,
           platform: platformValue(platform),
           setupCompleted: false,
           createdAt: new Date().toISOString()
         };
-        await putJSON(`user:${username}`, user);
-        await tokenIndexEkle(token, username);
+        const token = await issueSession(user);
         return json({ token, username, balance: 0, isAdmin: false });
       }
 
       // === Giriş ===
       if (path === '/api/login' && method === 'POST') {
-        const body = await request.json();
+        const body = (await request.json().catch(() => null)) || {};
         const username = normalizeUsername(body.username);
         const password = String(body.password || '');
         if (!username || !password) return json({ error: 'Kullanıcı adı ve parola gerekli' }, 400);
 
         // Kaba kuvvet denemelerini sınırla: aynı IP 15 dakikada en fazla
         // 10 hatalı giriş yapabilir.
-        const ip = request.headers.get('CF-Connecting-IP') || 'bilinmiyor';
+        const ip = clientIp();
         const failKey = `login_fail:${ip}`;
         const failCount = Number(await env.MC_DB.get(failKey) || 0);
         if (Number.isFinite(failCount) && failCount >= 10) {
@@ -649,8 +802,10 @@ export default {
 
         const user = await getJSON(`user:${username}`);
         // Kullanıcı adının kayıtlı olup olmadığını ele vermemek için iki hata
-        // durumu da aynı mesajı ve durum kodunu döndürür.
-        const gecerli = user && await verifyPassword(password, user.password);
+        // durumu da aynı mesajı ve durum kodunu döndürür; kayıt yokken de
+        // sahte bir doğrulama çalıştırılarak zamanlama farkı kapatılır.
+        const DUMMY_HASH = '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16:' + '0'.repeat(64);
+        const gecerli = await verifyPassword(password, user ? user.password : DUMMY_HASH) && Boolean(user);
         if (!gecerli) {
           await env.MC_DB.put(failKey, String(failCount + 1), { expirationTtl: 900 });
           return json({ error: 'Kullanıcı adı veya parola hatalı' }, 401);
@@ -669,16 +824,23 @@ export default {
           }, 403);
         }
         user.lastLogin = new Date().toISOString();
-        await putJSON(`user:${user.username}`, user);
-        await tokenIndexEkle(user.token, user.username);
-        return json({ token: user.token, username: user.username, balance: user.balance, isAdmin: user.isAdmin });
+        const token = await issueSession(user);
+        return json({ token, username: user.username, balance: user.balance, isAdmin: user.isAdmin });
+      }
+
+      // === Çıkış (oturumu sunucuda iptal eder) ===
+      if (path === '/api/logout' && method === 'POST') {
+        const user = await getUser(request.headers.get('Authorization'));
+        if (!user) return json({ error: 'Yetkisiz' }, 401);
+        await revokeSession(user, authToken(request.headers.get('Authorization')));
+        return json({ success: true });
       }
 
       // === Profil ===
       if (path === '/api/profile' && method === 'GET') {
         const user = await getUser(request.headers.get('Authorization'));
         if (!user) return json({ error: 'Yetkisiz' }, 401);
-        const { password, token, ...safe } = user;
+        const { password, token, sessions, tokenExpiresAt, ...safe } = user;
         return json({ ...safe, isChild: isChildUser(user) });
       }
 
@@ -714,7 +876,21 @@ export default {
           const email = String(updates.email).trim().toLowerCase();
           const epostaHatasi = emailError(email);
           if (epostaHatasi) return json({ error: epostaHatasi }, 400);
-          user.email = email;
+          if (email !== String(user.email || '').toLowerCase()) {
+            const keys = await env.MC_DB.list({ prefix: 'user:' });
+            for (const k of keys.keys) {
+              if (k.name === `user:${user.username}`) continue;
+              const other = await getJSON(k.name);
+              if (other && other.email &&
+                  String(other.email).toLowerCase() === email) {
+                return json({ error: 'Bu e-posta zaten kayıtlı' }, 409);
+              }
+            }
+            user.email = email;
+            /* Yeni adres doğrulanmadan doğrulanmış sayılmaz; aksi hâlde
+               sosyal giriş birleştirmesi kötüye kullanılabilirdi. */
+            user.emailVerified = false;
+          }
         }
         if (updates.minecraftJava !== undefined) {
           const value = String(updates.minecraftJava || '').trim();
@@ -751,6 +927,9 @@ export default {
       async function hesapKaydiniSil(user) {
         const username = user.username;
         await deleteKey(`user:${username}`);
+        for (const s of (Array.isArray(user.sessions) ? user.sessions : [])) {
+          await tokenIndexSil(s.token);
+        }
         await tokenIndexSil(user.token);
 
         // Sosyal giriş bağlantıları (değerler JSON olarak saklanır).
@@ -800,19 +979,29 @@ export default {
       if (path === '/api/password' && method === 'PUT') {
         const user = await getUser(request.headers.get('Authorization'));
         if (!user) return json({ error: 'Yetkisiz' }, 401);
-        const { oldPassword, newPassword } = await request.json();
-        if (!(await verifyPassword(oldPassword, user.password))) return json({ error: 'Mevcut parola yanlış' }, 400);
+        const { oldPassword, newPassword } = (await request.json().catch(() => null)) || {};
+        if (!(await verifyPassword(String(oldPassword || ''), user.password))) return json({ error: 'Mevcut parola yanlış' }, 400);
         const sifreHatasi = passwordError(newPassword);
         if (sifreHatasi) return json({ error: sifreHatasi }, 400);
         user.password = await hashPassword(newPassword);
-        await putJSON(`user:${user.username}`, user);
-        return json({ success: true });
+        /* Parola değişince tüm eski oturumlar iptal edilir; bu cihaza
+           yeni bir oturum verilir. */
+        await revokeAllSessions(user);
+        const token = await issueSession(user);
+        return json({ success: true, token });
       }
 
       // === Şifremi unuttum ===
       if (path === '/api/forgot-password' && method === 'POST') {
-        const body = await request.json();
+        const body = (await request.json().catch(() => null)) || {};
         const email = String(body.email || '').trim().toLowerCase();
+        /* E-posta bombardımanı ve kullanıcı tarama amplifikasyonuna karşı
+           IP ve adres başına hız sınırı. */
+        const emailKey = await sha256Hex(email);
+        if (await rateLimited(`forgot_rl_ip:${clientIp()}`, 3, 3600) ||
+            await rateLimited(`forgot_rl_mail:${emailKey}`, 3, 3600)) {
+          return json({ error: 'Çok fazla deneme. Lütfen daha sonra tekrar dene.' }, 429);
+        }
         const list = await env.MC_DB.list({ prefix: 'user:' });
         let user = null;
         for (const k of list.keys) {
@@ -840,12 +1029,13 @@ export default {
         });
         await sendEmail(email, 'Şifreni sıfırla · TurboluMC', html);
 
-        return json({ success: true, message: 'Sıfırlama linki e-postana gönderildi.' });
+        /* Kayıtlı/kayıtsız ayrımı ele verilmez: mesaj her durumda aynı. */
+        return json({ success: true, message: 'Eğer bu e-posta kayıtlıysa sıfırlama linki gönderildi.' });
       }
 
       // === Şifre sıfırla ===
       if (path === '/api/reset-password' && method === 'POST') {
-        const { token, newPassword } = await request.json();
+        const { token, newPassword } = (await request.json().catch(() => null)) || {};
         const resetData = await getJSON(`pwd_reset:${token}`);
         if (!resetData) return json({ error: 'Geçersiz veya süresi dolmuş token' }, 400);
         if (Date.now() > resetData.expiry) return json({ error: 'Token süresi doldu' }, 400);
@@ -857,30 +1047,39 @@ export default {
         if (!user) return json({ error: 'Kullanıcı bulunamadı' }, 404);
 
         user.password = await hashPassword(newPassword);
-        await putJSON(`user:${user.username}`, user);
         await deleteKey(`pwd_reset:${token}`);
+        /* Sıfırlama sonrası tüm oturumlar iptal edilir. */
+        await revokeAllSessions(user);
         return json({ success: true });
       }
 
       // === İkonlar ===
-      if (path === '/api/icons') {
-        const list = await env.MC_DB.list({ prefix: 'user:' });
-        const icons = [];
-        for (const k of list.keys) {
-          const u = await getJSON(k.name);
-          if (u && u.icon) icons.push(u.icon);
-        }
-        return json([...new Set(icons)]);
+      if (path === '/api/icons' && method === 'GET') {
+        const requester = await getUser(request.headers.get('Authorization'));
+        if (!requester) return json({ error: 'Yetkisiz' }, 401);
+        const icons = await cachedPublic('icons', async () => {
+          const list = await env.MC_DB.list({ prefix: 'user:' });
+          const found = [];
+          for (const k of list.keys) {
+            const u = await getJSON(k.name);
+            if (u && u.icon) found.push(u.icon);
+          }
+          return [...new Set(found)];
+        });
+        return json(icons);
       }
 
       // === Sunucu durumu ===
-      if (path === '/api/status') {
+      if (path === '/api/status' && method === 'GET') {
+        if (statusCache && Date.now() - statusCache.time < 30000) {
+          return json(statusCache.data);
+        }
         try {
           const res = await fetch('https://api.mcstatus.io/v2/status/java/turbolu.mcsh.gg');
           if (!res.ok) throw new Error('HTTP ' + res.status);
           const data = await res.json();
           if (typeof data.online !== 'boolean') throw new Error('Geçersiz yanıt');
-          return json({
+          const statusData = {
             online: data.online,
             players: {
               online: Number(data.players?.online) || 0,
@@ -890,7 +1089,9 @@ export default {
             hostname: data.host || 'turbolu.mcsh.gg',
             ip: data.ip_address || '',
             debug: { cachehit: false }
-          });
+          };
+          statusCache = { time: Date.now(), data: statusData };
+          return json(statusData);
         } catch {
           return json({ error: 'Sunucu durumu alınamadı' }, 502);
         }
@@ -899,7 +1100,7 @@ export default {
       // === Masaüstü uygulama sürümleri (GitHub Releases) ===
       // Sitedeki indirme bağlantıları bu uçtan beslenir; böylece yeni bir
       // sürüm yayınlandığında sayfayı elle güncellemeye gerek kalmaz.
-      if (path === '/api/desktop/releases') {
+      if (path === '/api/desktop/releases' && method === 'GET') {
         const cached = await getJSON('desktop_releases');
         const yeniMi = cached && Number(cached.zaman || 0) > Date.now() - 15 * 60 * 1000;
         if (yeniMi) return json(cached.veri);
@@ -963,42 +1164,58 @@ export default {
       }
 
       // === Ürünler (PLATFORM FİLTRELİ) ===
-      if (path === '/api/items') {
+      if (path === '/api/items' && method === 'GET') {
         const platform = url.searchParams.get('platform');
-        const items = await env.MC_DB.list({ prefix: 'item:' });
-        const result = [];
-        for (const k of items.keys) {
-          const item = await getJSON(k.name);
-          if (item && matchPlatform(item, platform)) result.push(item);
-        }
-        return json(result);
+        const all = await cachedPublic('items', async () => {
+          const items = await env.MC_DB.list({ prefix: 'item:' });
+          const result = [];
+          for (const k of items.keys) {
+            const item = await getJSON(k.name);
+            if (item) result.push(item);
+          }
+          return result;
+        });
+        const requester = request.headers.get('Authorization')
+          ? await getUser(request.headers.get('Authorization')) : null;
+        const yoneticiMi = Boolean(requester && requester.isAdmin);
+        /* Sunucu komutları yalnızca yöneticilere gösterilir. */
+        return json(all
+          .filter((item) => matchPlatform(item, platform))
+          .map((item) => yoneticiMi ? item : { ...item, command: undefined }));
       }
 
       // === Satın al ===
       if (path === '/api/buy' && method === 'POST') {
         const user = await getUser(request.headers.get('Authorization'));
         if (!user) return json({ error: 'Yetkisiz' }, 401);
-        const { itemId } = await request.json();
+        const { itemId } = (await request.json().catch(() => null)) || {};
         if (!validId(itemId)) return json({ error: 'Ürün bulunamadı' }, 404);
-        const item = await getJSON(`item:${itemId}`);
-        if (!item) return json({ error: 'Ürün bulunamadı' }, 404);
-        if (typeof item.price !== 'number' || !Number.isFinite(item.price) || item.price < 0) {
-          return json({ error: 'Ürün fiyatı geçersiz.' }, 400);
-        }
-        if (user.balance < item.price) return json({ error: 'Yetersiz bakiye' }, 400);
+        /* Eşzamanlı satın almalar sıraya sokulur ve bakiye kilit içinde
+           yeniden okunur; çift harcama yarış durumu engellenir. */
+        return withLock(`buy:${user.username}`, async () => {
+          const item = await getJSON(`item:${itemId}`);
+          if (!item) return json({ error: 'Ürün bulunamadı' }, 404);
+          if (typeof item.price !== 'number' || !Number.isFinite(item.price) || item.price < 0) {
+            return json({ error: 'Ürün fiyatı geçersiz.' }, 400);
+          }
+          const fresh = await getJSON(`user:${user.username}`);
+          if (!fresh) return json({ error: 'Yetkisiz' }, 401);
+          if ((Number(fresh.balance) || 0) < item.price) {
+            return json({ error: 'Yetersiz bakiye' }, 400);
+          }
+          fresh.balance = (Number(fresh.balance) || 0) - item.price;
+          await putJSON(`user:${fresh.username}`, fresh);
 
-        user.balance -= item.price;
-        await putJSON(`user:${user.username}`, user);
+          const requestId = crypto.randomUUID();
+          await putJSON(`purchase_request:${requestId}`, {
+            id: requestId, user: fresh.username, item: item.name, itemId: item.id,
+            command: item.command || '', price: item.price, status: 'pending',
+            platform: item.platform || 'all',
+            date: new Date().toISOString()
+          });
 
-        const requestId = crypto.randomUUID();
-        await putJSON(`purchase_request:${requestId}`, {
-          id: requestId, user: user.username, item: item.name, itemId: item.id,
-          command: item.command || '', price: item.price, status: 'pending',
-          platform: item.platform || 'all',
-          date: new Date().toISOString()
+          return json({ success: true, new_balance: fresh.balance, message: 'Talebiniz alındı.' });
         });
-
-        return json({ success: true, new_balance: user.balance, message: 'Talebiniz alındı.' });
       }
 
       // === Envanter ===
@@ -1012,52 +1229,61 @@ export default {
           if (req && req.user === user.username) all.push(req);
         }
         all.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-        return json(all);
+        return json(all.map((req) => ({ ...req, command: undefined })));
       }
 
       // === Duyurular (PLATFORM FİLTRELİ) ===
-      if (path === '/api/announcements') {
+      if (path === '/api/announcements' && method === 'GET') {
         const platform = url.searchParams.get('platform');
-        const keys = await env.MC_DB.list({ prefix: 'announce:' });
-        const list = [];
-        for (const k of keys.keys) {
-          const a = await getJSON(k.name);
-          if (a && matchPlatform(a, platform)) list.push(a);
-        }
-        list.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-        return json(list);
+        const all = await cachedPublic('announcements', async () => {
+          const keys = await env.MC_DB.list({ prefix: 'announce:' });
+          const list = [];
+          for (const k of keys.keys) {
+            const a = await getJSON(k.name);
+            if (a) list.push(a);
+          }
+          list.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+          return list;
+        });
+        return json(all.filter((item) => matchPlatform(item, platform)));
       }
 
       // === Haberler (PLATFORM FİLTRELİ) ===
-      if (path === '/api/news') {
+      if (path === '/api/news' && method === 'GET') {
         const platform = url.searchParams.get('platform');
-        const keys = await env.MC_DB.list({ prefix: 'news:' });
-        const list = [];
-        for (const k of keys.keys) {
-          const n = await getJSON(k.name);
-          if (n && matchPlatform(n, platform)) list.push(n);
-        }
-        list.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-        return json(list);
+        const all = await cachedPublic('news', async () => {
+          const keys = await env.MC_DB.list({ prefix: 'news:' });
+          const list = [];
+          for (const k of keys.keys) {
+            const n = await getJSON(k.name);
+            if (n) list.push(n);
+          }
+          list.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+          return list;
+        });
+        return json(all.filter((item) => matchPlatform(item, platform)));
       }
 
       // === Kampanyalar (PLATFORM FİLTRELİ) ===
-      if (path === '/api/campaigns') {
+      if (path === '/api/campaigns' && method === 'GET') {
         const platform = url.searchParams.get('platform');
-        const keys = await env.MC_DB.list({ prefix: 'campaign:' });
-        const list = [];
-        for (const k of keys.keys) {
-          const c = await getJSON(k.name);
-          if (c && matchPlatform(c, platform)) list.push(c);
-        }
-        list.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-        return json(list);
+        const all = await cachedPublic('campaigns', async () => {
+          const keys = await env.MC_DB.list({ prefix: 'campaign:' });
+          const list = [];
+          for (const k of keys.keys) {
+            const c = await getJSON(k.name);
+            if (c) list.push(c);
+          }
+          list.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+          return list;
+        });
+        return json(all.filter((item) => matchPlatform(item, platform)));
       }
 
       // === Çocuk hediyeleri (yalnızca yayınlananlar) ===
       if (path === '/api/child-gifts' && method === 'GET') {
         const platform = url.searchParams.get('platform');
-        const list = await childGiftListesi();
+        const list = await cachedPublic('child-gifts', () => childGiftListesi());
         const yayinda = list.filter((gift) => gift.active !== false && matchPlatform(gift, platform));
         yayinda.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
         return json(yayinda);
@@ -1118,21 +1344,20 @@ export default {
         const hamLimit = url.searchParams.get('limit');
         const istenen = hamLimit === null ? NaN : Number(hamLimit);
         const limit = Number.isFinite(istenen) ? Math.min(50, Math.max(1, Math.trunc(istenen))) : 20;
-        const keys = await env.MC_DB.list({ prefix: 'user:' });
-        const list = [];
-        for (const k of keys.keys) {
-          const user = await getJSON(k.name);
-          if (!user || user.isAdmin) continue;
-          if (banActive(user)) continue;
-          const points = Number(user.points) || 0;
-          if (points <= 0) continue;
-          list.push({
-            username: user.username,
-            points,
-            icon: user.icon || ''
-          });
-        }
-        list.sort((a, b) => b.points - a.points || String(a.username).localeCompare(String(b.username), 'tr'));
+        const list = await cachedPublic('leaderboard', async () => {
+          const keys = await env.MC_DB.list({ prefix: 'user:' });
+          const found = [];
+          for (const k of keys.keys) {
+            const user = await getJSON(k.name);
+            if (!user || user.isAdmin) continue;
+            if (banActive(user)) continue;
+            const points = Number(user.points) || 0;
+            if (points <= 0) continue;
+            found.push({ username: user.username, points });
+          }
+          found.sort((a, b) => b.points - a.points || String(a.username).localeCompare(String(b.username), 'tr'));
+          return found;
+        });
         return json(list.slice(0, limit));
       }
 
@@ -1302,33 +1527,41 @@ export default {
 
       if (path === '/api/admin/complete-request' && method === 'POST') {
         if (!(await requireAdmin(request))) return json({ error: 'Yetkisiz' }, 403);
-        const { requestId } = await request.json();
+        const { requestId } = (await request.json().catch(() => null)) || {};
         if (!validId(requestId)) return json({ error: 'Talep bulunamadı' }, 404);
-        const req = await getJSON(`purchase_request:${requestId}`);
-        if (!req) return json({ error: 'Talep bulunamadı' }, 404);
-        req.status = 'completed';
-        req.completedAt = new Date().toISOString();
-        await putJSON(`purchase_request:${requestId}`, req);
-        return json({ success: true });
+        return withLock(`request:${requestId}`, async () => {
+          const req = await getJSON(`purchase_request:${requestId}`);
+          if (!req) return json({ error: 'Talep bulunamadı' }, 404);
+          /* Reddedilip iade edilen talep sonradan tamamlanamaz. */
+          if (req.status !== 'pending') {
+            return json({ error: 'Bu talep zaten sonuçlandırılmış.' }, 400);
+          }
+          req.status = 'completed';
+          req.completedAt = new Date().toISOString();
+          await putJSON(`purchase_request:${requestId}`, req);
+          return json({ success: true });
+        });
       }
 
       if (path === '/api/admin/reject-request' && method === 'POST') {
         if (!(await requireAdmin(request))) return json({ error: 'Yetkisiz' }, 403);
-        const { requestId } = await request.json();
+        const { requestId } = (await request.json().catch(() => null)) || {};
         if (!validId(requestId)) return json({ error: 'Talep bulunamadı' }, 404);
-        const req = await getJSON(`purchase_request:${requestId}`);
-        if (!req) return json({ error: 'Talep bulunamadı' }, 404);
-        // Aynı talep iki kez reddedilerek bakiye iki kez iade edilmesin.
-        if (req.status !== 'pending') return json({ error: 'Bu talep zaten sonuçlandırılmış.' }, 400);
-        req.status = 'rejected';
-        req.rejectedAt = new Date().toISOString();
-        const user = await getJSON(`user:${req.user}`);
-        if (user) {
-          user.balance += req.price;
-          await putJSON(`user:${req.user}`, user);
-        }
-        await putJSON(`purchase_request:${requestId}`, req);
-        return json({ success: true, message: 'Talep reddedildi, bakiye iade edildi.' });
+        return withLock(`request:${requestId}`, async () => {
+          const req = await getJSON(`purchase_request:${requestId}`);
+          if (!req) return json({ error: 'Talep bulunamadı' }, 404);
+          // Aynı talep iki kez reddedilerek bakiye iki kez iade edilmesin.
+          if (req.status !== 'pending') return json({ error: 'Bu talep zaten sonuçlandırılmış.' }, 400);
+          req.status = 'rejected';
+          req.rejectedAt = new Date().toISOString();
+          const user = await getJSON(`user:${req.user}`);
+          if (user) {
+            user.balance = (Number(user.balance) || 0) + (Number(req.price) || 0);
+            await putJSON(`user:${req.user}`, user);
+          }
+          await putJSON(`purchase_request:${requestId}`, req);
+          return json({ success: true, message: 'Talep reddedildi, bakiye iade edildi.' });
+        });
       }
 
       // Duyuru ekle (PLATFORM EKLENDİ)
@@ -1502,6 +1735,9 @@ export default {
       // 404
       return new Response('Not found', { status: 404, headers: corsHeaders });
     } catch (e) {
+      if (e instanceof SyntaxError) {
+        return json({ error: 'Geçersiz istek gövdesi.' }, 400);
+      }
       // Ayrıntı yalnızca günlüğe yazılır; istemciye iç hata metni sızdırılmaz.
       console.error('Worker hatası:', e && (e.stack || e.message));
       return json({ error: 'Sunucu hatası' }, 500);

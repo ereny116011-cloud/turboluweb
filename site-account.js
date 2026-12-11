@@ -267,6 +267,16 @@
     </section>`;
   document.body.appendChild(settingsDialog);
 
+  function sunucudaCikis() {
+    const t = token();
+    if (!t) return Promise.resolve();
+    return fetch(API + '/api/logout', {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + t },
+      keepalive: true
+    }).catch(function () { /* yoksay */ });
+  }
+
   function ayarlariDoldur(profile) {
     const u = profile || {};
     const avatarHost = settingsDialog.querySelector('.site-settings-avatar');
@@ -307,7 +317,8 @@
     settingsDialog.querySelector('#site-settings-confirm-input').focus();
   });
 
-  settingsDialog.querySelector('.site-settings-logout').addEventListener('click', function () {
+  settingsDialog.querySelector('.site-settings-logout').addEventListener('click', async function () {
+    await sunucudaCikis();
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     localStorage.removeItem('turboluSetupSkipped');
@@ -438,7 +449,8 @@
       ? `<button class="site-account-user" type="button" aria-haspopup="dialog" aria-label="Hesap ayarları">${avatarMarkup(profile)}<span class="site-account-name">${esc(username)}</span></button>${profile.isAdmin ? '<a class="site-account-admin" href="/panel/">Yönetim</a>' : ''}<button class="site-account-logout" type="button">Çıkış</button>`
       : '<button class="site-account-open" type="button" data-account-mode="login">Giriş yap</button><button class="site-account-open" type="button" data-account-mode="register">Kaydol</button>';
     const logout = widget.querySelector('.site-account-logout');
-    if (logout) logout.addEventListener('click', () => {
+    if (logout) logout.addEventListener('click', async () => {
+      await sunucudaCikis();
       localStorage.removeItem('token');
       localStorage.removeItem('user');
       localStorage.removeItem('turboluSetupSkipped');

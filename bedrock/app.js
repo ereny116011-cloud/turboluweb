@@ -1155,7 +1155,7 @@ async function deleteNews(id) {
 
 async function renderManageItems() {
   if (!currentUser?.isAdmin) return;
-  const items = await apiGet(`${API}/api/items?platform=${PLATFORM}`) || [];
+  const items = await apiGet(`${API}/api/items?platform=${PLATFORM}`, { 'Authorization': `Bearer ${token}` }) || [];
   document.getElementById('content').innerHTML = `<div class="glass-card"><h2><i class="fa-solid fa-cart-shopping"></i> Ürün Yönet</h2>${items.length === 0 ? '<p class="empty-note">Market ürünü yok. Üst menüden yeni ürün ekleyebilirsin.</p>' : items.map(i => `<div style="padding:12px; background:var(--surface-soft); border-radius:10px; margin:6px 0; display:flex; justify-content:space-between; align-items:center; gap:8px; border:1px solid var(--glass-border);"><div><b>${esc(i.name)}</b> <small style="opacity:0.6;">[${esc(i.platform||'all')}]</small><br><small>${esc(i.price)} puan${i.command ? ' · ' + esc(i.command) : ''}</small></div><button class="logout-btn" onclick="deleteItem('${safeId(i.id)}')"><i class="fa-solid fa-trash"></i> Sil</button></div>`).join('')}</div>`;
 }
 async function deleteItem(id) {
@@ -1504,6 +1504,7 @@ async function changePassword() {
   if (!oldPass || !newPass) return alert('Lütfen alanları doldurun');
   const data = await apiPost(`${API}/api/password`, { oldPassword: oldPass, newPassword: newPass }, { 'Authorization': `Bearer ${token}` }, 'PUT');
   if (data.error) { showToast(data.error); return; }
+  if (data.token) { token = data.token; localStorage.setItem('token', data.token); }
   showToast('Şifre değiştirildi.');
 }
 
@@ -1549,10 +1550,22 @@ function closeModal() {
   if (typeof setActiveNav === 'function') setActiveNav(aktifBolum);
 }
 function logout() {
+  const eskiToken = token;
   localStorage.removeItem('token');
   localStorage.removeItem('notificationsEnabled');
   token = null;
   currentUser = null;
-  location.reload();
+  /* Oturum sunucuda da iptal edilir; istek başarısız olsa bile çıkış yapılır. */
+  const bitir = () => location.reload();
+  if (eskiToken) {
+    fetch(`${API}/api/logout`, {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${eskiToken}` },
+      keepalive: true
+    }).then(bitir, bitir);
+    setTimeout(bitir, 1500);
+  } else {
+    bitir();
+  }
 }
 function setLang(lang) { currentLang = lang; localStorage.setItem('lang', lang); renderUI(); }
