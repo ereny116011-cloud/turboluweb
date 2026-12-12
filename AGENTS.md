@@ -233,6 +233,14 @@ sistemi değildir; Microsoft hesabı ve Xbox Live kapsamlarıyla çalışır.
 | `/api/admin/delete-user` | POST | Hesabı ve sosyal bağlantılarını silme (yönetici) |
 | `/api/admin/complete-request`, `/api/admin/reject-request` | POST | Talep sonuçlandırma |
 | `/api/admin/announcement`, `/api/admin/news`, `/api/admin/campaign`, `/api/admin/item` | POST / DELETE | İçerik ekleme / silme |
+| `/api/forum/categories`, `/api/forum/topics`, `/api/forum/topic` | GET | TFORUM kategori/konu listesi ve konu detayı |
+| `/api/forum/topic`, `/api/forum/reply`, `/api/forum/like`, `/api/forum/moderate` | POST | TFORUM konu açma, cevap, beğeni, moderasyon (giriş gerekli) |
+| `/api/forum/post` | PUT / DELETE | TFORUM mesaj düzenleme / silme (yazar veya yönetici) |
+
+TFORUM (Turbolu Forum) ayrı statik sitedir: depo `ereny116011-cloud/tforum`,
+adres <https://tforum.wasmer.app/> (CORS izin listesinde). Hesaplar ortaktır;
+forum verisi KV'de `forum:topic:<id>` ve `forum:post:<konuId>:<mesajId>`
+anahtarlarıyla durur.
 | `/api/admin/child-gifts` | GET | Çocuk hediyelerinin tamamı (yönetici) |
 | `/api/admin/child-gift` | POST / DELETE | Çocuk hediyesi ekleme / silme (yönetici) |
 | `/api/admin/child-gift/publish` | POST | Çocuk hediyesini yayınlama / durdurma (yönetici) |

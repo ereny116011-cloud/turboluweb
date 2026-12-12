@@ -336,6 +336,7 @@ export default {
     const origin = request.headers.get('Origin') || '';
     const allowedOrigins = new Set([
       'https://turboluweb.wasmer.app',
+      'https://tforum.wasmer.app',
       'http://localhost:8080', 'http://localhost:8765',
       'http://127.0.0.1:8080', 'http://127.0.0.1:8765',
       url.origin,
@@ -1919,6 +1920,264 @@ export default {
         if (!validId(id)) return json({ error: 'ID gerekli' }, 400);
         await deleteKey(`childgift:${id}`);
         await childGiftIndeksindenSil(id);
+        return json({ success: true });
+      }
+
+      // === TFORUM (Turbolu Forum) ===
+      // Ayrı statik site (tforum.wasmer.app) aynı hesapları kullanır.
+      // Konular forum:topic:<id>, mesajlar forum:post:<konuId>:<mesajId>
+      // anahtarlarıyla KV'de durur; metin düz saklanır, kaçış istemcide yapılır.
+      const FORUM_CATEGORIES = [
+        { slug: 'duyurular', name: 'Duyurular', desc: 'Turbolu Studios ve sunucu duyuruları', icon: '📣', adminOnly: true },
+        { slug: 'genel', name: 'Genel Tartışma', desc: 'Her şeyden konuşalım', icon: '💬' },
+        { slug: 'soru-cevap', name: 'Soru & Cevap', desc: 'Sorunu sor, cevabını al', icon: '❓' },
+        { slug: 'minecraft-java', name: 'TurboluMC Java', desc: 'Java sunucusu hakkında her şey', icon: '⛏️' },
+        { slug: 'minecraft-bedrock', name: 'Turbolu Bedrock', desc: 'Bedrock sunucusu hakkında her şey', icon: '📱' },
+        { slug: 'turbolu-tikla', name: 'Turbolu Tıkla', desc: 'Mobil oyunumuz hakkında', icon: '👆' },
+        { slug: 'teknoloji', name: 'Teknoloji', desc: 'Bilgisayar, telefon, donanım, yazılım', icon: '💻' },
+        { slug: 'oneriler', name: 'Öneriler', desc: 'Sunucu ve site için önerilerin', icon: '💡' },
+        { slug: 'tanisma', name: 'Tanışma', desc: 'Kendini tanıt, topluluğa katıl', icon: '👋' }
+      ];
+      const forumCategory = (slug) => FORUM_CATEGORIES.find((c) => c.slug === slug) || null;
+      const forumId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+      const forumText = (v, max) => String(v || '').replace(/\r\n/g, '\n').trim().slice(0, max);
+
+      async function forumTopics() {
+        const keys = await listAllKeys('forum:topic:');
+        const topics = [];
+        for (const k of keys) {
+          const t = await getJSON(k);
+          if (t && t.id) topics.push(t);
+        }
+        return topics;
+      }
+      async function forumAuthorInfo(usernames) {
+        const info = {};
+        for (const name of [...new Set(usernames.filter(Boolean))]) {
+          const u = await getJSON(`user:${name}`);
+          info[name] = u
+            ? { username: name, icon: u.icon || '', isAdmin: Boolean(u.isAdmin), points: Number(u.points) || 0 }
+            : { username: name, icon: '', isAdmin: false, points: 0 };
+        }
+        return info;
+      }
+      const forumTopicSummary = (t, authors) => ({
+        id: t.id, category: t.category, title: t.title,
+        author: authors[t.author] || { username: t.author, icon: '', isAdmin: false, points: 0 },
+        createdAt: t.createdAt, updatedAt: t.updatedAt,
+        pinned: Boolean(t.pinned), locked: Boolean(t.locked), solved: Boolean(t.solved),
+        replyCount: Math.max(0, (t.postIds || []).length - 1),
+        views: Number(t.views) || 0,
+        lastReplyBy: t.lastReplyBy || t.author, lastReplyAt: t.lastReplyAt || t.createdAt
+      });
+
+      if (path === '/api/forum/categories' && method === 'GET') {
+        const topics = await forumTopics();
+        const categories = FORUM_CATEGORIES.map((c) => {
+          const mine = topics.filter((t) => t.category === c.slug);
+          const last = mine.sort((a, b) => (b.lastReplyAt || 0) - (a.lastReplyAt || 0))[0] || null;
+          return {
+            ...c,
+            topicCount: mine.length,
+            messageCount: mine.reduce((n, t) => n + (t.postIds || []).length, 0),
+            lastTopic: last ? { id: last.id, title: last.title, lastReplyBy: last.lastReplyBy || last.author, lastReplyAt: last.lastReplyAt || last.createdAt } : null
+          };
+        });
+        const stats = {
+          topicCount: topics.length,
+          messageCount: topics.reduce((n, t) => n + (t.postIds || []).length, 0)
+        };
+        return json({ categories, stats });
+      }
+
+      if (path === '/api/forum/topics' && method === 'GET') {
+        const category = url.searchParams.get('category') || '';
+        const q = (url.searchParams.get('q') || '').toLocaleLowerCase('tr-TR').trim();
+        const sort = url.searchParams.get('sort') || 'hot';
+        const page = Math.max(1, Math.trunc(Number(url.searchParams.get('page')) || 1));
+        const perPage = 20;
+        let topics = await forumTopics();
+        if (category) topics = topics.filter((t) => t.category === category);
+        if (q) topics = topics.filter((t) =>
+          String(t.title).toLocaleLowerCase('tr-TR').includes(q) ||
+          String(t.author).toLocaleLowerCase('tr-TR').includes(q));
+        topics.sort((a, b) => {
+          if (Boolean(b.pinned) !== Boolean(a.pinned)) return b.pinned ? 1 : -1;
+          if (sort === 'new') return b.createdAt - a.createdAt;
+          if (sort === 'replies') return (b.postIds || []).length - (a.postIds || []).length;
+          return (b.lastReplyAt || b.createdAt) - (a.lastReplyAt || a.createdAt);
+        });
+        const total = topics.length;
+        const slice = topics.slice((page - 1) * perPage, page * perPage);
+        const authors = await forumAuthorInfo(slice.map((t) => t.author));
+        return json({
+          topics: slice.map((t) => forumTopicSummary(t, authors)),
+          total, page, pages: Math.max(1, Math.ceil(total / perPage))
+        });
+      }
+
+      if (path === '/api/forum/topic' && method === 'GET') {
+        const id = url.searchParams.get('id') || '';
+        if (!/^[a-z0-9]{8,24}$/.test(id)) return json({ error: 'Konu bulunamadı.' }, 404);
+        const topic = await getJSON(`forum:topic:${id}`);
+        if (!topic) return json({ error: 'Konu bulunamadı.' }, 404);
+        topic.views = (Number(topic.views) || 0) + 1;
+        await putJSON(`forum:topic:${id}`, topic);
+        const posts = [];
+        for (const postId of topic.postIds || []) {
+          const p = await getJSON(`forum:post:${id}:${postId}`);
+          if (p) posts.push(p);
+        }
+        const authors = await forumAuthorInfo(posts.map((p) => p.author));
+        const me = await getUser(request.headers.get('Authorization'));
+        return json({
+          topic: forumTopicSummary(topic, authors),
+          category: forumCategory(topic.category),
+          posts: posts.map((p) => ({
+            id: p.id, body: p.body, createdAt: p.createdAt, editedAt: p.editedAt || null,
+            author: authors[p.author] || { username: p.author, icon: '', isAdmin: false, points: 0 },
+            likeCount: (p.likes || []).length,
+            likedByMe: Boolean(me && (p.likes || []).includes(me.username))
+          }))
+        });
+      }
+
+      if (path === '/api/forum/topic' && method === 'POST') {
+        const user = await getUser(request.headers.get('Authorization'));
+        if (!user) return json({ error: 'Konu açmak için giriş yapmalısın.' }, 401);
+        if (await rateLimited(`forum_topic:${await sha256Hex(user.username)}`, 5, 3600)) {
+          return json({ error: 'Çok hızlı konu açıyorsun, biraz bekle.' }, 429);
+        }
+        const govde = (await readJson().catch(() => null)) || {};
+        const category = forumCategory(String(govde.category || ''));
+        const title = forumText(govde.title, 120);
+        const body = forumText(govde.body, 10000);
+        if (!category) return json({ error: 'Geçerli bir kategori seç.' }, 400);
+        if (category.adminOnly && !user.isAdmin) return json({ error: 'Bu kategoriye yalnızca yöneticiler konu açabilir.' }, 403);
+        if (title.length < 5) return json({ error: 'Başlık en az 5 karakter olmalı.' }, 400);
+        if (body.length < 10) return json({ error: 'Mesaj en az 10 karakter olmalı.' }, 400);
+        const now = Date.now();
+        const topicId = forumId();
+        const postId = forumId();
+        const topic = {
+          id: topicId, category: category.slug, title, author: user.username,
+          createdAt: now, updatedAt: now, lastReplyAt: now, lastReplyBy: user.username,
+          pinned: false, locked: false, solved: false, views: 0, postIds: [postId]
+        };
+        await putJSON(`forum:post:${topicId}:${postId}`,
+          { id: postId, topicId, author: user.username, body, createdAt: now, likes: [] });
+        await putJSON(`forum:topic:${topicId}`, topic);
+        return json({ success: true, id: topicId });
+      }
+
+      if (path === '/api/forum/reply' && method === 'POST') {
+        const user = await getUser(request.headers.get('Authorization'));
+        if (!user) return json({ error: 'Cevap yazmak için giriş yapmalısın.' }, 401);
+        if (await rateLimited(`forum_reply:${await sha256Hex(user.username)}`, 30, 3600)) {
+          return json({ error: 'Çok hızlı mesaj yazıyorsun, biraz bekle.' }, 429);
+        }
+        const govde = (await readJson().catch(() => null)) || {};
+        const topicId = String(govde.topicId || '');
+        const body = forumText(govde.body, 10000);
+        if (!/^[a-z0-9]{8,24}$/.test(topicId)) return json({ error: 'Konu bulunamadı.' }, 404);
+        if (body.length < 2) return json({ error: 'Mesaj çok kısa.' }, 400);
+        return withLock(`forum:${topicId}`, async () => {
+          const topic = await getJSON(`forum:topic:${topicId}`);
+          if (!topic) return json({ error: 'Konu bulunamadı.' }, 404);
+          if (topic.locked && !user.isAdmin) return json({ error: 'Bu konu kilitli.' }, 403);
+          const now = Date.now();
+          const postId = forumId();
+          await putJSON(`forum:post:${topicId}:${postId}`,
+            { id: postId, topicId, author: user.username, body, createdAt: now, likes: [] });
+          topic.postIds = [...(topic.postIds || []), postId];
+          topic.updatedAt = now;
+          topic.lastReplyAt = now;
+          topic.lastReplyBy = user.username;
+          await putJSON(`forum:topic:${topicId}`, topic);
+          return json({ success: true, postId });
+        });
+      }
+
+      if (path === '/api/forum/like' && method === 'POST') {
+        const user = await getUser(request.headers.get('Authorization'));
+        if (!user) return json({ error: 'Beğenmek için giriş yapmalısın.' }, 401);
+        const govde = (await readJson().catch(() => null)) || {};
+        const topicId = String(govde.topicId || '');
+        const postId = String(govde.postId || '');
+        if (!/^[a-z0-9]{8,24}$/.test(topicId) || !/^[a-z0-9]{8,24}$/.test(postId)) {
+          return json({ error: 'Mesaj bulunamadı.' }, 404);
+        }
+        return withLock(`forum:${topicId}`, async () => {
+          const post = await getJSON(`forum:post:${topicId}:${postId}`);
+          if (!post) return json({ error: 'Mesaj bulunamadı.' }, 404);
+          post.likes = Array.isArray(post.likes) ? post.likes : [];
+          const i = post.likes.indexOf(user.username);
+          if (i >= 0) post.likes.splice(i, 1); else post.likes.push(user.username);
+          await putJSON(`forum:post:${topicId}:${postId}`, post);
+          return json({ success: true, likeCount: post.likes.length, likedByMe: i < 0 });
+        });
+      }
+
+      if (path === '/api/forum/post' && method === 'PUT') {
+        const user = await getUser(request.headers.get('Authorization'));
+        if (!user) return json({ error: 'Yetkisiz' }, 401);
+        const govde = (await readJson().catch(() => null)) || {};
+        const topicId = String(govde.topicId || '');
+        const postId = String(govde.postId || '');
+        const body = forumText(govde.body, 10000);
+        if (body.length < 2) return json({ error: 'Mesaj çok kısa.' }, 400);
+        const post = await getJSON(`forum:post:${topicId}:${postId}`);
+        if (!post) return json({ error: 'Mesaj bulunamadı.' }, 404);
+        if (post.author !== user.username && !user.isAdmin) return json({ error: 'Yetkisiz' }, 403);
+        post.body = body;
+        post.editedAt = Date.now();
+        await putJSON(`forum:post:${topicId}:${postId}`, post);
+        return json({ success: true });
+      }
+
+      if (path === '/api/forum/post' && method === 'DELETE') {
+        const user = await getUser(request.headers.get('Authorization'));
+        if (!user) return json({ error: 'Yetkisiz' }, 401);
+        const topicId = url.searchParams.get('topicId') || '';
+        const postId = url.searchParams.get('postId') || '';
+        return withLock(`forum:${topicId}`, async () => {
+          const topic = await getJSON(`forum:topic:${topicId}`);
+          const post = await getJSON(`forum:post:${topicId}:${postId}`);
+          if (!topic || !post) return json({ error: 'Mesaj bulunamadı.' }, 404);
+          if (post.author !== user.username && !user.isAdmin) return json({ error: 'Yetkisiz' }, 403);
+          if ((topic.postIds || [])[0] === postId) {
+            for (const pid of topic.postIds || []) await deleteKey(`forum:post:${topicId}:${pid}`);
+            await deleteKey(`forum:topic:${topicId}`);
+            return json({ success: true, topicDeleted: true });
+          }
+          await deleteKey(`forum:post:${topicId}:${postId}`);
+          topic.postIds = (topic.postIds || []).filter((pid) => pid !== postId);
+          await putJSON(`forum:topic:${topicId}`, topic);
+          return json({ success: true, topicDeleted: false });
+        });
+      }
+
+      if (path === '/api/forum/moderate' && method === 'POST') {
+        const user = await getUser(request.headers.get('Authorization'));
+        if (!user) return json({ error: 'Yetkisiz' }, 401);
+        const govde = (await readJson().catch(() => null)) || {};
+        const topicId = String(govde.topicId || '');
+        const action = String(govde.action || '');
+        const topic = await getJSON(`forum:topic:${topicId}`);
+        if (!topic) return json({ error: 'Konu bulunamadı.' }, 404);
+        const adminActions = ['pin', 'unpin', 'lock', 'unlock'];
+        if (adminActions.includes(action) && !user.isAdmin) return json({ error: 'Yetkisiz' }, 403);
+        if (['solved', 'unsolved'].includes(action) && !user.isAdmin && topic.author !== user.username) {
+          return json({ error: 'Yetkisiz' }, 403);
+        }
+        if (action === 'pin') topic.pinned = true;
+        else if (action === 'unpin') topic.pinned = false;
+        else if (action === 'lock') topic.locked = true;
+        else if (action === 'unlock') topic.locked = false;
+        else if (action === 'solved') topic.solved = true;
+        else if (action === 'unsolved') topic.solved = false;
+        else return json({ error: 'Geçersiz işlem.' }, 400);
+        await putJSON(`forum:topic:${topicId}`, topic);
         return json({ success: true });
       }
 
