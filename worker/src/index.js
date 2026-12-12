@@ -1928,15 +1928,11 @@ export default {
       // Konular forum:topic:<id>, mesajlar forum:post:<konuId>:<mesajId>
       // anahtarlarıyla KV'de durur; metin düz saklanır, kaçış istemcide yapılır.
       const FORUM_CATEGORIES = [
-        { slug: 'duyurular', name: 'Duyurular', desc: 'Turbolu Studios ve sunucu duyuruları', icon: '📣', adminOnly: true },
-        { slug: 'genel', name: 'Genel Tartışma', desc: 'Her şeyden konuşalım', icon: '💬' },
-        { slug: 'soru-cevap', name: 'Soru & Cevap', desc: 'Sorunu sor, cevabını al', icon: '❓' },
-        { slug: 'minecraft-java', name: 'TurboluMC Java', desc: 'Java sunucusu hakkında her şey', icon: '⛏️' },
-        { slug: 'minecraft-bedrock', name: 'Turbolu Bedrock', desc: 'Bedrock sunucusu hakkında her şey', icon: '📱' },
-        { slug: 'turbolu-tikla', name: 'Turbolu Tıkla', desc: 'Mobil oyunumuz hakkında', icon: '👆' },
-        { slug: 'teknoloji', name: 'Teknoloji', desc: 'Bilgisayar, telefon, donanım, yazılım', icon: '💻' },
-        { slug: 'oneriler', name: 'Öneriler', desc: 'Sunucu ve site için önerilerin', icon: '💡' },
-        { slug: 'tanisma', name: 'Tanışma', desc: 'Kendini tanıt, topluluğa katıl', icon: '👋' }
+        { slug: 'duyurular', name: 'Duyurular', desc: 'Turbolu Studios duyuruları', adminOnly: true },
+        { slug: 'soru-cevap', name: 'Soru & Cevap', desc: 'Sorunu sor, cevabını al' },
+        { slug: 'minecraft', name: 'Minecraft', desc: 'TurboluMC Java ve Bedrock' },
+        { slug: 'teknoloji', name: 'Teknoloji', desc: 'Bilgisayar, telefon, donanım, yazılım' },
+        { slug: 'oneriler', name: 'Öneriler', desc: 'Sunucu, oyun ve site önerileri' }
       ];
       const forumCategory = (slug) => FORUM_CATEGORIES.find((c) => c.slug === slug) || null;
       const forumId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
@@ -1998,10 +1994,30 @@ export default {
         const perPage = 20;
         let topics = await forumTopics();
         if (category) topics = topics.filter((t) => t.category === category);
-        if (q) topics = topics.filter((t) =>
-          String(t.title).toLocaleLowerCase('tr-TR').includes(q) ||
-          String(t.author).toLocaleLowerCase('tr-TR').includes(q));
-        topics.sort((a, b) => {
+        if (q) {
+          const kelimeler = q.split(/\s+/).filter(Boolean);
+          const puanli = [];
+          for (const t of topics) {
+            const baslik = String(t.title).toLocaleLowerCase('tr-TR');
+            let puan = 0;
+            for (const k of kelimeler) {
+              if (baslik.includes(k)) puan += 3;
+              if (String(t.author).toLocaleLowerCase('tr-TR').includes(k)) puan += 1;
+            }
+            if (puan < kelimeler.length * 3) {
+              for (const postId of (t.postIds || []).slice(0, 30)) {
+                const post = await getJSON(`forum:post:${t.id}:${postId}`);
+                if (!post) continue;
+                const govde = String(post.body || '').toLocaleLowerCase('tr-TR');
+                for (const k of kelimeler) if (govde.includes(k)) puan += 1;
+              }
+            }
+            if (puan > 0) puanli.push({ t, puan });
+          }
+          puanli.sort((a, b) => b.puan - a.puan);
+          topics = puanli.map((x) => x.t);
+        }
+        if (!q) topics.sort((a, b) => {
           if (Boolean(b.pinned) !== Boolean(a.pinned)) return b.pinned ? 1 : -1;
           if (sort === 'new') return b.createdAt - a.createdAt;
           if (sort === 'replies') return (b.postIds || []).length - (a.postIds || []).length;
