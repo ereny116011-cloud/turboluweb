@@ -109,7 +109,7 @@ body::after {
   /* Bulanıklık filtresi kaldırıldı: büyütme zaten yumuşatıyor, filtre
      tam ekran yüzeyde takılmanın ana kaynağıydı. */
 }
-.light .site-vapor { opacity: 0.24; }
+.light .site-vapor { opacity: 0.3; }
 
 /* Sayfalar arası yumuşak çapraz geçiş (destekleyen tarayıcılarda). */
 @view-transition { navigation: auto; }

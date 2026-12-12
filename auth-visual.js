@@ -21,8 +21,10 @@
 
   /* Aydınlık temada ışık patlamasın diye renkler daha derin ve alfa düşük. */
   var paletler = {
-    koyu: { dusuk: [22, 110, 66], orta: [52, 220, 190], yuksek: [150, 235, 195], guc: 1 },
-    acik: { dusuk: [16, 92, 54], orta: [10, 150, 110], yuksek: [52, 211, 153], guc: 0.72 }
+    koyu: { dusuk: [22, 110, 66], orta: [52, 220, 190], yuksek: [150, 235, 195], guc: 1, alfaUs: 0.8 },
+    /* Aydınlıkta kenarlar beyaza erimesin diye alfa eğrisi daha dolgun,
+       renkler daha doygun. */
+    acik: { dusuk: [14, 84, 48], orta: [8, 145, 105], yuksek: [34, 197, 140], guc: 0.88, alfaUs: 0.5 }
   };
 
   var hareket = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -75,7 +77,7 @@
       paletTablo[i * 4] = r;
       paletTablo[i * 4 + 1] = g;
       paletTablo[i * 4 + 2] = b;
-      paletTablo[i * 4 + 3] = Math.round(Math.pow(v, 0.8) * 235 * p.guc);
+      paletTablo[i * 4 + 3] = Math.round(Math.pow(v, p.alfaUs) * 235 * p.guc);
     }
     paletTema = acik;
   }
