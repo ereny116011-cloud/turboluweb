@@ -430,9 +430,10 @@ export async function oauthIsle(request, env, url, yardimcilar) {
          üzerinden üretilir; site domain'i /api yollarını proxy etmediği için
          callback site adresinden olursa 404 döner. Desktop akışında ise loopback
          geri dönüş adresi kullanılır. */
-      const callbackUri = isLoopbackRedirect(redirectUri)
-        ? redirectUri
-        : `${url.origin}/api/auth/oauth/${provider}/callback`;
+      /* Sağlayıcı her zaman Worker callback'ine döner; Worker, tek
+         kullanımlık giriş koduyla kullanıcıyı redirectUri'ye (site veya
+         uygulamanın 127.0.0.1 dinleyicisi) yönlendirir. */
+      const callbackUri = `${url.origin}/api/auth/oauth/${provider}/callback`;
 
       const authorize = new URL(cfg.authorize);
       authorize.searchParams.set('client_id', cfg.clientId);
@@ -482,9 +483,7 @@ export async function oauthIsle(request, env, url, yardimcilar) {
         body.set('client_id', cfg.clientId);
         body.set('client_secret', cfg.clientSecret);
         body.set('code', code);
-        const callbackUri = isLoopbackRedirect(saved.redirectUri)
-          ? saved.redirectUri
-          : `${url.origin}/api/auth/oauth/${provider}/callback`;
+        const callbackUri = `${url.origin}/api/auth/oauth/${provider}/callback`;
         body.set('redirect_uri', callbackUri);
         if (saved.codeVerifier) body.set('code_verifier', saved.codeVerifier);
         if (provider !== 'github') body.set('grant_type', 'authorization_code');
