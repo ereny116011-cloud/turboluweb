@@ -2236,18 +2236,21 @@ export default {
         const q = (url.searchParams.get('q') || '').toLocaleLowerCase('tr-TR').trim();
         if (q.length < 2) return json([]);
         const keys = await listAllKeys('user:');
+        const eslesen = keys.map(k => k.slice(5))
+          .filter(name => name !== user.username &&
+            name.toLocaleLowerCase('tr-TR').includes(q))
+          .slice(0, 20);
         const sonuc = [];
-        for (const k of keys) {
-          const name = k.slice(5);
-          if (name === user.username) continue;
-          if (!name.toLocaleLowerCase('tr-TR').includes(q)) continue;
-          const u = await getJSON(k);
+        for (const name of eslesen) {
+          const u = await getJSON(`user:${name}`).catch(() => null);
           if (!u) continue;
+          const icon = typeof u.icon === 'string' && u.icon.length <= 2000
+            ? u.icon : '';
           sonuc.push({
-            username: name, icon: u.icon || '', isAdmin: Boolean(u.isAdmin),
+            username: name, icon, isAdmin: Boolean(u.isAdmin),
             friendStatus: await chatFriendStatus(user.username, name)
+              .catch(() => null)
           });
-          if (sonuc.length >= 20) break;
         }
         return json(sonuc);
       }
