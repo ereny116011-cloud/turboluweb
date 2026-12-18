@@ -1,6 +1,6 @@
 // Vercel serverless girişi: tüm yollar vercel.json rewrite'ı ile buraya gelir,
 // istek aynen Worker koduna devredilir.
-import worker from '../../worker/src/index.js';
+import worker from './_worker.js';
 import { createKvShim } from './_kv.js';
 
 const env = {
