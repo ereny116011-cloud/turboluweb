@@ -404,7 +404,12 @@ export default {
 
     /* KV list() sayfalı okunur; 1000 anahtar sınırı sessizce veri
        kaybettirmez. */
+    const listCache = new Map();
     async function listAllKeys(prefix) {
+      // KV listeleme kotası sınırlı: kullanıcı listesi 5 dk, diğerleri 15 sn önbellekte.
+      const ttl = prefix === 'user:' ? 300000 : 15000;
+      const hit = listCache.get(prefix);
+      if (hit && Date.now() - hit.at < ttl) return hit.keys;
       const keys = [];
       let cursor;
       do {
@@ -412,6 +417,7 @@ export default {
         for (const k of page.keys) keys.push(k.name);
         cursor = page.list_complete ? undefined : page.cursor;
       } while (cursor);
+      listCache.set(prefix, { at: Date.now(), keys });
       return keys;
     }
 
