@@ -458,6 +458,7 @@ function showContent(section) {
   void content.offsetWidth;
   content.classList.add('page-enter');
   setActiveNav(section);
+  if (section !== 'status') content.innerHTML = '<div class="page narrow"><div class="panel"><p class="empty-note">Yükleniyor…</p></div></div>';
 
   if (section !== 'status' && statusInterval) { clearInterval(statusInterval); statusInterval = null; }
 
