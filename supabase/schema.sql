@@ -28,6 +28,7 @@ create index if not exists kv_expires_idx
   where expires_at is not null;
 
 alter table public.kv enable row level security;
+grant select, insert, update, delete on public.kv to service_role;
 -- Bilerek politika yok: yalnızca service_role erişir.
 
 -- Süresi dolmuş satırları silen fonksiyon. İstenirse pg_cron ile saatlik
