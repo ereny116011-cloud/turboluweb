@@ -393,6 +393,40 @@ export default {
       }
     };
     const putJSON = (key, value) => env.MC_DB.put(key, JSON.stringify(value));
+    // Medya depolama: WASMER_S3_* tanımlıysa dosya Wasmer volume'una (S3)
+    // gider, veritabanında yalnızca üst bilgi kalır. Tanımlı değilse eski
+    // davranış (base64 veritabanında) sürer.
+    async function s3Istek(method, key, body) {
+      const endpoint = String(env.WASMER_S3_ENDPOINT || '').replace(/\/$/, '');
+      const bucket = env.WASMER_S3_BUCKET;
+      const ak = env.WASMER_S3_ACCESS_KEY, sk = env.WASMER_S3_SECRET_KEY;
+      if (!endpoint || !bucket || !ak || !sk) return null;
+      const host = new URL(endpoint).host;
+      const path = `/${bucket}/${key}`;
+      const now = new Date();
+      const amz = now.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+      const date = amz.slice(0, 8);
+      const payload = await sha256Hex(body || '');
+      const canon = [method, path, '', `host:${host}\nx-amz-content-sha256:${payload}\nx-amz-date:${amz}\n`,
+        'host;x-amz-content-sha256;x-amz-date', payload].join('\n');
+      const scope = `${date}/us-east-1/s3/aws4_request`;
+      const sts = `AWS4-HMAC-SHA256\n${amz}\n${scope}\n${await sha256Hex(canon)}`;
+      const enc = new TextEncoder();
+      const hmac = async (k, m) => new Uint8Array(await crypto.subtle.sign('HMAC',
+        await crypto.subtle.importKey('raw', typeof k === 'string' ? enc.encode(k) : k,
+          { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']), enc.encode(m)));
+      let k = await hmac('AWS4' + sk, date);
+      k = await hmac(k, 'us-east-1'); k = await hmac(k, 's3'); k = await hmac(k, 'aws4_request');
+      const sig = [...await hmac(k, sts)].map((b) => b.toString(16).padStart(2, '0')).join('');
+      return fetch(endpoint + path, {
+        method, body: body || undefined,
+        headers: {
+          Authorization: `AWS4-HMAC-SHA256 Credential=${ak}/${scope}, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=${sig}`,
+          'x-amz-date': amz, 'x-amz-content-sha256': payload,
+        },
+      });
+    }
+
     const deleteKey = async (key) => env.MC_DB.delete(key);
 
     /* Gövde boyutu Content-Length başlığına güvenmeden de sınırlanır. */
@@ -2389,8 +2423,14 @@ export default {
           return json({ error: 'Medya göndermek için arkadaş olmalısınız.' }, 403);
         }
         const mediaId = Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
+        let s3te = false;
+        try {
+          const r = await s3Istek('PUT', `chat/${mediaId}`, data);
+          s3te = Boolean(r && r.ok);
+        } catch (_) { s3te = false; }
         await putJSON(`chat:media:${mediaId}`,
-          { id: mediaId, owner: user.username, to: other, kind, mime, data, createdAt: Date.now() });
+          { id: mediaId, owner: user.username, to: other, kind, mime,
+            data: s3te ? '' : data, s3: s3te, createdAt: Date.now() });
         const msg = await chatSaveMessage(user.username, other, kind, '', mediaId);
         return json({ success: true, message: msg });
       }
@@ -2405,7 +2445,13 @@ export default {
         if (media.owner !== user.username && media.to !== user.username) {
           return json({ error: 'Yetkisiz' }, 403);
         }
-        return json({ id: media.id, kind: media.kind, mime: media.mime, data: media.data });
+        let data = media.data || '';
+        if (!data && media.s3) {
+          const r = await s3Istek('GET', `chat/${media.id}`);
+          if (!r || !r.ok) return json({ error: 'Medya bulunamadı.' }, 404);
+          data = await r.text();
+        }
+        return json({ id: media.id, kind: media.kind, mime: media.mime, data });
       }
 
       // Uçtan uca şifreleme açık anahtarları (X25519, base64 32 bayt).
