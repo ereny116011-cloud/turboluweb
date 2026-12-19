@@ -20,7 +20,7 @@ export function createSupabaseKvShim(url, serviceKey) {
 
   // PostgREST filtre değerlerinde virgül/parantez özel anlam taşır; anahtarları
   // çift tırnakla sarıp içindeki tırnak/ters bölüyü kaçışlıyoruz.
-  const q = (v) => '"' + String(v).replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"';
+  const q = (v) => String(v);
   // LIKE deseninde % _ \ özel; prefix içindeki karşılıklarını kaçışla.
   const likePrefix = (s) => s.replace(/([\\%_])/g, '\\$1') + '%';
   const alive = (row) => !row.expires_at || Date.parse(row.expires_at) > Date.now();
