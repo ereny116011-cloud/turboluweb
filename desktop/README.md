@@ -6,7 +6,7 @@ arayüzüyle doğrudan Worker API'sini kullanır.
 - **T teknoloji:** Rust (Tauri 2) + vanilla HTML/CSS/JS arayüz
 - **Platformlar:** Windows (NSIS kurulum), Linux (AppImage + deb),
   macOS (Intel `x64` ve Apple Silicon `arm64` ayrı)
-- **API:** `https://shrill-salad-a498.ereny116011.workers.dev`
+- **API:** `https://turbolu-api.vercel.app`
 - **Lisans:** GPL-3.0-only
 
 ## Mimari

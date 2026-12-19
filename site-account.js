@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const API = 'https://shrill-salad-a498.ereny116011.workers.dev';
+  const API = 'https://turbolu-api.vercel.app';
   const GATEWAY = window.TURBOLU_GATEWAY_URL || API;
   const RELEASES_ENABLED = window.TURBOLU_RELEASES_ENABLED === true;
   const token = () => {

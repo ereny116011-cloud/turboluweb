@@ -65,7 +65,7 @@
         async function loadProfile() {
             let profile;
             try {
-                const res = await fetch('https://shrill-salad-a498.ereny116011.workers.dev/api/profile', {
+                const res = await fetch('https://turbolu-api.vercel.app/api/profile', {
                     headers: { 'Authorization': 'Bearer ' + profilToken }
                 });
                 if (res.status === 401) { window.location.href = '../giris.html'; return; }
@@ -85,7 +85,7 @@
         async function saveProfile() {
             const language = document.getElementById('langSelect').value;
             const status = document.getElementById('statusSelect').value;
-            const res = await fetch('https://shrill-salad-a498.ereny116011.workers.dev/api/profile', {
+            const res = await fetch('https://turbolu-api.vercel.app/api/profile', {
                 method: 'PUT',
                 headers: { 'Authorization': 'Bearer ' + profilToken, 'Content-Type': 'application/json' },
                 body: JSON.stringify({ language, status })
@@ -97,7 +97,7 @@
         async function changePassword() {
             const oldPass = document.getElementById('oldPass').value;
             const newPass = document.getElementById('newPass').value;
-            const res = await fetch('https://shrill-salad-a498.ereny116011.workers.dev/api/password', {
+            const res = await fetch('https://turbolu-api.vercel.app/api/password', {
                 method: 'PUT',
                 headers: { 'Authorization': 'Bearer ' + profilToken, 'Content-Type': 'application/json' },
                 body: JSON.stringify({ oldPassword: oldPass, newPassword: newPass })
@@ -119,7 +119,7 @@
             const reader = new FileReader();
             reader.onload = async (e) => {
                 const base64 = e.target.result;
-                await fetch('https://shrill-salad-a498.ereny116011.workers.dev/api/profile', {
+                await fetch('https://turbolu-api.vercel.app/api/profile', {
                     method: 'PUT',
                     headers: { 'Authorization': 'Bearer ' + profilToken, 'Content-Type': 'application/json' },
                     body: JSON.stringify({ icon: base64 })

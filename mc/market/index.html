@@ -45,7 +45,7 @@
         async function loadItems() {
             let items;
             try {
-                const res = await fetch('https://shrill-salad-a498.ereny116011.workers.dev/api/items');
+                const res = await fetch('https://turbolu-api.vercel.app/api/items');
                 if (!res.ok) throw new Error('HTTP ' + res.status);
                 items = await res.json();
                 if (!Array.isArray(items)) throw new Error('Geçersiz yanıt');
@@ -65,7 +65,7 @@
             if (!token) { alert('Önce giriş yapın'); window.location.href='../giris.html'; return; }
             let res;
             try {
-                res = await fetch('https://shrill-salad-a498.ereny116011.workers.dev/api/buy', {
+                res = await fetch('https://turbolu-api.vercel.app/api/buy', {
                     method: 'POST',
                     headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
                     body: JSON.stringify({ itemId })

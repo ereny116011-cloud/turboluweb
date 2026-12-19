@@ -2,7 +2,7 @@
 // TURBOLU BEDROCK - app.js
 // ============================================
 
-const API = 'https://shrill-salad-a498.ereny116011.workers.dev';
+const API = 'https://turbolu-api.vercel.app';
 
 // ========== GÜVENLİK: HTML KAÇIŞI ==========
 // API'den gelen metinler (duyuru başlığı, ürün adı, kullanıcı adı, kampanya

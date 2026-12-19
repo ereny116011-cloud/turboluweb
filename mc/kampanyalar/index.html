@@ -41,7 +41,7 @@
         async function loadCampaigns() {
             let campaigns;
             try {
-                const res = await fetch('https://shrill-salad-a498.ereny116011.workers.dev/api/campaigns');
+                const res = await fetch('https://turbolu-api.vercel.app/api/campaigns');
                 if (!res.ok) throw new Error('HTTP ' + res.status);
                 campaigns = await res.json();
                 if (!Array.isArray(campaigns)) throw new Error('Geçersiz yanıt');

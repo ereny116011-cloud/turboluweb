@@ -80,7 +80,7 @@
             btn.textContent = 'Gönderiliyor...';
 
             try {
-                const res = await fetch('https://shrill-salad-a498.ereny116011.workers.dev/api/forgot-password', {
+                const res = await fetch('https://turbolu-api.vercel.app/api/forgot-password', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ email })

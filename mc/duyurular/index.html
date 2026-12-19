@@ -41,7 +41,7 @@
         async function loadAnnouncements() {
             let announcements;
             try {
-                const res = await fetch('https://shrill-salad-a498.ereny116011.workers.dev/api/announcements');
+                const res = await fetch('https://turbolu-api.vercel.app/api/announcements');
                 if (!res.ok) throw new Error('HTTP ' + res.status);
                 announcements = await res.json();
                 if (!Array.isArray(announcements)) throw new Error('Geçersiz yanıt');

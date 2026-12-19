@@ -42,7 +42,7 @@
             if (!token) { window.location.href='../giris.html'; return; }
             let reqs;
             try {
-                const res = await fetch('https://shrill-salad-a498.ereny116011.workers.dev/api/inventory', {
+                const res = await fetch('https://turbolu-api.vercel.app/api/inventory', {
                     headers: { 'Authorization': 'Bearer ' + token }
                 });
                 if (res.status === 401) { window.location.href = '../giris.html'; return; }

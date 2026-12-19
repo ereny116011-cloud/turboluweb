@@ -12,7 +12,7 @@ Bu dosya, Turbolu Studios deposunda çalışan yapay zekâ kodlama ajanları ve 
 - Ana dal: `main`
 - Lisans: GNU General Public License v3.0
 - Arayüz dili: Türkçe. İngilizce çeviri desteği `mc/app.js` ve `bedrock/app.js` içindeki `translations` nesnelerindedir.
-- Arka uç: Cloudflare Worker — `https://shrill-salad-a498.ereny116011.workers.dev`
+- Arka uç: Cloudflare Worker — `https://turbolu-api.vercel.app`
 
 ## 2. Hızlı başlangıç
 
