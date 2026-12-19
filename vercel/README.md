@@ -40,3 +40,4 @@ Upstash Redis üzerinde çalışan hâli. Kod aynen kullanılır; yalnızca
 - Ücretsiz Upstash: günlük komut kotası vardır; yoklama aralığı ve
   önbellekler buna göre ayarlıdır.
 - Vercel function süresi `vercel.json` içinde 60 sn.
+
