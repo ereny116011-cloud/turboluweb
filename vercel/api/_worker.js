@@ -2408,6 +2408,39 @@ export default {
         return json({ id: media.id, kind: media.kind, mime: media.mime, data: media.data });
       }
 
+      // Uçtan uca şifreleme açık anahtarları (X25519, base64 32 bayt).
+      // Özel anahtar sunucuya hiç gelmez; burada yalnızca açık anahtar durur.
+      if (path === '/api/chat/keys' && method === 'POST') {
+        const user = await getUser(request.headers.get('Authorization'));
+        if (!user) return json({ error: 'Yetkisiz' }, 401);
+        if (await rateLimited(`chat_keys:${await sha256Hex(user.username)}`, 30, 3600)) {
+          return json({ error: 'Çok hızlı istek gönderiyorsun.' }, 429);
+        }
+        const govde = (await readJson().catch(() => null)) || {};
+        const publicKey = String(govde.publicKey || '');
+        let decoded;
+        try {
+          decoded = atob(publicKey);
+        } catch (_) {
+          return json({ error: 'Geçersiz anahtar.' }, 400);
+        }
+        if (decoded.length !== 32) {
+          return json({ error: 'Geçersiz anahtar.' }, 400);
+        }
+        await putJSON(`chat:key:${user.username}`,
+          { publicKey, updatedAt: Date.now() });
+        return json({ success: true });
+      }
+
+      if (path === '/api/chat/keys' && method === 'GET') {
+        const user = await getUser(request.headers.get('Authorization'));
+        if (!user) return json({ error: 'Yetkisiz' }, 401);
+        const other = normalizeUsername(url.searchParams.get('user'));
+        if (!other) return json({ error: 'Kullanıcı gerekli.' }, 400);
+        const rec = await getJSON(`chat:key:${other}`);
+        return json({ username: other, publicKey: rec ? rec.publicKey : null });
+      }
+
       if (path === '/api/chat/read' && method === 'POST') {
         const user = await getUser(request.headers.get('Authorization'));
         if (!user) return json({ error: 'Yetkisiz' }, 401);
