@@ -1140,12 +1140,14 @@ async function rejectRequest(id) {
 
 async function renderAnnouncements() {
   const content = document.getElementById('content');
+  content.innerHTML = '<div class="page narrow"><div class="panel"><p class="empty-note">Yükleniyor…</p></div></div>';
   const announcements = await apiGet(`${API}/api/announcements?platform=${PLATFORM}`) || [];
   content.innerHTML = `<div class="glass-card"><h2><i class="fa-solid fa-bullhorn"></i> Duyurular</h2>${announcements.length === 0 ? '<p class="empty-note">Yeni bir haberimiz olduğunda burada paylaşacağız. Şimdilik keyfine bak!</p>' : announcements.map(a => `<div class="announcement-item"><h3>${esc(a.title)}</h3><p>${esc(a.content)}</p><small>${new Date(a.date).toLocaleString()}</small></div>`).join('')}</div>`;
 }
 
 async function renderNews() {
   const content = document.getElementById('content');
+  content.innerHTML = '<div class="page narrow"><div class="panel"><p class="empty-note">Yükleniyor…</p></div></div>';
   const news = await apiGet(`${API}/api/news?platform=${PLATFORM}`) || [];
   content.innerHTML = `<div class="glass-card"><h2><i class="fa-solid fa-newspaper"></i> Haberler</h2>${news.length === 0 ? '<p class="empty-note">Şu an paylaşacak yeni bir gelişme yok. Yeni haberler burada olacak.</p>' : news.map(n => `<div class="news-item"><h3>${esc(n.title)}</h3><p>${esc(n.content)}</p><small>${new Date(n.date).toLocaleString()}</small></div>`).join('')}</div>`;
 }

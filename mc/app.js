@@ -901,6 +901,7 @@ async function rejectRequest(id) {
 
 async function renderAnnouncements() {
   const content = document.getElementById('content');
+  content.innerHTML = '<div class="page narrow"><div class="panel"><p class="empty-note">Yükleniyor…</p></div></div>';
   const announcements = await apiGet(`${API}/api/announcements`) || [];
   const liste = Array.isArray(announcements) ? announcements : [];
   content.innerHTML = `
@@ -928,6 +929,7 @@ async function renderAnnouncements() {
 
 async function renderNews() {
   const content = document.getElementById('content');
+  content.innerHTML = '<div class="page narrow"><div class="panel"><p class="empty-note">Yükleniyor…</p></div></div>';
   const news = await apiGet(`${API}/api/news`) || [];
   const liste = Array.isArray(news) ? news : [];
   content.innerHTML = `
